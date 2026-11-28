@@ -75,7 +75,7 @@ export function HofSections({
                       {(p.submitter === firstAt || p.submitter === maxDs) && (
                         <p className="mt-3 flex flex-wrap gap-2">
                           {p.submitter === firstAt && <span className="chip border-neon/40 bg-neon/10 text-neon">★ {t.badgeFirst}</span>}
-                          {p.submitter === maxDs && <span className="chip border-ds-red/40 bg-ds-red/10 text-ds-red">▲ {t.badgeTop} {p.maxDs}</span>}
+                          {p.submitter === maxDs && <span className="ds-chip" data-tier={p.maxDs >= 9 ? "absurd" : p.maxDs >= 7 ? "severe" : p.maxDs >= 4 ? "moderate" : "mild"}>▲ {t.badgeTop} {p.maxDs}</span>}
                         </p>
                       )}
                       <div className="mt-4 border-t border-line pt-3">
@@ -126,7 +126,7 @@ export function HofSections({
                       <span className="text-sm text-muted">{v.product}</span>
                     </div>
                     <p className="mt-2 text-sm font-medium text-fg">{v.title}</p>
-                    <blockquote className="mt-2 whitespace-pre-wrap break-words rounded-r-xl border-l-4 border-amber bg-amber/5 px-4 py-2.5 text-[15px] leading-7 text-fg/90">
+                    <blockquote className="notice-quote mt-2 whitespace-pre-wrap break-words rounded-r-xl px-4 py-2.5 text-[15px] leading-7 text-fg/90">
                       {v.vendorReply}
                     </blockquote>
                   </li>

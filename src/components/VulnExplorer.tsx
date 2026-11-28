@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { tierOf } from "@/lib/ds";
 import { fmt, getDict, type Locale } from "@/lib/i18n";
 import { typeLabel } from "@/lib/localize";
 import { VULN_TYPES, type Vulnerability } from "@/lib/types";
@@ -127,19 +128,28 @@ export function VulnExplorer({ items, years, lang }: { items: Vulnerability[]; y
         <div>
           <p className="label-mono mb-1.5">{t.dsLabel}</p>
           <div className="flex flex-wrap gap-2" role="group" aria-label={t.dsLabel}>
-            {TIER_KEYS.map((k) => (
-              <button
-                key={k}
-                type="button"
-                aria-pressed={tier === k}
-                onClick={() => replace({ tier: k }, true)}
-                className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  tier === k ? "border-neon bg-neon/12 text-neon" : "border-line-2 bg-panel text-fg/80 hover:border-neon/60 hover:text-neon"
-                }`}
-              >
-                {tierLabel(k)}
-              </button>
-            ))}
+            {TIER_KEYS.map((k) => {
+              const dsTier = k === "all" ? null : tierOf(k);
+              const active = tier === k;
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  aria-pressed={active}
+                  data-tier={dsTier ?? undefined}
+                  onClick={() => replace({ tier: k }, true)}
+                  className={
+                    dsTier
+                      ? `ds-filter ${active ? "is-active" : ""}`
+                      : `rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                          active ? "border-neon bg-neon/12 text-neon" : "border-line-2 bg-panel text-fg/80 hover:border-neon/60 hover:text-neon"
+                        }`
+                  }
+                >
+                  {tierLabel(k)}
+                </button>
+              );
+            })}
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">

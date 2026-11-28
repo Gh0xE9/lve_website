@@ -176,7 +176,7 @@ export default async function VulnPage({ params }: { params: Promise<{ lang: str
       </header>
 
       {v.example && (
-        <p role="note" className="rounded-xl border border-amber/40 bg-amber/10 px-4 py-3 text-sm leading-6 text-amber">{t.exampleNote}</p>
+        <p role="note" className="notice-box rounded-xl px-4 py-3 text-sm leading-6">{t.exampleNote}</p>
       )}
 
       <div className="grid items-stretch gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,26rem)]">
@@ -214,7 +214,7 @@ export default async function VulnPage({ params }: { params: Promise<{ lang: str
           {v.vendorReply && (
             <section aria-labelledby="d-vendor" className="border-t border-line px-5 py-5">
               <h2 id="d-vendor" className="border-l-4 border-neon pl-3 text-base font-bold text-fg">{t.vendorReply}</h2>
-              <blockquote className="m-0 mt-3 whitespace-pre-wrap break-words rounded-r-xl border-l-4 border-amber bg-amber/5 px-4 py-3 text-[15px] leading-7 text-fg/90">{v.vendorReply}</blockquote>
+              <blockquote className="notice-quote m-0 mt-3 whitespace-pre-wrap break-words rounded-r-xl px-4 py-3 text-[15px] leading-7 text-fg/90">{v.vendorReply}</blockquote>
             </section>
           )}
 
@@ -244,11 +244,11 @@ export default async function VulnPage({ params }: { params: Promise<{ lang: str
             <div className="px-5 pt-5">
               <h2 id="d-ds" className="text-sm font-semibold text-fg">{t.dsCard}</h2>
               <p className="mt-2 flex items-baseline gap-2">
-                <span className={`text-5xl font-extrabold leading-none tabular-nums ${m.text}`}>{v.dumbnessScore}</span>
+                <span className="ds-fg text-5xl font-extrabold leading-none tabular-nums" data-tier={m.tier}>{v.dumbnessScore}</span>
                 <span className="text-sm text-muted">/ 10 · {d.ds.tiers[m.tier]}{v.dsOverridden ? ` · ${t.adjusted}` : ""}</span>
               </p>
               <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-line" role="img" aria-label={fmt(d.ds.meterLabel, { score: v.dumbnessScore })}>
-                <div className={`h-full rounded-full ${m.bar}`} style={{ width: `${v.dumbnessScore * 10}%` }} />
+                <div className="ds-bar h-full rounded-full" data-tier={m.tier} style={{ width: `${v.dumbnessScore * 10}%` }} />
               </div>
               <p className="mt-2 text-xs text-muted">{t.dsCardNote}</p>
             </div>

@@ -25,10 +25,10 @@ export default function RootNotFound() {
       <body className="flex min-h-screen flex-col">
         <ThemeSync />
         <a href="#main" className="skip-link">{d.a11y.skip}</a>
-        <div className="border-b border-amber/25 bg-amber/10">
-          <p className="shell py-2 text-center text-[11px] leading-snug text-amber sm:text-xs">
+        <div className="notice-band">
+          <p className="shell py-2 text-center text-[11px] leading-snug sm:text-xs">
             ⚠ {d.banner.text}{" "}
-            <Link href={lp(lang, "/about") + "#disclaimer"} className="font-semibold text-amber underline">{d.banner.link}</Link>
+            <Link href={lp(lang, "/about") + "#disclaimer"} className="font-semibold underline">{d.banner.link}</Link>
           </p>
         </div>
         <SiteHeader lang={lang} d={{ header: d.header, nav: d.nav, a11y: d.a11y, subtitle: d.site.subtitle }} />

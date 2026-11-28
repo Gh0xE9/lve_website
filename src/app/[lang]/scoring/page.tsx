@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CalcSection } from "@/components/CalcSection";
 import { DsBadge } from "@/components/DsBadge";
 import { ExternalLink } from "@/components/ExternalLink";
+import { tierOf } from "@/lib/ds";
 import { alternates, fmt, getDict, langOf, lp } from "@/lib/i18n";
 import { locMetrics } from "@/lib/localize";
 import { DS_TABLE, DS_VERSION, MAX_POINTS, METRIC_KEYS, WORKED_EXAMPLES, computeDs, formatVector } from "@/lib/scoring";
@@ -14,7 +15,6 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return { title: t.metaTitle, description: fmt(t.metaDesc, { v: DS_VERSION }), alternates: alternates(lang, "/scoring") };
 }
 
-const TIER_TEXT: Record<string, string> = { gray: "text-ds-gray", yellow: "text-ds-yellow", orange: "text-ds-orange", red: "text-ds-red" };
 const TOC_KEYS = ["overview", "calculator", "formula", "metrics", "vector", "examples", "override"] as const;
 
 export default async function ScoringPage({ params }: { params: Promise<{ lang: string }> }) {
@@ -85,7 +85,7 @@ export default async function ScoringPage({ params }: { params: Promise<{ lang: 
           </div>
           <ul className="mt-4 mb-0! list-none pl-0!">
             {t.tierLines.map(([head, body, color]) => (
-              <li key={head}><span className={`font-semibold ${TIER_TEXT[color]}`}>{head}</span>: {body}</li>
+              <li key={head}><span className="ds-fg font-semibold" data-tier={tierOf(color) ?? "mild"}>{head}</span>: {body}</li>
             ))}
           </ul>
         </div>

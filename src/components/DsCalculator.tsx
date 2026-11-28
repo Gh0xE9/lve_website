@@ -107,16 +107,16 @@ export function DsCalculator({ metrics, t, tierNames, optionTexts, submitUrl, su
           <div className="flex items-end gap-4">
             <div>
               <p className="label-mono">{t.resultDs}</p>
-              <p className={`mt-1 text-6xl font-extrabold leading-none tracking-tight ${meta.text}`} aria-live="polite" data-testid="calc-ds">{ds}</p>
+              <p className="ds-fg mt-1 text-6xl font-extrabold leading-none tracking-tight" data-tier={meta.tier} aria-live="polite" data-testid="calc-ds">{ds}</p>
             </div>
             <div className="pb-1">
-              <p className={`text-sm font-semibold ${meta.text}`}>{tierNames[meta.tier]}</p>
+              <p className="ds-fg text-sm font-semibold" data-tier={meta.tier}>{tierNames[meta.tier]}</p>
               <p className="font-mono text-xs text-muted" data-testid="calc-points">{fill(t.points, { s: points, max: MAX_POINTS })}</p>
             </div>
           </div>
           <div className="flex gap-1" aria-hidden="true">
             {Array.from({ length: 10 }, (_, i) => (
-              <span key={i} className={`h-2 flex-1 rounded-full ${i < ds ? meta.bar : "bg-line-2"}`} />
+              <span key={i} className={`h-2 flex-1 rounded-full ${i < ds ? "ds-bar" : "bg-line-2"}`} data-tier={meta.tier} />
             ))}
           </div>
 

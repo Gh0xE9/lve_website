@@ -3,21 +3,36 @@ export type DsTier = "mild" | "moderate" | "severe" | "absurd";
 export interface DsMeta {
   tier: DsTier;
   en: string;
-  /** Tailwind class bundle (full literal strings so Tailwind can see them) */
-  badge: string;
-  text: string;
-  bar: string;
-  dot: string;
-  /** 实心等级徽章（详情页标题用） */
-  solid: string;
 }
 
+/** 1–3 轻度，4–6 中度，7–8 重度，9–10 离谱。颜色由 CSS [data-tier] 令牌统一控制。 */
 export function dsMeta(score: number): DsMeta {
-  if (score >= 9)
-    return { tier: "absurd", en: "ABSURD", badge: "bg-ds-red/12 text-ds-red border-ds-red/40", text: "text-ds-red", bar: "bg-ds-red", dot: "bg-ds-red", solid: "bg-ds-red" };
-  if (score >= 7)
-    return { tier: "severe", en: "SEVERE", badge: "bg-ds-orange/12 text-ds-orange border-ds-orange/40", text: "text-ds-orange", bar: "bg-ds-orange", dot: "bg-ds-orange", solid: "bg-ds-orange" };
-  if (score >= 4)
-    return { tier: "moderate", en: "MODERATE", badge: "bg-ds-yellow/12 text-ds-yellow border-ds-yellow/40", text: "text-ds-yellow", bar: "bg-ds-yellow", dot: "bg-ds-yellow", solid: "bg-ds-yellow" };
-  return { tier: "mild", en: "MILD", badge: "bg-ds-gray/12 text-ds-gray border-ds-gray/40", text: "text-ds-gray", bar: "bg-ds-gray", dot: "bg-ds-gray", solid: "bg-ds-gray" };
+  if (score >= 9) return { tier: "absurd", en: "ABSURD" };
+  if (score >= 7) return { tier: "severe", en: "SEVERE" };
+  if (score >= 4) return { tier: "moderate", en: "MODERATE" };
+  return { tier: "mild", en: "MILD" };
+}
+
+/** 筛选键或旧文案色名 → 等级。 */
+export function tierOf(key: string): DsTier | null {
+  switch (key) {
+    case "1-3":
+    case "gray":
+    case "mild":
+      return "mild";
+    case "4-6":
+    case "yellow":
+    case "moderate":
+      return "moderate";
+    case "7-8":
+    case "orange":
+    case "severe":
+      return "severe";
+    case "9-10":
+    case "red":
+    case "absurd":
+      return "absurd";
+    default:
+      return null;
+  }
 }

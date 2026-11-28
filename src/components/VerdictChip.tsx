@@ -16,6 +16,7 @@ export function VerdictChip({
   return (
     <span
       className={onDark ? "chip-on-dark" : "verdict-chip"}
+      data-verdict={verdict}
       title={hint}
     >
       <span className="verdict-dot" aria-hidden="true" />

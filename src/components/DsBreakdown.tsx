@@ -54,7 +54,7 @@ export function DsBreakdown({ v, lang }: { v: Vulnerability; lang: Locale }) {
                       <span className="text-muted"> / {max}</span>
                     </p>
                     <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-line sm:ml-auto sm:w-20" aria-hidden="true">
-                      <div className={`h-full rounded-full ${m.bar}`} style={{ width: `${pct}%` }} />
+                      <div className="ds-bar h-full rounded-full" data-tier={m.tier} style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                 </li>
@@ -66,11 +66,11 @@ export function DsBreakdown({ v, lang }: { v: Vulnerability; lang: Locale }) {
               <span className="text-muted">{t.total}</span>
               <span className="font-mono font-bold text-fg">{s}</span>
               <span className="font-mono text-muted">/ {MAX_POINTS} →</span>
-              <span className={`text-lg font-extrabold ${m.text}`}>DS {pointsToDs(s)}</span>
+              <span className="ds-fg text-lg font-extrabold" data-tier={m.tier}>DS {pointsToDs(s)}</span>
               <span className="font-mono text-xs text-muted">{t.formula}</span>
             </p>
             {v.dsOverridden && (
-              <p role="note" className="mt-3 rounded-lg border border-amber/40 bg-amber/10 px-3 py-2 text-sm text-amber">
+              <p role="note" className="notice-box mt-3 rounded-lg px-3 py-2 text-sm">
                 {fmt(t.adjusted, { ds: v.dumbnessScore, calc: pointsToDs(s) })}
               </p>
             )}

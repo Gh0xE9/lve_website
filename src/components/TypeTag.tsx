@@ -13,7 +13,7 @@ export function ExampleTag({ lang, onDark = false }: { lang: Locale; onDark?: bo
       className={
         onDark
           ? "chip-on-dark"
-          : "inline-block whitespace-nowrap rounded-full border border-amber/50 bg-amber/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber"
+          : "notice-chip"
       }
     >
       {d.example}

@@ -51,7 +51,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
       </section>
 
       <section id="disclaimer" className="panel scroll-mt-24" aria-labelledby="disc-h">
-        <h2 id="disc-h" className="panel-title text-amber!"><span>{t.disclaimer}</span><small>{t.disclaimerEn}</small></h2>
+        <h2 id="disc-h" className="panel-title"><span className="text-[var(--color-notice-fg)]">{t.disclaimer}</span><small>{t.disclaimerEn}</small></h2>
         <ol className="measure px-5 py-5 pl-11">
           {d.disclaimer.map((x) => (
             <li key={x.title} className="mb-3">

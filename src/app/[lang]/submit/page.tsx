@@ -122,7 +122,7 @@ export default async function SubmitPage({ params }: { params: Promise<{ lang: s
             <ul className="measure mb-0! px-5 py-5 pl-10">{t.evidenceOk.map((r) => (<li key={r}>{r}</li>))}</ul>
           </div>
           <div className="panel flex flex-1 flex-col">
-            <h2 className="panel-title text-ds-red!">✘ {t.evidenceNoTitle}</h2>
+            <h2 className="panel-title danger">✘ {t.evidenceNoTitle}</h2>
             <ul className="measure mb-0! px-5 py-5 pl-10">{t.evidenceNo.map((r) => (<li key={r}>{r}</li>))}</ul>
           </div>
         </div>
@@ -135,7 +135,7 @@ export default async function SubmitPage({ params }: { params: Promise<{ lang: s
             <tbody>
               {t.reject.map(([k, desc]) => (
                 <tr key={k} className="row-hover border-b border-line/70 align-top last:border-b-0">
-                  <th scope="row" className="w-44 px-4 py-3 text-left text-[13px] font-semibold text-ds-red">{k}</th>
+                  <th scope="row" className="danger w-44 px-4 py-3 text-left text-[13px] font-semibold">{k}</th>
                   <td className="px-4 py-3 text-fg/90">{desc}</td>
                 </tr>
               ))}
@@ -145,8 +145,8 @@ export default async function SubmitPage({ params }: { params: Promise<{ lang: s
         <p className="measure mb-0! border-t border-line px-5 py-3 text-sm text-muted">{t.rejectNote}</p>
       </section>
 
-      <p className="measure rounded-xl border border-amber/40 bg-amber/10 px-4 py-3 text-sm text-amber">
-        {t.publicNote} <Link href={lp(lang, "/about") + "#disclaimer"} className="text-amber!">{d.about.disclaimer}</Link>.
+      <p className="notice-box measure rounded-xl px-4 py-3 text-sm">
+        {t.publicNote} <Link href={lp(lang, "/about") + "#disclaimer"} className="font-semibold underline">{d.about.disclaimer}</Link>.
       </p>
 
       <SubmitCta lang={lang} />

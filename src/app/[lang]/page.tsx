@@ -35,7 +35,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           <div>
             <p className="eyebrow" lang="en">{t.eyebrow}</p>
             <h1 id="hero-title" className="mt-2 text-3xl font-extrabold tracking-tight sm:text-[2.6rem] sm:leading-[1.1]">
-              LVE <span className="text-[#9cc9ff]">{t.title}</span>
+              LVE <span className="hero-accent">{t.title}</span>
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-white/80 sm:text-base sm:leading-7">{t.heroBody}</p>
             <div className="mt-5 flex flex-wrap gap-3">
