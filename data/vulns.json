@@ -1681,5 +1681,1724 @@
       "reproduction": "Read to_svg and visualizer in journey/gtg/transition_table.rb, visualizer in journey/routes.rb, and confirm there is no automatic call site in library code.",
       "affectedVersion": "Ruby on Rails (routing visualizer helpers, invoked manually)"
     }
+  },
+  {
+    "id": "LVE-2026-0019",
+    "title": "Full Stack FastAPI Template 仓库自带 .env 中的占位密钥与初始管理员口令",
+    "product": "Full Stack FastAPI Template",
+    "type": "默认密码",
+    "dumbnessScore": 6,
+    "dsVector": "DS:1.0/PR:N/IM:D/EX:G/PB:P/VB:N/FP:P",
+    "metrics": {
+      "PR": "N",
+      "IM": "D",
+      "EX": "G",
+      "PB": "P",
+      "VB": "N",
+      "FP": "P"
+    },
+    "dsPoints": 11,
+    "dsOverridden": false,
+    "summary": "官方 Full Stack FastAPI Template 仓库直接提交了一份 .env，其中 SECRET_KEY、初始超级管理员口令和 Postgres 口令都是同一个占位单词。扫描器会把它报成“仓库泄露密钥 / 默认管理员口令”。",
+    "description": "官方 Full Stack FastAPI Template 仓库直接提交了一份 .env，其中 SECRET_KEY、初始超级管理员口令和 Postgres 口令都是同一个占位单词。扫描器会把它报成“仓库泄露密钥 / 默认管理员口令”。",
+    "whyHarmless": [
+      "配置类在加载时检查这三项：值仍是占位单词时，只有 FASTAPI_ENV=development 才给出警告，其他任何环境直接抛出 ValueError 拒绝启动。",
+      "这份 .env 第一行就把 FASTAPI_ENV 设成 development，用途是本地开发；部署文档要求把 SECRET_KEY 等作为平台密钥重新生成，并给出了生成命令。",
+      "占位值本身就是“请修改我”的意思，不是任何真实系统的口令。"
+    ],
+    "oneLiner": "仓库把“请改掉我”写进了口令，程序在上线时也真的会拦住你。",
+    "reproduction": "对照 .env 中的占位值和 backend/app/core/config.py 的 _check_default_secret / _enforce_non_default_secrets，再看 deployment.md 的 Secrets 一节。",
+    "vendorReply": null,
+    "location": {
+      "file": ".env",
+      "lines": "L1-L8",
+      "permalink": "https://github.com/fastapi/full-stack-fastapi-template/blob/f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd/.env#L1-L8"
+    },
+    "locations": [
+      {
+        "file": ".env",
+        "lines": "L1-L8",
+        "permalink": "https://github.com/fastapi/full-stack-fastapi-template/blob/f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd/.env#L1-L8"
+      },
+      {
+        "file": "backend/app/core/config.py",
+        "lines": "L68-L88",
+        "permalink": "https://github.com/fastapi/full-stack-fastapi-template/blob/f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd/backend/app/core/config.py#L68-L88"
+      },
+      {
+        "file": "deployment.md",
+        "lines": "L29-L42",
+        "permalink": "https://github.com/fastapi/full-stack-fastapi-template/blob/f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd/deployment.md#L29-L42"
+      },
+      {
+        "file": ".env",
+        "lines": "L16-L18",
+        "permalink": "https://github.com/fastapi/full-stack-fastapi-template/blob/f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd/.env#L16-L18"
+      }
+    ],
+    "affectedVersion": "模板仓库自带的本地开发 .env",
+    "affectedCommit": "f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd",
+    "references": [
+      {
+        "title": "fastapi/full-stack-fastapi-template",
+        "url": "https://github.com/fastapi/full-stack-fastapi-template"
+      },
+      {
+        "title": ".env L1-L8",
+        "url": "https://github.com/fastapi/full-stack-fastapi-template/blob/f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd/.env#L1-L8"
+      },
+      {
+        "title": "backend/app/core/config.py L68-L88",
+        "url": "https://github.com/fastapi/full-stack-fastapi-template/blob/f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd/backend/app/core/config.py#L68-L88"
+      },
+      {
+        "title": "deployment.md L29-L42",
+        "url": "https://github.com/fastapi/full-stack-fastapi-template/blob/f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd/deployment.md#L29-L42"
+      },
+      {
+        "title": ".env L16-L18",
+        "url": "https://github.com/fastapi/full-stack-fastapi-template/blob/f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd/.env#L16-L18"
+      }
+    ],
+    "verdict": "dev_only",
+    "cwe": "CWE-1188",
+    "submitter": "Gh0xE9",
+    "issueUrl": null,
+    "createdAt": "2026-11-28T08:19:00.000Z",
+    "year": 2026,
+    "issueNumber": null,
+    "example": false,
+    "source": "audit",
+    "sourceUrl": "https://github.com/fastapi/full-stack-fastapi-template/blob/f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd/.env#L1-L8",
+    "en": {
+      "title": "Placeholder secret key and initial admin password in the Full Stack FastAPI Template .env",
+      "product": "Full Stack FastAPI Template",
+      "summary": "The official Full Stack FastAPI Template commits a .env file in which SECRET_KEY, the first superuser password and the Postgres password all use the same placeholder word. Scanners report it as a leaked secret / default admin password.",
+      "description": "The official Full Stack FastAPI Template commits a .env file in which SECRET_KEY, the first superuser password and the Postgres password all use the same placeholder word. Scanners report it as a leaked secret / default admin password.",
+      "whyHarmless": [
+        "The settings class checks all three on load: if a value is still the placeholder it only warns when FASTAPI_ENV=development and raises ValueError (refusing to start) in every other environment.",
+        "The very first line of that .env sets FASTAPI_ENV=development; it is meant for local development, and the deployment guide asks you to generate SECRET_KEY and the admin password as platform secrets, with a command to do so.",
+        "The placeholder literally means \"change this\"; it is not the password of any real system."
+      ],
+      "oneLiner": "The repo put \"change me\" in the password field, and the app really does stop you from shipping it.",
+      "reproduction": "Compare the placeholder values in .env with _check_default_secret / _enforce_non_default_secrets in backend/app/core/config.py, then read the Secrets section of deployment.md.",
+      "affectedVersion": "Local-development .env shipped in the template repository"
+    }
+  },
+  {
+    "id": "LVE-2026-0020",
+    "title": "Keycloak 入门文档示例中的 admin 初始账号口令",
+    "product": "Keycloak",
+    "type": "默认密码",
+    "dumbnessScore": 6,
+    "dsVector": "DS:1.0/PR:N/IM:D/EX:L/PB:P/VB:N/FP:P",
+    "metrics": {
+      "PR": "N",
+      "IM": "D",
+      "EX": "L",
+      "PB": "P",
+      "VB": "N",
+      "FP": "P"
+    },
+    "dsPoints": 11,
+    "dsOverridden": false,
+    "summary": "Keycloak 官方 Getting started 文档的容器启动命令里，初始管理员的用户名和口令被设成同一个简单单词，并在正文中写明。常被当成“Keycloak 默认口令”。",
+    "description": "Keycloak 官方 Getting started 文档的容器启动命令里，初始管理员的用户名和口令被设成同一个简单单词，并在正文中写明。常被当成“Keycloak 默认口令”。",
+    "whyHarmless": [
+      "Keycloak 本身没有内置默认管理员：只有启动时显式传入 KC_BOOTSTRAP_ADMIN_USERNAME / PASSWORD 才会创建，示例值是文档作者写在命令行里的。",
+      "示例命令使用 start-dev 开发模式，并把端口只映射到 127.0.0.1。",
+      "通过这种方式创建的管理员在代码和文档里都被标记为“临时管理员”，控制台会显示警告横幅，官方要求拿到正式管理员后手动删除。"
+    ],
+    "oneLiner": "口令是你自己在命令行里敲的，Keycloak 只是照办。",
+    "reproduction": "看 getting-started 模板里的 docker run 命令和下一段说明，再看 ApplianceBootstrap 中 isTemporary 的处理和 bootstrap-admin-recovery 文档。",
+    "vendorReply": null,
+    "location": {
+      "file": "docs/guides/getting-started/templates/start-keycloak-container.adoc",
+      "lines": "L7-L13",
+      "permalink": "https://github.com/keycloak/keycloak/blob/94ec569eb1fb59aa79f5a2dbd5d55621c9436717/docs/guides/getting-started/templates/start-keycloak-container.adoc#L7-L13"
+    },
+    "locations": [
+      {
+        "file": "docs/guides/getting-started/templates/start-keycloak-container.adoc",
+        "lines": "L7-L13",
+        "permalink": "https://github.com/keycloak/keycloak/blob/94ec569eb1fb59aa79f5a2dbd5d55621c9436717/docs/guides/getting-started/templates/start-keycloak-container.adoc#L7-L13"
+      },
+      {
+        "file": "services/src/main/java/org/keycloak/services/managers/ApplianceBootstrap.java",
+        "lines": "L160-L176",
+        "permalink": "https://github.com/keycloak/keycloak/blob/94ec569eb1fb59aa79f5a2dbd5d55621c9436717/services/src/main/java/org/keycloak/services/managers/ApplianceBootstrap.java#L160-L176"
+      },
+      {
+        "file": "docs/guides/server/bootstrap-admin-recovery.adoc",
+        "lines": "L9-L11",
+        "permalink": "https://github.com/keycloak/keycloak/blob/94ec569eb1fb59aa79f5a2dbd5d55621c9436717/docs/guides/server/bootstrap-admin-recovery.adoc#L9-L11"
+      }
+    ],
+    "affectedVersion": "官方入门文档（开发模式示例命令）",
+    "affectedCommit": "94ec569eb1fb59aa79f5a2dbd5d55621c9436717",
+    "references": [
+      {
+        "title": "keycloak/keycloak",
+        "url": "https://github.com/keycloak/keycloak"
+      },
+      {
+        "title": "docs/guides/getting-started/templates/start-keycloak-container.adoc L7-L13",
+        "url": "https://github.com/keycloak/keycloak/blob/94ec569eb1fb59aa79f5a2dbd5d55621c9436717/docs/guides/getting-started/templates/start-keycloak-container.adoc#L7-L13"
+      },
+      {
+        "title": "services/src/main/java/org/keycloak/services/managers/ApplianceBootstrap.java L160-L176",
+        "url": "https://github.com/keycloak/keycloak/blob/94ec569eb1fb59aa79f5a2dbd5d55621c9436717/services/src/main/java/org/keycloak/services/managers/ApplianceBootstrap.java#L160-L176"
+      },
+      {
+        "title": "docs/guides/server/bootstrap-admin-recovery.adoc L9-L11",
+        "url": "https://github.com/keycloak/keycloak/blob/94ec569eb1fb59aa79f5a2dbd5d55621c9436717/docs/guides/server/bootstrap-admin-recovery.adoc#L9-L11"
+      }
+    ],
+    "verdict": "docs_only",
+    "cwe": "CWE-1393",
+    "submitter": "Gh0xE9",
+    "issueUrl": null,
+    "createdAt": "2026-11-28T08:20:00.000Z",
+    "year": 2026,
+    "issueNumber": null,
+    "example": false,
+    "source": "audit",
+    "sourceUrl": "https://github.com/keycloak/keycloak/blob/94ec569eb1fb59aa79f5a2dbd5d55621c9436717/docs/guides/getting-started/templates/start-keycloak-container.adoc#L7-L13",
+    "en": {
+      "title": "Example admin bootstrap credentials in the Keycloak getting-started guide",
+      "product": "Keycloak",
+      "summary": "The container command in Keycloak's official getting-started guide sets the initial admin username and password to the same simple word and spells it out in the text. This is often reported as a Keycloak default password.",
+      "description": "The container command in Keycloak's official getting-started guide sets the initial admin username and password to the same simple word and spells it out in the text. This is often reported as a Keycloak default password.",
+      "whyHarmless": [
+        "Keycloak has no built-in default admin: one is only created when KC_BOOTSTRAP_ADMIN_USERNAME / PASSWORD are passed explicitly at start-up; the value is typed by the doc author on the command line.",
+        "The example uses start-dev (development mode) and publishes the port on 127.0.0.1 only.",
+        "An admin created this way is flagged as temporary in code and docs; the admin console shows a warning banner and the docs say to delete it once permanent admin access exists."
+      ],
+      "oneLiner": "You typed the password yourself; Keycloak just did as it was told.",
+      "reproduction": "Read the docker run command and the next paragraph in the getting-started template, then the isTemporary handling in ApplianceBootstrap and the bootstrap-admin-recovery guide.",
+      "affectedVersion": "Official getting-started guide (development-mode example)"
+    }
+  },
+  {
+    "id": "LVE-2026-0021",
+    "title": "WordPress 官方 Docker 镜像 wp-config-docker.php 的数据库占位口令",
+    "product": "WordPress（官方 Docker 镜像）",
+    "type": "默认密码",
+    "dumbnessScore": 5,
+    "dsVector": "DS:1.0/PR:N/IM:T/EX:C/PB:P/VB:N/FP:P",
+    "metrics": {
+      "PR": "N",
+      "IM": "T",
+      "EX": "C",
+      "PB": "P",
+      "VB": "N",
+      "FP": "P"
+    },
+    "dsPoints": 8,
+    "dsOverridden": false,
+    "summary": "docker-library/wordpress 的 wp-config-docker.php 中，数据库用户名和口令在未提供环境变量时回退为字面意思是“示例用户名 / 示例口令”的占位字符串，看起来像镜像内置了数据库默认口令。",
+    "description": "docker-library/wordpress 的 wp-config-docker.php 中，数据库用户名和口令在未提供环境变量时回退为字面意思是“示例用户名 / 示例口令”的占位字符串，看起来像镜像内置了数据库默认口令。",
+    "whyHarmless": [
+      "这只是 WordPress 连接数据库时使用的客户端凭据；数据库本身的口令由数据库那一侧单独设置，镜像不会创建任何使用该占位值的数据库账号。",
+      "同一文件的注释明确写着不建议使用这两个示例值，要求使用强随机凭据。",
+      "正常部署通过 WORDPRESS_DB_USER / WORDPRESS_DB_PASSWORD 环境变量覆盖；占位值连不上真实数据库时站点只会报连接失败。"
+    ],
+    "oneLiner": "门锁说明书上写着“示例钥匙”，但锁不是它装的。",
+    "reproduction": "看 wp-config-docker.php 中 DB_USER / DB_PASSWORD 的 getenv_docker 回退值和紧随其后的注释。",
+    "vendorReply": null,
+    "location": {
+      "file": "wp-config-docker.php",
+      "lines": "L46-L55",
+      "permalink": "https://github.com/docker-library/wordpress/blob/bbfd842a3dae253dd7da9e7f2a58dca4f0d57f5d/wp-config-docker.php#L46-L55"
+    },
+    "locations": [
+      {
+        "file": "wp-config-docker.php",
+        "lines": "L46-L55",
+        "permalink": "https://github.com/docker-library/wordpress/blob/bbfd842a3dae253dd7da9e7f2a58dca4f0d57f5d/wp-config-docker.php#L46-L55"
+      }
+    ],
+    "affectedVersion": "官方镜像配置模板（未设置数据库环境变量时的回退值）",
+    "affectedCommit": "bbfd842a3dae253dd7da9e7f2a58dca4f0d57f5d",
+    "references": [
+      {
+        "title": "docker-library/wordpress",
+        "url": "https://github.com/docker-library/wordpress"
+      },
+      {
+        "title": "wp-config-docker.php L46-L55",
+        "url": "https://github.com/docker-library/wordpress/blob/bbfd842a3dae253dd7da9e7f2a58dca4f0d57f5d/wp-config-docker.php#L46-L55"
+      }
+    ],
+    "verdict": "not_exploitable",
+    "cwe": "CWE-1393",
+    "submitter": "Gh0xE9",
+    "issueUrl": null,
+    "createdAt": "2026-11-28T08:21:00.000Z",
+    "year": 2026,
+    "issueNumber": null,
+    "example": false,
+    "source": "audit",
+    "sourceUrl": "https://github.com/docker-library/wordpress/blob/bbfd842a3dae253dd7da9e7f2a58dca4f0d57f5d/wp-config-docker.php#L46-L55",
+    "en": {
+      "title": "Database placeholder password in wp-config-docker.php of the official WordPress Docker image",
+      "product": "WordPress (official Docker image)",
+      "summary": "In docker-library/wordpress, wp-config-docker.php falls back to placeholder strings that literally read \"example username\" / \"example password\" when no environment variables are given, which looks like a built-in database default password.",
+      "description": "In docker-library/wordpress, wp-config-docker.php falls back to placeholder strings that literally read \"example username\" / \"example password\" when no environment variables are given, which looks like a built-in database default password.",
+      "whyHarmless": [
+        "These are only the client credentials WordPress uses to connect; the database password is set on the database side, and the image never creates a database account with that value.",
+        "A comment in the same file says using the example values is strongly discouraged and asks for strong random credentials.",
+        "Real deployments override them with WORDPRESS_DB_USER / WORDPRESS_DB_PASSWORD; if the placeholder does not match a real database the site simply fails to connect."
+      ],
+      "oneLiner": "The manual says \"example key\" — but this image never installed the lock.",
+      "reproduction": "Read the getenv_docker fallbacks for DB_USER / DB_PASSWORD in wp-config-docker.php and the comment right after them.",
+      "affectedVersion": "Official image config template (fallback when DB variables are unset)"
+    }
+  },
+  {
+    "id": "LVE-2026-0022",
+    "title": "Redis 示例 redis.conf 中被注释掉的 requirepass 示例口令",
+    "product": "Redis",
+    "type": "弱口令",
+    "dumbnessScore": 9,
+    "dsVector": "DS:1.0/PR:N/IM:N/EX:X/PB:D/VB:N/FP:F",
+    "metrics": {
+      "PR": "N",
+      "IM": "N",
+      "EX": "X",
+      "PB": "D",
+      "VB": "N",
+      "FP": "F"
+    },
+    "dsPoints": 16,
+    "dsOverridden": false,
+    "summary": "Redis 源码仓库附带的 redis.conf 里有一行被注释掉的 requirepass，后面跟着一个简单的示例口令。按行匹配的扫描器常把它报成“Redis 弱口令”。",
+    "description": "Redis 源码仓库附带的 redis.conf 里有一行被注释掉的 requirepass，后面跟着一个简单的示例口令。按行匹配的扫描器常把它报成“Redis 弱口令”。",
+    "whyHarmless": [
+      "这一行以 # 开头，是注释，Redis 不会读取；不取消注释就不存在任何口令。",
+      "同一份默认配置只绑定 127.0.0.1 / ::1，并开启 protected-mode：默认用户没有口令时只接受本机连接。",
+      "上方注释说明 Redis 6 起 requirepass 只是 ACL 的兼容层，推荐用 ACL 管理用户。"
+    ],
+    "oneLiner": "扫描器给一行注释打了个弱口令，Redis 表示自己根本没读到。",
+    "reproduction": "看 redis.conf 中 requirepass 附近的注释，以及开头的 bind 和 protected-mode 两项。",
+    "vendorReply": null,
+    "location": {
+      "file": "redis.conf",
+      "lines": "L1169-L1178",
+      "permalink": "https://github.com/redis/redis/blob/15d19442c4cd02add8763c858b19d549684eada9/redis.conf#L1169-L1178"
+    },
+    "locations": [
+      {
+        "file": "redis.conf",
+        "lines": "L1169-L1178",
+        "permalink": "https://github.com/redis/redis/blob/15d19442c4cd02add8763c858b19d549684eada9/redis.conf#L1169-L1178"
+      },
+      {
+        "file": "redis.conf",
+        "lines": "L88",
+        "permalink": "https://github.com/redis/redis/blob/15d19442c4cd02add8763c858b19d549684eada9/redis.conf#L88"
+      },
+      {
+        "file": "redis.conf",
+        "lines": "L101-L112",
+        "permalink": "https://github.com/redis/redis/blob/15d19442c4cd02add8763c858b19d549684eada9/redis.conf#L101-L112"
+      }
+    ],
+    "affectedVersion": "Redis 源码仓库附带的示例配置文件",
+    "affectedCommit": "15d19442c4cd02add8763c858b19d549684eada9",
+    "references": [
+      {
+        "title": "redis/redis",
+        "url": "https://github.com/redis/redis"
+      },
+      {
+        "title": "redis.conf L1169-L1178",
+        "url": "https://github.com/redis/redis/blob/15d19442c4cd02add8763c858b19d549684eada9/redis.conf#L1169-L1178"
+      },
+      {
+        "title": "redis.conf L88",
+        "url": "https://github.com/redis/redis/blob/15d19442c4cd02add8763c858b19d549684eada9/redis.conf#L88"
+      },
+      {
+        "title": "redis.conf L101-L112",
+        "url": "https://github.com/redis/redis/blob/15d19442c4cd02add8763c858b19d549684eada9/redis.conf#L101-L112"
+      }
+    ],
+    "verdict": "docs_only",
+    "cwe": "CWE-521",
+    "submitter": "Gh0xE9",
+    "issueUrl": null,
+    "createdAt": "2026-11-28T08:22:00.000Z",
+    "year": 2026,
+    "issueNumber": null,
+    "example": false,
+    "source": "audit",
+    "sourceUrl": "https://github.com/redis/redis/blob/15d19442c4cd02add8763c858b19d549684eada9/redis.conf#L1169-L1178",
+    "en": {
+      "title": "Commented-out example requirepass password in Redis's sample redis.conf",
+      "product": "Redis",
+      "summary": "The redis.conf shipped in the Redis source repository has a commented-out requirepass line followed by a simple example password. Line-matching scanners often flag it as a weak Redis password.",
+      "description": "The redis.conf shipped in the Redis source repository has a commented-out requirepass line followed by a simple example password. Line-matching scanners often flag it as a weak Redis password.",
+      "whyHarmless": [
+        "The line starts with #; it is a comment that Redis never reads, so no password exists unless someone uncomments it.",
+        "The same default config binds only to 127.0.0.1 / ::1 and enables protected-mode, which accepts only local connections while the default user has no password.",
+        "The comment above it notes that since Redis 6 requirepass is just a compatibility layer and recommends ACLs instead."
+      ],
+      "oneLiner": "The scanner rated a comment's password strength; Redis never read the line.",
+      "reproduction": "Read the comments around requirepass in redis.conf, plus the bind and protected-mode settings near the top.",
+      "affectedVersion": "Sample configuration file in the Redis source repository"
+    }
+  },
+  {
+    "id": "LVE-2026-0023",
+    "title": "n8n 官方 Docker Compose 示例 .env 中的 Postgres 占位账号口令",
+    "product": "n8n（n8n-hosting 部署示例）",
+    "type": "弱口令",
+    "dumbnessScore": 6,
+    "dsVector": "DS:1.0/PR:N/IM:T/EX:L/PB:P/VB:N/FP:P",
+    "metrics": {
+      "PR": "N",
+      "IM": "T",
+      "EX": "L",
+      "PB": "P",
+      "VB": "N",
+      "FP": "P"
+    },
+    "dsPoints": 10,
+    "dsOverridden": false,
+    "summary": "n8n 官方部署示例仓库 n8n-hosting 的 withPostgres 示例中，.env 把 Postgres 用户名和口令写成了字面意思是“请修改”的占位值，看起来像弱口令。",
+    "description": "n8n 官方部署示例仓库 n8n-hosting 的 withPostgres 示例中，.env 把 Postgres 用户名和口令写成了字面意思是“请修改”的占位值，看起来像弱口令。",
+    "whyHarmless": [
+      "示例 README 在启动命令前用加粗的 IMPORTANT 要求先修改 .env 里的默认用户和口令。",
+      "compose 文件没有为 postgres 服务发布任何端口，数据库只在 compose 内部网络中供 n8n 容器访问。",
+      "占位值的字面意思就是“改掉我”，不是任何真实部署的口令。"
+    ],
+    "oneLiner": "口令本身就叫“改口令”，README 还加粗提醒了一遍。",
+    "reproduction": "看 docker-compose/withPostgres/.env、同目录 docker-compose.yml 中 postgres 服务（无 ports）以及 README 第 10 行。",
+    "vendorReply": null,
+    "location": {
+      "file": "docker-compose/withPostgres/.env",
+      "lines": "L3-L8",
+      "permalink": "https://github.com/n8n-io/n8n-hosting/blob/54952bf45279555fa548a3955a5c8c06f76a1340/docker-compose/withPostgres/.env#L3-L8"
+    },
+    "locations": [
+      {
+        "file": "docker-compose/withPostgres/.env",
+        "lines": "L3-L8",
+        "permalink": "https://github.com/n8n-io/n8n-hosting/blob/54952bf45279555fa548a3955a5c8c06f76a1340/docker-compose/withPostgres/.env#L3-L8"
+      },
+      {
+        "file": "docker-compose/withPostgres/docker-compose.yml",
+        "lines": "L6-L25",
+        "permalink": "https://github.com/n8n-io/n8n-hosting/blob/54952bf45279555fa548a3955a5c8c06f76a1340/docker-compose/withPostgres/docker-compose.yml#L6-L25"
+      },
+      {
+        "file": "docker-compose/withPostgres/README.md",
+        "lines": "L10",
+        "permalink": "https://github.com/n8n-io/n8n-hosting/blob/54952bf45279555fa548a3955a5c8c06f76a1340/docker-compose/withPostgres/README.md#L10"
+      }
+    ],
+    "affectedVersion": "n8n-hosting 的 Docker Compose 示例（withPostgres）",
+    "affectedCommit": "54952bf45279555fa548a3955a5c8c06f76a1340",
+    "references": [
+      {
+        "title": "n8n-io/n8n-hosting",
+        "url": "https://github.com/n8n-io/n8n-hosting"
+      },
+      {
+        "title": "docker-compose/withPostgres/.env L3-L8",
+        "url": "https://github.com/n8n-io/n8n-hosting/blob/54952bf45279555fa548a3955a5c8c06f76a1340/docker-compose/withPostgres/.env#L3-L8"
+      },
+      {
+        "title": "docker-compose/withPostgres/docker-compose.yml L6-L25",
+        "url": "https://github.com/n8n-io/n8n-hosting/blob/54952bf45279555fa548a3955a5c8c06f76a1340/docker-compose/withPostgres/docker-compose.yml#L6-L25"
+      },
+      {
+        "title": "docker-compose/withPostgres/README.md L10",
+        "url": "https://github.com/n8n-io/n8n-hosting/blob/54952bf45279555fa548a3955a5c8c06f76a1340/docker-compose/withPostgres/README.md#L10"
+      }
+    ],
+    "verdict": "dev_only",
+    "cwe": "CWE-1393",
+    "submitter": "Gh0xE9",
+    "issueUrl": null,
+    "createdAt": "2026-11-28T08:23:00.000Z",
+    "year": 2026,
+    "issueNumber": null,
+    "example": false,
+    "source": "audit",
+    "sourceUrl": "https://github.com/n8n-io/n8n-hosting/blob/54952bf45279555fa548a3955a5c8c06f76a1340/docker-compose/withPostgres/.env#L3-L8",
+    "en": {
+      "title": "Placeholder Postgres credentials in the n8n Docker Compose example .env",
+      "product": "n8n (n8n-hosting deployment examples)",
+      "summary": "In n8n's official deployment examples repo (n8n-hosting), the withPostgres example .env sets the Postgres username and password to placeholders that literally say \"change\", which looks like a weak password.",
+      "description": "In n8n's official deployment examples repo (n8n-hosting), the withPostgres example .env sets the Postgres username and password to placeholders that literally say \"change\", which looks like a weak password.",
+      "whyHarmless": [
+        "The example README says in bold IMPORTANT, before the start command, to change the default users and passwords in .env first.",
+        "The compose file publishes no ports for the postgres service; the database is reachable only from the n8n container on the internal compose network.",
+        "The placeholder literally means \"change me\"; it is not the password of any real deployment."
+      ],
+      "oneLiner": "The password is literally named \"change password\", and the README says so in bold.",
+      "reproduction": "Read docker-compose/withPostgres/.env, the postgres service (no ports) in docker-compose.yml in the same folder, and line 10 of its README.",
+      "affectedVersion": "n8n-hosting Docker Compose example (withPostgres)"
+    }
+  },
+  {
+    "id": "LVE-2026-0024",
+    "title": "Jenkins 首次启动时在日志中打印初始管理员口令",
+    "product": "Jenkins",
+    "type": "信息泄露",
+    "dumbnessScore": 5,
+    "dsVector": "DS:1.0/PR:L/IM:T/EX:D/PB:F/VB:N/FP:P",
+    "metrics": {
+      "PR": "L",
+      "IM": "T",
+      "EX": "D",
+      "PB": "F",
+      "VB": "N",
+      "FP": "P"
+    },
+    "dsPoints": 9,
+    "dsOverridden": false,
+    "summary": "全新安装的 Jenkins 在首次启动时会把初始管理员口令用一大片星号框起来直接打印到日志里，同时写入 secrets/initialAdminPassword。“口令明文写日志”是扫描器和审计报告里的常见条目。",
+    "description": "全新安装的 Jenkins 在首次启动时会把初始管理员口令用一大片星号框起来直接打印到日志里，同时写入 secrets/initialAdminPassword。“口令明文写日志”是扫描器和审计报告里的常见条目。",
+    "whyHarmless": [
+      "口令是每次全新安装时随机生成的一次性值，只用于进入安装向导。",
+      "能看到启动日志或该文件的人本来就已经在服务器上（文件权限为 0640），这正是向导用来证明“你是这台服务器的管理者”的方式。",
+      "在向导里创建正式管理员后，临时 admin 账号会被删除，口令文件也随之删除。"
+    ],
+    "oneLiner": "Jenkins 把口令大声喊在日志里——喊给已经站在机房里的人听。",
+    "reproduction": "看 core/src/main/java/jenkins/install/SetupWizard.java 中生成随机口令、写入文件并打印日志的代码，以及 doCreateAdminUser 里删除临时账号和口令文件的部分。",
+    "vendorReply": null,
+    "location": {
+      "file": "core/src/main/java/jenkins/install/SetupWizard.java",
+      "lines": "L153-L173",
+      "permalink": "https://github.com/jenkinsci/jenkins/blob/8d074b036ef07a003d0062d99e31fdfb497d15b6/core/src/main/java/jenkins/install/SetupWizard.java#L153-L173"
+    },
+    "locations": [
+      {
+        "file": "core/src/main/java/jenkins/install/SetupWizard.java",
+        "lines": "L153-L173",
+        "permalink": "https://github.com/jenkinsci/jenkins/blob/8d074b036ef07a003d0062d99e31fdfb497d15b6/core/src/main/java/jenkins/install/SetupWizard.java#L153-L173"
+      },
+      {
+        "file": "core/src/main/java/jenkins/install/SetupWizard.java",
+        "lines": "L191-L210",
+        "permalink": "https://github.com/jenkinsci/jenkins/blob/8d074b036ef07a003d0062d99e31fdfb497d15b6/core/src/main/java/jenkins/install/SetupWizard.java#L191-L210"
+      },
+      {
+        "file": "core/src/main/java/jenkins/install/SetupWizard.java",
+        "lines": "L348-L370",
+        "permalink": "https://github.com/jenkinsci/jenkins/blob/8d074b036ef07a003d0062d99e31fdfb497d15b6/core/src/main/java/jenkins/install/SetupWizard.java#L348-L370"
+      }
+    ],
+    "affectedVersion": "Jenkins 全新安装的首次启动流程",
+    "affectedCommit": "8d074b036ef07a003d0062d99e31fdfb497d15b6",
+    "references": [
+      {
+        "title": "jenkinsci/jenkins",
+        "url": "https://github.com/jenkinsci/jenkins"
+      },
+      {
+        "title": "core/src/main/java/jenkins/install/SetupWizard.java L153-L173",
+        "url": "https://github.com/jenkinsci/jenkins/blob/8d074b036ef07a003d0062d99e31fdfb497d15b6/core/src/main/java/jenkins/install/SetupWizard.java#L153-L173"
+      },
+      {
+        "title": "core/src/main/java/jenkins/install/SetupWizard.java L191-L210",
+        "url": "https://github.com/jenkinsci/jenkins/blob/8d074b036ef07a003d0062d99e31fdfb497d15b6/core/src/main/java/jenkins/install/SetupWizard.java#L191-L210"
+      },
+      {
+        "title": "core/src/main/java/jenkins/install/SetupWizard.java L348-L370",
+        "url": "https://github.com/jenkinsci/jenkins/blob/8d074b036ef07a003d0062d99e31fdfb497d15b6/core/src/main/java/jenkins/install/SetupWizard.java#L348-L370"
+      }
+    ],
+    "verdict": "by_design",
+    "cwe": "CWE-532",
+    "submitter": "Gh0xE9",
+    "issueUrl": null,
+    "createdAt": "2026-11-28T08:24:00.000Z",
+    "year": 2026,
+    "issueNumber": null,
+    "example": false,
+    "source": "audit",
+    "sourceUrl": "https://github.com/jenkinsci/jenkins/blob/8d074b036ef07a003d0062d99e31fdfb497d15b6/core/src/main/java/jenkins/install/SetupWizard.java#L153-L173",
+    "en": {
+      "title": "Jenkins prints the initial admin password to the log on first start",
+      "product": "Jenkins",
+      "summary": "On first start, a fresh Jenkins install prints the initial admin password to the log inside a large block of asterisks and also writes it to secrets/initialAdminPassword. \"Password written to logs in clear text\" is a common scanner and audit finding.",
+      "description": "On first start, a fresh Jenkins install prints the initial admin password to the log inside a large block of asterisks and also writes it to secrets/initialAdminPassword. \"Password written to logs in clear text\" is a common scanner and audit finding.",
+      "whyHarmless": [
+        "The password is a one-time random value generated for each fresh install and is only used to enter the setup wizard.",
+        "Anyone who can read the start-up log or that file (mode 0640) is already on the server — which is exactly how the wizard proves you administer this machine.",
+        "Once a real admin is created in the wizard, the temporary admin account is deleted and the password file is removed."
+      ],
+      "oneLiner": "Jenkins shouts the password in the log — to people already standing in the server room.",
+      "reproduction": "Read the code in core/src/main/java/jenkins/install/SetupWizard.java that generates the random password, writes the file and logs it, and the part of doCreateAdminUser that deletes the temporary account and file.",
+      "affectedVersion": "First start of a fresh Jenkins installation"
+    }
+  },
+  {
+    "id": "LVE-2026-0025",
+    "title": "Spring Boot 在日志中打印自动生成的 security password",
+    "product": "Spring Boot",
+    "type": "信息泄露",
+    "dumbnessScore": 5,
+    "dsVector": "DS:1.0/PR:L/IM:T/EX:D/PB:F/VB:N/FP:P",
+    "metrics": {
+      "PR": "L",
+      "IM": "T",
+      "EX": "D",
+      "PB": "F",
+      "VB": "N",
+      "FP": "P"
+    },
+    "dsPoints": 9,
+    "dsOverridden": false,
+    "summary": "引入 Spring Security 但没有配置任何用户时，Spring Boot 会生成一个随机口令并以 WARN 级别写进启动日志（Using generated security password）。看起来像“明文口令写入日志”。",
+    "description": "引入 Spring Security 但没有配置任何用户时，Spring Boot 会生成一个随机口令并以 WARN 级别写进启动日志（Using generated security password）。看起来像“明文口令写入日志”。",
+    "whyHarmless": [
+      "这是官方文档描述的默认行为：只在没有自定义 UserDetailsService、AuthenticationManager 等时生效，口令是每次启动随机生成的 UUID。",
+      "同一条日志紧接着写明“此口令仅供开发使用，上生产前必须更新安全配置”。",
+      "能读启动日志的人已经在运维这台服务；设置 spring.security.user.* 或提供自己的用户配置后，这条日志不再出现。"
+    ],
+    "oneLiner": "框架在日志里给你留了把临时钥匙，还附了一句“上线前记得换锁”。",
+    "reproduction": "看 UserDetailsServiceAutoConfiguration 的条件注解和 getOrDeducePassword，SecurityProperties 里的随机 UUID，以及官方文档 spring-security.adoc 的说明。",
+    "vendorReply": null,
+    "location": {
+      "file": "module/spring-boot-security/src/main/java/org/springframework/boot/security/autoconfigure/UserDetailsServiceAutoConfiguration.java",
+      "lines": "L43-L82",
+      "permalink": "https://github.com/spring-projects/spring-boot/blob/cbbda2b408609f0931e2a88573a3e8bcb0979e27/module/spring-boot-security/src/main/java/org/springframework/boot/security/autoconfigure/UserDetailsServiceAutoConfiguration.java#L43-L82"
+    },
+    "locations": [
+      {
+        "file": "module/spring-boot-security/src/main/java/org/springframework/boot/security/autoconfigure/UserDetailsServiceAutoConfiguration.java",
+        "lines": "L43-L82",
+        "permalink": "https://github.com/spring-projects/spring-boot/blob/cbbda2b408609f0931e2a88573a3e8bcb0979e27/module/spring-boot-security/src/main/java/org/springframework/boot/security/autoconfigure/UserDetailsServiceAutoConfiguration.java#L43-L82"
+      },
+      {
+        "file": "module/spring-boot-security/src/main/java/org/springframework/boot/security/autoconfigure/SecurityProperties.java",
+        "lines": "L41",
+        "permalink": "https://github.com/spring-projects/spring-boot/blob/cbbda2b408609f0931e2a88573a3e8bcb0979e27/module/spring-boot-security/src/main/java/org/springframework/boot/security/autoconfigure/SecurityProperties.java#L41"
+      },
+      {
+        "file": "documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/web/spring-security.adoc",
+        "lines": "L10-L23",
+        "permalink": "https://github.com/spring-projects/spring-boot/blob/cbbda2b408609f0931e2a88573a3e8bcb0979e27/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/web/spring-security.adoc#L10-L23"
+      }
+    ],
+    "affectedVersion": "Spring Boot 安全自动配置（无自定义用户配置时）",
+    "affectedCommit": "cbbda2b408609f0931e2a88573a3e8bcb0979e27",
+    "references": [
+      {
+        "title": "spring-projects/spring-boot",
+        "url": "https://github.com/spring-projects/spring-boot"
+      },
+      {
+        "title": "module/spring-boot-security/src/main/java/org/springframework/boot/security/autoconfigure/UserDetailsServiceAutoConfiguration.java L43-L82",
+        "url": "https://github.com/spring-projects/spring-boot/blob/cbbda2b408609f0931e2a88573a3e8bcb0979e27/module/spring-boot-security/src/main/java/org/springframework/boot/security/autoconfigure/UserDetailsServiceAutoConfiguration.java#L43-L82"
+      },
+      {
+        "title": "module/spring-boot-security/src/main/java/org/springframework/boot/security/autoconfigure/SecurityProperties.java L41",
+        "url": "https://github.com/spring-projects/spring-boot/blob/cbbda2b408609f0931e2a88573a3e8bcb0979e27/module/spring-boot-security/src/main/java/org/springframework/boot/security/autoconfigure/SecurityProperties.java#L41"
+      },
+      {
+        "title": "documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/web/spring-security.adoc L10-L23",
+        "url": "https://github.com/spring-projects/spring-boot/blob/cbbda2b408609f0931e2a88573a3e8bcb0979e27/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/web/spring-security.adoc#L10-L23"
+      }
+    ],
+    "verdict": "by_design",
+    "cwe": "CWE-532",
+    "submitter": "Gh0xE9",
+    "issueUrl": null,
+    "createdAt": "2026-11-28T08:25:00.000Z",
+    "year": 2026,
+    "issueNumber": null,
+    "example": false,
+    "source": "audit",
+    "sourceUrl": "https://github.com/spring-projects/spring-boot/blob/cbbda2b408609f0931e2a88573a3e8bcb0979e27/module/spring-boot-security/src/main/java/org/springframework/boot/security/autoconfigure/UserDetailsServiceAutoConfiguration.java#L43-L82",
+    "en": {
+      "title": "Spring Boot logs the auto-generated security password",
+      "product": "Spring Boot",
+      "summary": "When Spring Security is on the classpath and no users are configured, Spring Boot generates a random password and writes it to the start-up log at WARN level (\"Using generated security password\"). It looks like a clear-text password in logs.",
+      "description": "When Spring Security is on the classpath and no users are configured, Spring Boot generates a random password and writes it to the start-up log at WARN level (\"Using generated security password\"). It looks like a clear-text password in logs.",
+      "whyHarmless": [
+        "This is documented default behavior: it only applies when no custom UserDetailsService, AuthenticationManager, etc. exists, and the password is a random UUID generated on every start.",
+        "The same log message says the generated password is for development use only and the security configuration must be updated before production.",
+        "Anyone who can read the start-up log already operates the service; once spring.security.user.* or your own user setup is configured, the message disappears."
+      ],
+      "oneLiner": "The framework leaves a spare key in the log, with a note to change the locks before launch.",
+      "reproduction": "Read the conditions and getOrDeducePassword in UserDetailsServiceAutoConfiguration, the random UUID in SecurityProperties, and the official spring-security.adoc page.",
+      "affectedVersion": "Spring Boot security auto-configuration (no user configuration)"
+    }
+  },
+  {
+    "id": "LVE-2026-0026",
+    "title": "Full Stack FastAPI Template 管理员专用接口可区分邮箱是否已注册",
+    "product": "Full Stack FastAPI Template",
+    "type": "逻辑洞",
+    "dumbnessScore": 7,
+    "dsVector": "DS:1.0/PR:A/IM:N/EX:D/PB:P/VB:N/FP:P",
+    "metrics": {
+      "PR": "A",
+      "IM": "N",
+      "EX": "D",
+      "PB": "P",
+      "VB": "N",
+      "FP": "P"
+    },
+    "dsPoints": 13,
+    "dsOverridden": false,
+    "summary": "模板的公开找回密码接口特意对所有邮箱返回同一句话以防用户枚举，但另一个接口 /password-recovery-html-content/{email} 在邮箱不存在时返回 404 和“用户不存在”。看起来像防枚举做了一半。",
+    "description": "模板的公开找回密码接口特意对所有邮箱返回同一句话以防用户枚举，但另一个接口 /password-recovery-html-content/{email} 在邮箱不存在时返回 404 和“用户不存在”。看起来像防枚举做了一半。",
+    "whyHarmless": [
+      "这个接口挂着 get_current_active_superuser 依赖，只有超级管理员能调用。",
+      "超级管理员本来就能通过同一套 API 的 GET /users/ 直接列出全部用户，能“枚举”出的信息早已对他公开。",
+      "对匿名用户开放的 /password-recovery/{email} 确实对存在和不存在的邮箱返回相同响应。"
+    ],
+    "oneLiner": "管理员用一个接口“探测”出了他在另一个接口里随时能看到的用户名单。",
+    "reproduction": "对照 backend/app/api/routes/login.py 中 recover_password 与 recover_password_html_content 两个函数，再看 users.py 中 read_users 的权限依赖。",
+    "vendorReply": null,
+    "location": {
+      "file": "backend/app/api/routes/login.py",
+      "lines": "L100-L115",
+      "permalink": "https://github.com/fastapi/full-stack-fastapi-template/blob/f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd/backend/app/api/routes/login.py#L100-L115"
+    },
+    "locations": [
+      {
+        "file": "backend/app/api/routes/login.py",
+        "lines": "L100-L115",
+        "permalink": "https://github.com/fastapi/full-stack-fastapi-template/blob/f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd/backend/app/api/routes/login.py#L100-L115"
+      },
+      {
+        "file": "backend/app/api/routes/login.py",
+        "lines": "L53-L74",
+        "permalink": "https://github.com/fastapi/full-stack-fastapi-template/blob/f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd/backend/app/api/routes/login.py#L53-L74"
+      },
+      {
+        "file": "backend/app/api/routes/users.py",
+        "lines": "L32-L37",
+        "permalink": "https://github.com/fastapi/full-stack-fastapi-template/blob/f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd/backend/app/api/routes/users.py#L32-L37"
+      }
+    ],
+    "affectedVersion": "模板后端 API（仅超级管理员可调用的接口）",
+    "affectedCommit": "f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd",
+    "references": [
+      {
+        "title": "fastapi/full-stack-fastapi-template",
+        "url": "https://github.com/fastapi/full-stack-fastapi-template"
+      },
+      {
+        "title": "backend/app/api/routes/login.py L100-L115",
+        "url": "https://github.com/fastapi/full-stack-fastapi-template/blob/f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd/backend/app/api/routes/login.py#L100-L115"
+      },
+      {
+        "title": "backend/app/api/routes/login.py L53-L74",
+        "url": "https://github.com/fastapi/full-stack-fastapi-template/blob/f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd/backend/app/api/routes/login.py#L53-L74"
+      },
+      {
+        "title": "backend/app/api/routes/users.py L32-L37",
+        "url": "https://github.com/fastapi/full-stack-fastapi-template/blob/f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd/backend/app/api/routes/users.py#L32-L37"
+      }
+    ],
+    "verdict": "not_exploitable",
+    "cwe": "CWE-204",
+    "submitter": "Gh0xE9",
+    "issueUrl": null,
+    "createdAt": "2026-11-28T08:26:00.000Z",
+    "year": 2026,
+    "issueNumber": null,
+    "example": false,
+    "source": "audit",
+    "sourceUrl": "https://github.com/fastapi/full-stack-fastapi-template/blob/f8c6c147b12bb1c4d3253cc1b06f8b5ef81b10dd/backend/app/api/routes/login.py#L100-L115",
+    "en": {
+      "title": "Superuser-only endpoint in the Full Stack FastAPI Template reveals whether an email is registered",
+      "product": "Full Stack FastAPI Template",
+      "summary": "The template's public password-recovery endpoint deliberately returns the same message for every email to prevent user enumeration, but /password-recovery-html-content/{email} returns 404 \"user does not exist\" for unknown emails. It looks like half-finished anti-enumeration.",
+      "description": "The template's public password-recovery endpoint deliberately returns the same message for every email to prevent user enumeration, but /password-recovery-html-content/{email} returns 404 \"user does not exist\" for unknown emails. It looks like half-finished anti-enumeration.",
+      "whyHarmless": [
+        "That endpoint depends on get_current_active_superuser; only a superuser can call it.",
+        "A superuser can already list every user via GET /users/ in the same API, so anything \"enumerated\" is information they already have.",
+        "The anonymous /password-recovery/{email} endpoint does return the same response for existing and unknown emails."
+      ],
+      "oneLiner": "An admin \"discovered\" a user list he can read in another endpoint any time.",
+      "reproduction": "Compare recover_password and recover_password_html_content in backend/app/api/routes/login.py, then the permission dependency of read_users in users.py.",
+      "affectedVersion": "Template backend API (superuser-only endpoint)"
+    }
+  },
+  {
+    "id": "LVE-2026-0027",
+    "title": "Apache Superset 占位密钥常量上的 noqa: S105 静默注释",
+    "product": "Apache Superset",
+    "type": "自欺欺人修复",
+    "dumbnessScore": 8,
+    "dsVector": "DS:1.0/PR:N/IM:D/EX:G/PB:P/VB:H/FP:P",
+    "metrics": {
+      "PR": "N",
+      "IM": "D",
+      "EX": "G",
+      "PB": "P",
+      "VB": "H",
+      "FP": "P"
+    },
+    "dsPoints": 15,
+    "dsOverridden": false,
+    "summary": "Superset 的 constants.py 里定义了几个形如“请改成复杂随机值”的占位密钥常量，每行末尾都加了 # noqa: S105，让 Ruff/Bandit 的“硬编码口令”规则闭嘴。看起来像“扫描器报了就把扫描器关掉”。",
+    "description": "Superset 的 constants.py 里定义了几个形如“请改成复杂随机值”的占位密钥常量，每行末尾都加了 # noqa: S105，让 Ruff/Bandit 的“硬编码口令”规则闭嘴。看起来像“扫描器报了就把扫描器关掉”。",
+    "whyHarmless": [
+      "这些常量本身就是“未配置”的标记值：启动时如果 SECRET_KEY 仍等于占位值，非 debug、非测试环境会记录错误并直接 sys.exit(1) 拒绝启动。",
+      "开启嵌入功能时 GUEST_TOKEN_JWT_SECRET 也有同样的检查。",
+      "这项检查是在 CVE-2023-27524（未修改默认 SECRET_KEY 导致会话伪造）之后补上的；当前版本中占位值只可能在 debug / 测试模式下生效。"
+    ],
+    "oneLiner": "先让扫描器闭嘴，再让程序在生产环境里拒绝启动——这次闭嘴是有底气的。",
+    "reproduction": "看 superset/constants.py 的三个占位常量、config.py 中 SECRET_KEY 的取值，以及 initialization/__init__.py 中拒绝启动的检查。",
+    "vendorReply": null,
+    "location": {
+      "file": "superset/constants.py",
+      "lines": "L31-L33",
+      "permalink": "https://github.com/apache/superset/blob/c6ccd87609332278c0a61ea4b2ebb06406ce168f/superset/constants.py#L31-L33"
+    },
+    "locations": [
+      {
+        "file": "superset/constants.py",
+        "lines": "L31-L33",
+        "permalink": "https://github.com/apache/superset/blob/c6ccd87609332278c0a61ea4b2ebb06406ce168f/superset/constants.py#L31-L33"
+      },
+      {
+        "file": "superset/config.py",
+        "lines": "L290",
+        "permalink": "https://github.com/apache/superset/blob/c6ccd87609332278c0a61ea4b2ebb06406ce168f/superset/config.py#L290"
+      },
+      {
+        "file": "superset/initialization/__init__.py",
+        "lines": "L1175-L1203",
+        "permalink": "https://github.com/apache/superset/blob/c6ccd87609332278c0a61ea4b2ebb06406ce168f/superset/initialization/__init__.py#L1175-L1203"
+      }
+    ],
+    "affectedVersion": "Superset 默认配置（未设置 SECRET_KEY 时）",
+    "affectedCommit": "c6ccd87609332278c0a61ea4b2ebb06406ce168f",
+    "references": [
+      {
+        "title": "apache/superset",
+        "url": "https://github.com/apache/superset"
+      },
+      {
+        "title": "superset/constants.py L31-L33",
+        "url": "https://github.com/apache/superset/blob/c6ccd87609332278c0a61ea4b2ebb06406ce168f/superset/constants.py#L31-L33"
+      },
+      {
+        "title": "superset/config.py L290",
+        "url": "https://github.com/apache/superset/blob/c6ccd87609332278c0a61ea4b2ebb06406ce168f/superset/config.py#L290"
+      },
+      {
+        "title": "superset/initialization/__init__.py L1175-L1203",
+        "url": "https://github.com/apache/superset/blob/c6ccd87609332278c0a61ea4b2ebb06406ce168f/superset/initialization/__init__.py#L1175-L1203"
+      },
+      {
+        "title": "CVE-2023-27524 (cve.org)",
+        "url": "https://www.cve.org/CVERecord?id=CVE-2023-27524"
+      }
+    ],
+    "verdict": "not_exploitable",
+    "cwe": "CWE-798",
+    "submitter": "Gh0xE9",
+    "issueUrl": null,
+    "createdAt": "2026-11-28T08:27:00.000Z",
+    "year": 2026,
+    "issueNumber": null,
+    "example": false,
+    "source": "audit",
+    "sourceUrl": "https://github.com/apache/superset/blob/c6ccd87609332278c0a61ea4b2ebb06406ce168f/superset/constants.py#L31-L33",
+    "en": {
+      "title": "noqa: S105 suppressions on Apache Superset's placeholder secret constants",
+      "product": "Apache Superset",
+      "summary": "Superset's constants.py defines several placeholder secrets that read like \"change me to a complex random secret\", each followed by # noqa: S105 to silence the Ruff/Bandit hard-coded-password rule. It looks like \"if the scanner complains, mute the scanner\".",
+      "description": "Superset's constants.py defines several placeholder secrets that read like \"change me to a complex random secret\", each followed by # noqa: S105 to silence the Ruff/Bandit hard-coded-password rule. It looks like \"if the scanner complains, mute the scanner\".",
+      "whyHarmless": [
+        "The constants are \"not configured\" markers: if SECRET_KEY still equals the placeholder at start-up, outside debug/testing Superset logs an error and calls sys.exit(1).",
+        "GUEST_TOKEN_JWT_SECRET gets the same check when embedding is enabled.",
+        "The check was added after CVE-2023-27524 (session forgery with an unchanged default SECRET_KEY); in the current code the placeholder can only take effect in debug / test mode."
+      ],
+      "oneLiner": "Mute the scanner, then refuse to boot in production — a mute with receipts.",
+      "reproduction": "Read the three placeholders in superset/constants.py, the SECRET_KEY assignment in config.py, and the refuse-to-start check in initialization/__init__.py.",
+      "affectedVersion": "Superset default configuration (SECRET_KEY not set)"
+    }
+  },
+  {
+    "id": "LVE-2026-0028",
+    "title": "Apache Superset 把一句报错提示标成 noqa: S105",
+    "product": "Apache Superset",
+    "type": "自欺欺人修复",
+    "dumbnessScore": 9,
+    "dsVector": "DS:1.0/PR:N/IM:N/EX:D/PB:P/VB:H/FP:F",
+    "metrics": {
+      "PR": "N",
+      "IM": "N",
+      "EX": "D",
+      "PB": "P",
+      "VB": "H",
+      "FP": "F"
+    },
+    "dsPoints": 17,
+    "dsOverridden": false,
+    "summary": "Superset 校验 SSH 隧道参数时，会把“需要填写 password 或 private_key”这句报错写进 errors[\"password\"]。因为键名叫 password，Ruff 的 S105 规则把这句提示当成了硬编码口令，于是这一行也被加上了 # noqa: S105。",
+    "description": "Superset 校验 SSH 隧道参数时，会把“需要填写 password 或 private_key”这句报错写进 errors[\"password\"]。因为键名叫 password，Ruff 的 S105 规则把这句提示当成了硬编码口令，于是这一行也被加上了 # noqa: S105。",
+    "whyHarmless": [
+      "被“静默”的是一条给用户看的校验错误提示，不是口令。",
+      "这段代码只在请求里既没有口令也没有私钥时返回错误，不会把任何凭据写进代码或响应。",
+      "规则只因字典键名包含 password 而触发，属于典型的误报。"
+    ],
+    "oneLiner": "一句“请填写口令”，被扫描器认定为口令本身。",
+    "reproduction": "看 superset/databases/schemas.py 中 validate_authentication 的实现。",
+    "vendorReply": null,
+    "location": {
+      "file": "superset/databases/schemas.py",
+      "lines": "L865-L873",
+      "permalink": "https://github.com/apache/superset/blob/c6ccd87609332278c0a61ea4b2ebb06406ce168f/superset/databases/schemas.py#L865-L873"
+    },
+    "locations": [
+      {
+        "file": "superset/databases/schemas.py",
+        "lines": "L865-L873",
+        "permalink": "https://github.com/apache/superset/blob/c6ccd87609332278c0a61ea4b2ebb06406ce168f/superset/databases/schemas.py#L865-L873"
+      }
+    ],
+    "affectedVersion": "Superset SSH 隧道参数校验代码",
+    "affectedCommit": "c6ccd87609332278c0a61ea4b2ebb06406ce168f",
+    "references": [
+      {
+        "title": "apache/superset",
+        "url": "https://github.com/apache/superset"
+      },
+      {
+        "title": "superset/databases/schemas.py L865-L873",
+        "url": "https://github.com/apache/superset/blob/c6ccd87609332278c0a61ea4b2ebb06406ce168f/superset/databases/schemas.py#L865-L873"
+      }
+    ],
+    "verdict": "false_positive",
+    "cwe": "CWE-259",
+    "submitter": "Gh0xE9",
+    "issueUrl": null,
+    "createdAt": "2026-11-28T08:28:00.000Z",
+    "year": 2026,
+    "issueNumber": null,
+    "example": false,
+    "source": "audit",
+    "sourceUrl": "https://github.com/apache/superset/blob/c6ccd87609332278c0a61ea4b2ebb06406ce168f/superset/databases/schemas.py#L865-L873",
+    "en": {
+      "title": "Apache Superset marks an error message with noqa: S105",
+      "product": "Apache Superset",
+      "summary": "When validating SSH tunnel parameters, Superset writes the message \"Either password or private_key is required\" into errors[\"password\"]. Because the key is named password, Ruff's S105 rule treats the message as a hard-coded password, so the line carries # noqa: S105.",
+      "description": "When validating SSH tunnel parameters, Superset writes the message \"Either password or private_key is required\" into errors[\"password\"]. Because the key is named password, Ruff's S105 rule treats the message as a hard-coded password, so the line carries # noqa: S105.",
+      "whyHarmless": [
+        "What is being silenced is a validation message shown to the user, not a password.",
+        "The code only returns that error when the request has neither a password nor a private key; no credential is written into code or responses.",
+        "The rule fires only because the dictionary key contains the word password — a textbook false positive."
+      ],
+      "oneLiner": "\"Please enter a password\" was flagged as the password itself.",
+      "reproduction": "Read validate_authentication in superset/databases/schemas.py.",
+      "affectedVersion": "Superset SSH tunnel parameter validation"
+    }
+  },
+  {
+    "id": "LVE-2026-0029",
+    "title": "Strapi OAuth 1.0 签名中 HMAC-SHA1 上的 CodeQL 抑制注释",
+    "product": "Strapi",
+    "type": "自欺欺人修复",
+    "dumbnessScore": 9,
+    "dsVector": "DS:1.0/PR:N/IM:N/EX:C/PB:F/VB:H/FP:F",
+    "metrics": {
+      "PR": "N",
+      "IM": "N",
+      "EX": "C",
+      "PB": "F",
+      "VB": "H",
+      "FP": "F"
+    },
+    "dsPoints": 17,
+    "dsOverridden": false,
+    "summary": "Strapi users-permissions 插件的 OAuth 1.0 实现用 HMAC-SHA1 计算请求签名，并在这一行加了 codeql[js/insufficient-password-hash] 抑制注释。看起来像“用 SHA1 存口令，再把告警压掉”。",
+    "description": "Strapi users-permissions 插件的 OAuth 1.0 实现用 HMAC-SHA1 计算请求签名，并在这一行加了 codeql[js/insufficient-password-hash] 抑制注释。看起来像“用 SHA1 存口令，再把告警压掉”。",
+    "whyHarmless": [
+      "OAuth 1.0（RFC 5849）协议规定了 HMAC-SHA1 签名方式，这里是在给发往第三方的请求签名，不是存储口令。",
+      "函数上方的注释写明用户口令的存储使用 bcrypt，与这里无关。",
+      "只有启用了需要 OAuth 1.0 的第三方登录提供方时才会走到这段代码。"
+    ],
+    "oneLiner": "协议要求用 SHA1 签名，扫描器坚持认为这是在存口令。",
+    "reproduction": "看 users-permissions 插件 utils/oauth-connect/oauth1.js 中 signRfc5849BaseString 及其注释。",
+    "vendorReply": null,
+    "location": {
+      "file": "packages/plugins/users-permissions/server/src/utils/oauth-connect/oauth1.js",
+      "lines": "L19-L26",
+      "permalink": "https://github.com/strapi/strapi/blob/a8555e1bded71bd5b33734296c7a83a00bec0e57/packages/plugins/users-permissions/server/src/utils/oauth-connect/oauth1.js#L19-L26"
+    },
+    "locations": [
+      {
+        "file": "packages/plugins/users-permissions/server/src/utils/oauth-connect/oauth1.js",
+        "lines": "L19-L26",
+        "permalink": "https://github.com/strapi/strapi/blob/a8555e1bded71bd5b33734296c7a83a00bec0e57/packages/plugins/users-permissions/server/src/utils/oauth-connect/oauth1.js#L19-L26"
+      }
+    ],
+    "affectedVersion": "Strapi users-permissions 插件（OAuth 1.0 登录提供方）",
+    "affectedCommit": "a8555e1bded71bd5b33734296c7a83a00bec0e57",
+    "references": [
+      {
+        "title": "strapi/strapi",
+        "url": "https://github.com/strapi/strapi"
+      },
+      {
+        "title": "packages/plugins/users-permissions/server/src/utils/oauth-connect/oauth1.js L19-L26",
+        "url": "https://github.com/strapi/strapi/blob/a8555e1bded71bd5b33734296c7a83a00bec0e57/packages/plugins/users-permissions/server/src/utils/oauth-connect/oauth1.js#L19-L26"
+      }
+    ],
+    "verdict": "false_positive",
+    "cwe": "CWE-916",
+    "submitter": "Gh0xE9",
+    "issueUrl": null,
+    "createdAt": "2026-11-28T08:29:00.000Z",
+    "year": 2026,
+    "issueNumber": null,
+    "example": false,
+    "source": "audit",
+    "sourceUrl": "https://github.com/strapi/strapi/blob/a8555e1bded71bd5b33734296c7a83a00bec0e57/packages/plugins/users-permissions/server/src/utils/oauth-connect/oauth1.js#L19-L26",
+    "en": {
+      "title": "CodeQL suppression on HMAC-SHA1 in Strapi's OAuth 1.0 signing",
+      "product": "Strapi",
+      "summary": "Strapi's users-permissions plugin computes OAuth 1.0 request signatures with HMAC-SHA1 and suppresses codeql[js/insufficient-password-hash] on that line. It looks like \"store passwords with SHA1, then silence the alert\".",
+      "description": "Strapi's users-permissions plugin computes OAuth 1.0 request signatures with HMAC-SHA1 and suppresses codeql[js/insufficient-password-hash] on that line. It looks like \"store passwords with SHA1, then silence the alert\".",
+      "whyHarmless": [
+        "OAuth 1.0 (RFC 5849) specifies HMAC-SHA1 signatures; this signs outgoing requests to a third party and stores no passwords.",
+        "The comment above the function states that user passwords are stored with bcrypt, unrelated to this code.",
+        "The code runs only when a third-party login provider that needs OAuth 1.0 is enabled."
+      ],
+      "oneLiner": "The protocol mandates SHA1 signatures; the scanner insists it is password storage.",
+      "reproduction": "Read signRfc5849BaseString and its comments in utils/oauth-connect/oauth1.js of the users-permissions plugin.",
+      "affectedVersion": "Strapi users-permissions plugin (OAuth 1.0 login providers)"
+    }
+  },
+  {
+    "id": "LVE-2026-0030",
+    "title": "WordPress 官方 Docker 镜像中八个相同的占位密钥",
+    "product": "WordPress（官方 Docker 镜像）",
+    "type": "误报",
+    "dumbnessScore": 7,
+    "dsVector": "DS:1.0/PR:N/IM:N/EX:D/PB:P/VB:N/FP:F",
+    "metrics": {
+      "PR": "N",
+      "IM": "N",
+      "EX": "D",
+      "PB": "P",
+      "VB": "N",
+      "FP": "F"
+    },
+    "dsPoints": 13,
+    "dsOverridden": false,
+    "summary": "wp-config-docker.php 中 AUTH_KEY、NONCE_SALT 等八个密钥 / 盐值在未提供环境变量时都回退为同一句“put your unique phrase here”，看起来像所有容器共用同一组硬编码密钥。",
+    "description": "wp-config-docker.php 中 AUTH_KEY、NONCE_SALT 等八个密钥 / 盐值在未提供环境变量时都回退为同一句“put your unique phrase here”，看起来像所有容器共用同一组硬编码密钥。",
+    "whyHarmless": [
+      "镜像的 docker-entrypoint.sh 在生成 wp-config.php 时，会把每一处该占位句替换成从 /dev/urandom 生成的随机值。",
+      "也可以用 WORDPRESS_AUTH_KEY 等环境变量直接提供自己的值。",
+      "最终运行时使用的 wp-config.php 中不再包含占位句。"
+    ],
+    "oneLiner": "八把钥匙长得一模一样——因为它们在装上门之前就会被换掉。",
+    "reproduction": "对照 wp-config-docker.php 中八个 getenv_docker 回退值和 docker-entrypoint.sh 中用 awk 替换占位句的代码。",
+    "vendorReply": null,
+    "location": {
+      "file": "wp-config-docker.php",
+      "lines": "L78-L85",
+      "permalink": "https://github.com/docker-library/wordpress/blob/bbfd842a3dae253dd7da9e7f2a58dca4f0d57f5d/wp-config-docker.php#L78-L85"
+    },
+    "locations": [
+      {
+        "file": "wp-config-docker.php",
+        "lines": "L78-L85",
+        "permalink": "https://github.com/docker-library/wordpress/blob/bbfd842a3dae253dd7da9e7f2a58dca4f0d57f5d/wp-config-docker.php#L78-L85"
+      },
+      {
+        "file": "docker-entrypoint.sh",
+        "lines": "L77-L87",
+        "permalink": "https://github.com/docker-library/wordpress/blob/bbfd842a3dae253dd7da9e7f2a58dca4f0d57f5d/docker-entrypoint.sh#L77-L87"
+      }
+    ],
+    "affectedVersion": "官方镜像配置模板（生成 wp-config.php 之前）",
+    "affectedCommit": "bbfd842a3dae253dd7da9e7f2a58dca4f0d57f5d",
+    "references": [
+      {
+        "title": "docker-library/wordpress",
+        "url": "https://github.com/docker-library/wordpress"
+      },
+      {
+        "title": "wp-config-docker.php L78-L85",
+        "url": "https://github.com/docker-library/wordpress/blob/bbfd842a3dae253dd7da9e7f2a58dca4f0d57f5d/wp-config-docker.php#L78-L85"
+      },
+      {
+        "title": "docker-entrypoint.sh L77-L87",
+        "url": "https://github.com/docker-library/wordpress/blob/bbfd842a3dae253dd7da9e7f2a58dca4f0d57f5d/docker-entrypoint.sh#L77-L87"
+      }
+    ],
+    "verdict": "false_positive",
+    "cwe": "CWE-798",
+    "submitter": "Gh0xE9",
+    "issueUrl": null,
+    "createdAt": "2026-11-28T08:30:00.000Z",
+    "year": 2026,
+    "issueNumber": null,
+    "example": false,
+    "source": "audit",
+    "sourceUrl": "https://github.com/docker-library/wordpress/blob/bbfd842a3dae253dd7da9e7f2a58dca4f0d57f5d/wp-config-docker.php#L78-L85",
+    "en": {
+      "title": "Eight identical placeholder keys in the official WordPress Docker image",
+      "product": "WordPress (official Docker image)",
+      "summary": "In wp-config-docker.php, AUTH_KEY, NONCE_SALT and the other six keys/salts all fall back to the same phrase \"put your unique phrase here\" when no environment variables are given, which looks like every container sharing one set of hard-coded keys.",
+      "description": "In wp-config-docker.php, AUTH_KEY, NONCE_SALT and the other six keys/salts all fall back to the same phrase \"put your unique phrase here\" when no environment variables are given, which looks like every container sharing one set of hard-coded keys.",
+      "whyHarmless": [
+        "When docker-entrypoint.sh generates wp-config.php, it replaces every occurrence of that phrase with a random value drawn from /dev/urandom.",
+        "You can also supply your own values with WORDPRESS_AUTH_KEY and friends.",
+        "The wp-config.php used at runtime no longer contains the placeholder phrase."
+      ],
+      "oneLiner": "Eight identical keys — all swapped out before they ever reach the door.",
+      "reproduction": "Compare the eight getenv_docker fallbacks in wp-config-docker.php with the awk replacement in docker-entrypoint.sh.",
+      "affectedVersion": "Official image config template (before wp-config.php is generated)"
+    }
+  },
+  {
+    "id": "LVE-2026-0031",
+    "title": "Strapi 项目模板 .env.example 中的占位密钥",
+    "product": "Strapi",
+    "type": "误报",
+    "dumbnessScore": 10,
+    "dsVector": "DS:1.0/PR:N/IM:N/EX:X/PB:P/VB:N/FP:F",
+    "metrics": {
+      "PR": "N",
+      "IM": "N",
+      "EX": "X",
+      "PB": "P",
+      "VB": "N",
+      "FP": "F"
+    },
+    "dsPoints": 18,
+    "dsOverridden": false,
+    "summary": "create-strapi-app 的项目模板带有 .env.example，APP_KEYS、ADMIN_JWT_SECRET、JWT_SECRET 等都写成了“待修改”的占位值，常被扫描器报成“硬编码 JWT 密钥”。",
+    "description": "create-strapi-app 的项目模板带有 .env.example，APP_KEYS、ADMIN_JWT_SECRET、JWT_SECRET 等都写成了“待修改”的占位值，常被扫描器报成“硬编码 JWT 密钥”。",
+    "whyHarmless": [
+      "create-strapi-app 创建项目时不会复制这些占位值，而是用 crypto.randomBytes 为每个密钥生成随机值，写入新项目的 .env。",
+      ".env.example 只是给开发者看的变量清单，应用运行时不会读取它。",
+      "占位值的字面意思就是“待修改”。"
+    ],
+    "oneLiner": "模板里写着“待修改”，脚手架在你看到之前就已经改好了。",
+    "reproduction": "对照 templates/vanilla/.env.example 与 src/utils/dot-env.ts 的 generateDotEnv，以及 create-strapi.ts 中写入 .env 的那一行。",
+    "vendorReply": null,
+    "location": {
+      "file": "packages/cli/create-strapi-app/templates/vanilla/.env.example",
+      "lines": "L3-L8",
+      "permalink": "https://github.com/strapi/strapi/blob/a8555e1bded71bd5b33734296c7a83a00bec0e57/packages/cli/create-strapi-app/templates/vanilla/.env.example#L3-L8"
+    },
+    "locations": [
+      {
+        "file": "packages/cli/create-strapi-app/templates/vanilla/.env.example",
+        "lines": "L3-L8",
+        "permalink": "https://github.com/strapi/strapi/blob/a8555e1bded71bd5b33734296c7a83a00bec0e57/packages/cli/create-strapi-app/templates/vanilla/.env.example#L3-L8"
+      },
+      {
+        "file": "packages/cli/create-strapi-app/src/utils/dot-env.ts",
+        "lines": "L6-L41",
+        "permalink": "https://github.com/strapi/strapi/blob/a8555e1bded71bd5b33734296c7a83a00bec0e57/packages/cli/create-strapi-app/src/utils/dot-env.ts#L6-L41"
+      },
+      {
+        "file": "packages/cli/create-strapi-app/src/create-strapi.ts",
+        "lines": "L156",
+        "permalink": "https://github.com/strapi/strapi/blob/a8555e1bded71bd5b33734296c7a83a00bec0e57/packages/cli/create-strapi-app/src/create-strapi.ts#L156"
+      }
+    ],
+    "affectedVersion": "create-strapi-app 项目模板中的示例文件",
+    "affectedCommit": "a8555e1bded71bd5b33734296c7a83a00bec0e57",
+    "references": [
+      {
+        "title": "strapi/strapi",
+        "url": "https://github.com/strapi/strapi"
+      },
+      {
+        "title": "packages/cli/create-strapi-app/templates/vanilla/.env.example L3-L8",
+        "url": "https://github.com/strapi/strapi/blob/a8555e1bded71bd5b33734296c7a83a00bec0e57/packages/cli/create-strapi-app/templates/vanilla/.env.example#L3-L8"
+      },
+      {
+        "title": "packages/cli/create-strapi-app/src/utils/dot-env.ts L6-L41",
+        "url": "https://github.com/strapi/strapi/blob/a8555e1bded71bd5b33734296c7a83a00bec0e57/packages/cli/create-strapi-app/src/utils/dot-env.ts#L6-L41"
+      },
+      {
+        "title": "packages/cli/create-strapi-app/src/create-strapi.ts L156",
+        "url": "https://github.com/strapi/strapi/blob/a8555e1bded71bd5b33734296c7a83a00bec0e57/packages/cli/create-strapi-app/src/create-strapi.ts#L156"
+      }
+    ],
+    "verdict": "false_positive",
+    "cwe": "CWE-798",
+    "submitter": "Gh0xE9",
+    "issueUrl": null,
+    "createdAt": "2026-11-28T08:31:00.000Z",
+    "year": 2026,
+    "issueNumber": null,
+    "example": false,
+    "source": "audit",
+    "sourceUrl": "https://github.com/strapi/strapi/blob/a8555e1bded71bd5b33734296c7a83a00bec0e57/packages/cli/create-strapi-app/templates/vanilla/.env.example#L3-L8",
+    "en": {
+      "title": "Placeholder secrets in the Strapi project template .env.example",
+      "product": "Strapi",
+      "summary": "The create-strapi-app project templates ship a .env.example in which APP_KEYS, ADMIN_JWT_SECRET, JWT_SECRET and others are set to \"to be modified\" placeholders; scanners often report them as hard-coded JWT secrets.",
+      "description": "The create-strapi-app project templates ship a .env.example in which APP_KEYS, ADMIN_JWT_SECRET, JWT_SECRET and others are set to \"to be modified\" placeholders; scanners often report them as hard-coded JWT secrets.",
+      "whyHarmless": [
+        "When create-strapi-app creates a project it does not copy these placeholders; it generates a random value for each secret with crypto.randomBytes and writes them to the new project's .env.",
+        ".env.example is only a list of variables for developers; the application never reads it at runtime.",
+        "The placeholders literally say \"to be modified\"."
+      ],
+      "oneLiner": "The template says \"to be modified\"; the scaffolder already modified it before you looked.",
+      "reproduction": "Compare templates/vanilla/.env.example with generateDotEnv in src/utils/dot-env.ts and the line in create-strapi.ts that writes .env.",
+      "affectedVersion": "Example file in the create-strapi-app project templates"
+    }
+  },
+  {
+    "id": "LVE-2026-0032",
+    "title": "Jenkins lib-durable-task 进程监控程序被杀毒软件误报为恶意软件",
+    "product": "Jenkins Durable Task（lib-durable-task）",
+    "type": "误报",
+    "dumbnessScore": 7,
+    "dsVector": "DS:1.0/PR:N/IM:N/EX:D/PB:D/VB:W/FP:F",
+    "metrics": {
+      "PR": "N",
+      "IM": "N",
+      "EX": "D",
+      "PB": "D",
+      "VB": "W",
+      "FP": "F"
+    },
+    "dsPoints": 12,
+    "dsOverridden": false,
+    "summary": "Jenkins 的 durable-task 插件内置一个用 Go 编写的进程监控程序：它会“二次启动”自己、用 setsid 脱离父进程并拦截信号，再打包进 jar。部分杀毒软件因此把它报为恶意软件。",
+    "description": "Jenkins 的 durable-task 插件内置一个用 Go 编写的进程监控程序：它会“二次启动”自己、用 setsid 脱离父进程并拦截信号，再打包进 jar。部分杀毒软件因此把它报为恶意软件。",
+    "whyHarmless": [
+      "这些行为是为了让流水线脚本在 Jenkins agent 重连后仍能继续运行和记录结果，源码完全公开。",
+      "Jenkins 安全团队在漏洞报告政策中明确列出：除非有实证，否则不受理关于 Durable Task 插件或 lib-durable-task 是恶意软件的报告，并建议向杀毒厂商报告误报。",
+      "政策还指出，从源码本地构建的版本同样不受影响。"
+    ],
+    "oneLiner": "守护进程做了守护进程该做的事，杀毒软件以为它在越狱。",
+    "reproduction": "看 src/cmd/bash/durable_task_monitor.go 中 setsid 与二次启动的代码，再看 Jenkins 漏洞报告政策的 Non-Issues 一节。",
+    "vendorReply": "Jenkins 安全团队政策：除非有实证，否则不认为 Durable Task 插件或 lib-durable-task 含有恶意软件；这类结果请报告给杀毒厂商作为误报。",
+    "location": {
+      "file": "src/cmd/bash/durable_task_monitor.go",
+      "lines": "L132-L144",
+      "permalink": "https://github.com/jenkinsci/lib-durable-task/blob/527e9b35eff77ba859224d865a847d815b7a1917/src/cmd/bash/durable_task_monitor.go#L132-L144"
+    },
+    "locations": [
+      {
+        "file": "src/cmd/bash/durable_task_monitor.go",
+        "lines": "L132-L144",
+        "permalink": "https://github.com/jenkinsci/lib-durable-task/blob/527e9b35eff77ba859224d865a847d815b7a1917/src/cmd/bash/durable_task_monitor.go#L132-L144"
+      },
+      {
+        "file": "src/cmd/bash/durable_task_monitor.go",
+        "lines": "L74-L75",
+        "permalink": "https://github.com/jenkinsci/lib-durable-task/blob/527e9b35eff77ba859224d865a847d815b7a1917/src/cmd/bash/durable_task_monitor.go#L74-L75"
+      }
+    ],
+    "affectedVersion": "durable-task 插件内置的进程监控二进制",
+    "affectedCommit": "527e9b35eff77ba859224d865a847d815b7a1917",
+    "references": [
+      {
+        "title": "jenkinsci/lib-durable-task",
+        "url": "https://github.com/jenkinsci/lib-durable-task"
+      },
+      {
+        "title": "src/cmd/bash/durable_task_monitor.go L132-L144",
+        "url": "https://github.com/jenkinsci/lib-durable-task/blob/527e9b35eff77ba859224d865a847d815b7a1917/src/cmd/bash/durable_task_monitor.go#L132-L144"
+      },
+      {
+        "title": "src/cmd/bash/durable_task_monitor.go L74-L75",
+        "url": "https://github.com/jenkinsci/lib-durable-task/blob/527e9b35eff77ba859224d865a847d815b7a1917/src/cmd/bash/durable_task_monitor.go#L74-L75"
+      },
+      {
+        "title": "Jenkins: Reporting Security Vulnerabilities — Non-Issues",
+        "url": "https://www.jenkins.io/security/reporting/"
+      }
+    ],
+    "verdict": "false_positive",
+    "cwe": "CWE-506",
+    "submitter": "Gh0xE9",
+    "issueUrl": null,
+    "createdAt": "2026-11-28T08:32:00.000Z",
+    "year": 2026,
+    "issueNumber": null,
+    "example": false,
+    "source": "audit",
+    "sourceUrl": "https://github.com/jenkinsci/lib-durable-task/blob/527e9b35eff77ba859224d865a847d815b7a1917/src/cmd/bash/durable_task_monitor.go#L132-L144",
+    "en": {
+      "title": "Jenkins lib-durable-task process monitor flagged as malware by antivirus",
+      "product": "Jenkins Durable Task (lib-durable-task)",
+      "summary": "Jenkins' durable-task plugin bundles a Go process monitor that re-launches itself, detaches with setsid, catches signals, and is packed inside a jar. Some antivirus products therefore flag it as malware.",
+      "description": "Jenkins' durable-task plugin bundles a Go process monitor that re-launches itself, detaches with setsid, catches signals, and is packed inside a jar. Some antivirus products therefore flag it as malware.",
+      "whyHarmless": [
+        "The behavior exists so pipeline scripts keep running and recording results across agent reconnects; the source is fully public.",
+        "The Jenkins security team's reporting policy says claims of malware in the Durable Task plugin or lib-durable-task are not accepted unless substantiated, and suggests reporting the false positive to the antivirus vendor.",
+        "The policy also notes that local builds from source are unaffected."
+      ],
+      "oneLiner": "A daemon did daemon things; the antivirus thought it was a jailbreak.",
+      "reproduction": "Read the setsid and double-launch code in src/cmd/bash/durable_task_monitor.go, then the Non-Issues section of the Jenkins reporting policy.",
+      "affectedVersion": "Process monitor binaries bundled with the durable-task plugin",
+      "vendorReply": "Jenkins security policy: claims of malware in Durable Task plugin or lib-durable-task are not considered unless substantiated; report such false positives to your anti-malware vendor."
+    }
+  },
+  {
+    "id": "LVE-2026-0033",
+    "title": "Spring Boot DevTools 默认开启 H2 Console",
+    "product": "Spring Boot",
+    "type": "其他",
+    "dumbnessScore": 7,
+    "dsVector": "DS:1.0/PR:L/IM:D/EX:G/PB:D/VB:N/FP:P",
+    "metrics": {
+      "PR": "L",
+      "IM": "D",
+      "EX": "G",
+      "PB": "D",
+      "VB": "N",
+      "FP": "P"
+    },
+    "dsPoints": 12,
+    "dsOverridden": false,
+    "summary": "项目同时引入 spring-boot-devtools 和 H2 时，DevTools 会通过属性默认值把 spring.h2.console.enabled 设为 true，应用多出一个 /h2-console 数据库管理页面。看起来像“框架默认暴露数据库控制台”。",
+    "description": "项目同时引入 spring-boot-devtools 和 H2 时，DevTools 会通过属性默认值把 spring.h2.console.enabled 设为 true，应用多出一个 /h2-console 数据库管理页面。看起来像“框架默认暴露数据库控制台”。",
+    "whyHarmless": [
+      "DevTools 只在开发环境生效：官方文档写明以 java -jar 等方式运行完整打包的应用时会自动禁用，重新打包的归档默认也不包含 DevTools。",
+      "H2 Console 的 webAllowOthers 默认为 false，只接受本机连接。",
+      "这些属性默认值可以用 spring.devtools.add-properties=false 整体关闭。"
+    ],
+    "oneLiner": "开发工具在开发时打开了开发用的数据库页面。",
+    "reproduction": "看 h2console 模块的 META-INF/spring-devtools.properties、H2ConsoleProperties 中的 webAllowOthers，以及 devtools.adoc 中关于自动禁用和属性默认值的说明。",
+    "vendorReply": null,
+    "location": {
+      "file": "module/spring-boot-h2console/src/main/resources/META-INF/spring-devtools.properties",
+      "lines": "L1",
+      "permalink": "https://github.com/spring-projects/spring-boot/blob/cbbda2b408609f0931e2a88573a3e8bcb0979e27/module/spring-boot-h2console/src/main/resources/META-INF/spring-devtools.properties#L1"
+    },
+    "locations": [
+      {
+        "file": "module/spring-boot-h2console/src/main/resources/META-INF/spring-devtools.properties",
+        "lines": "L1",
+        "permalink": "https://github.com/spring-projects/spring-boot/blob/cbbda2b408609f0931e2a88573a3e8bcb0979e27/module/spring-boot-h2console/src/main/resources/META-INF/spring-devtools.properties#L1"
+      },
+      {
+        "file": "module/spring-boot-h2console/src/main/java/org/springframework/boot/h2console/autoconfigure/H2ConsoleProperties.java",
+        "lines": "L58-L68",
+        "permalink": "https://github.com/spring-projects/spring-boot/blob/cbbda2b408609f0931e2a88573a3e8bcb0979e27/module/spring-boot-h2console/src/main/java/org/springframework/boot/h2console/autoconfigure/H2ConsoleProperties.java#L58-L68"
+      },
+      {
+        "file": "documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/using/devtools.adoc",
+        "lines": "L31-L37",
+        "permalink": "https://github.com/spring-projects/spring-boot/blob/cbbda2b408609f0931e2a88573a3e8bcb0979e27/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/using/devtools.adoc#L31-L37"
+      },
+      {
+        "file": "documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/using/devtools.adoc",
+        "lines": "L79-L81",
+        "permalink": "https://github.com/spring-projects/spring-boot/blob/cbbda2b408609f0931e2a88573a3e8bcb0979e27/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/using/devtools.adoc#L79-L81"
+      }
+    ],
+    "affectedVersion": "Spring Boot DevTools（仅开发环境）",
+    "affectedCommit": "cbbda2b408609f0931e2a88573a3e8bcb0979e27",
+    "references": [
+      {
+        "title": "spring-projects/spring-boot",
+        "url": "https://github.com/spring-projects/spring-boot"
+      },
+      {
+        "title": "module/spring-boot-h2console/src/main/resources/META-INF/spring-devtools.properties L1",
+        "url": "https://github.com/spring-projects/spring-boot/blob/cbbda2b408609f0931e2a88573a3e8bcb0979e27/module/spring-boot-h2console/src/main/resources/META-INF/spring-devtools.properties#L1"
+      },
+      {
+        "title": "module/spring-boot-h2console/src/main/java/org/springframework/boot/h2console/autoconfigure/H2ConsoleProperties.java L58-L68",
+        "url": "https://github.com/spring-projects/spring-boot/blob/cbbda2b408609f0931e2a88573a3e8bcb0979e27/module/spring-boot-h2console/src/main/java/org/springframework/boot/h2console/autoconfigure/H2ConsoleProperties.java#L58-L68"
+      },
+      {
+        "title": "documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/using/devtools.adoc L31-L37",
+        "url": "https://github.com/spring-projects/spring-boot/blob/cbbda2b408609f0931e2a88573a3e8bcb0979e27/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/using/devtools.adoc#L31-L37"
+      },
+      {
+        "title": "documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/using/devtools.adoc L79-L81",
+        "url": "https://github.com/spring-projects/spring-boot/blob/cbbda2b408609f0931e2a88573a3e8bcb0979e27/documentation/spring-boot-docs/src/docs/antora/modules/reference/pages/using/devtools.adoc#L79-L81"
+      }
+    ],
+    "verdict": "dev_only",
+    "cwe": "CWE-489",
+    "submitter": "Gh0xE9",
+    "issueUrl": null,
+    "createdAt": "2026-11-28T08:33:00.000Z",
+    "year": 2026,
+    "issueNumber": null,
+    "example": false,
+    "source": "audit",
+    "sourceUrl": "https://github.com/spring-projects/spring-boot/blob/cbbda2b408609f0931e2a88573a3e8bcb0979e27/module/spring-boot-h2console/src/main/resources/META-INF/spring-devtools.properties#L1",
+    "en": {
+      "title": "Spring Boot DevTools enables the H2 Console by default",
+      "product": "Spring Boot",
+      "summary": "When a project includes both spring-boot-devtools and H2, DevTools sets spring.h2.console.enabled=true as a property default and the app gains a /h2-console database admin page. It looks like the framework exposing a database console by default.",
+      "description": "When a project includes both spring-boot-devtools and H2, DevTools sets spring.h2.console.enabled=true as a property default and the app gains a /h2-console database admin page. It looks like the framework exposing a database console by default.",
+      "whyHarmless": [
+        "DevTools only applies in development: the docs state it is automatically disabled when running a fully packaged application (e.g. java -jar), and repackaged archives exclude DevTools by default.",
+        "The H2 Console's webAllowOthers defaults to false, so it only accepts local connections.",
+        "All of these property defaults can be switched off with spring.devtools.add-properties=false."
+      ],
+      "oneLiner": "The dev tool opened a dev database page during development.",
+      "reproduction": "Read META-INF/spring-devtools.properties in the h2console module, webAllowOthers in H2ConsoleProperties, and the auto-disable and property-defaults notes in devtools.adoc.",
+      "affectedVersion": "Spring Boot DevTools (development only)"
+    }
+  },
+  {
+    "id": "LVE-2026-0034",
+    "title": "Jenkins 管理员可通过 Script Console 执行任意代码",
+    "product": "Jenkins",
+    "type": "其他",
+    "dumbnessScore": 7,
+    "dsVector": "DS:1.0/PR:A/IM:N/EX:D/PB:F/VB:W/FP:P",
+    "metrics": {
+      "PR": "A",
+      "IM": "N",
+      "EX": "D",
+      "PB": "F",
+      "VB": "W",
+      "FP": "P"
+    },
+    "dsPoints": 13,
+    "dsOverridden": false,
+    "summary": "Jenkins 的 Script Console（/script、/scriptText 等）允许执行任意 Groovy 代码，经常被当作“Jenkins 远程代码执行”提交。",
+    "description": "Jenkins 的 Script Console（/script、/scriptText 等）允许执行任意 Groovy 代码，经常被当作“Jenkins 远程代码执行”提交。",
+    "whyHarmless": [
+      "入口 _doScript 首先检查 Overall/Administer 权限，只有管理员能用。",
+      "Jenkins 安全政策明确写道：管理员通过 Script Console 执行任意代码“是一项功能”；只有管理员才能利用的问题一般不被视为漏洞。",
+      "管理员本来就能安装插件、修改全部配置，这里没有跨越任何权限边界。"
+    ],
+    "oneLiner": "管理员发现自己能管理 Jenkins，并为此申请了一个 RCE。",
+    "reproduction": "看 core/src/main/java/jenkins/model/Jenkins.java 中 _doScript 开头的权限检查，再看 Jenkins 漏洞报告政策的 Non-Issues 一节。",
+    "vendorReply": "Jenkins 安全政策：拥有 Overall/Administer 权限的用户能通过 Script Console 及相关 API 执行任意代码，这是一项功能。",
+    "location": {
+      "file": "core/src/main/java/jenkins/model/Jenkins.java",
+      "lines": "L4918-L4926",
+      "permalink": "https://github.com/jenkinsci/jenkins/blob/8d074b036ef07a003d0062d99e31fdfb497d15b6/core/src/main/java/jenkins/model/Jenkins.java#L4918-L4926"
+    },
+    "locations": [
+      {
+        "file": "core/src/main/java/jenkins/model/Jenkins.java",
+        "lines": "L4918-L4926",
+        "permalink": "https://github.com/jenkinsci/jenkins/blob/8d074b036ef07a003d0062d99e31fdfb497d15b6/core/src/main/java/jenkins/model/Jenkins.java#L4918-L4926"
+      }
+    ],
+    "affectedVersion": "Jenkins 核心（管理员功能）",
+    "affectedCommit": "8d074b036ef07a003d0062d99e31fdfb497d15b6",
+    "references": [
+      {
+        "title": "jenkinsci/jenkins",
+        "url": "https://github.com/jenkinsci/jenkins"
+      },
+      {
+        "title": "core/src/main/java/jenkins/model/Jenkins.java L4918-L4926",
+        "url": "https://github.com/jenkinsci/jenkins/blob/8d074b036ef07a003d0062d99e31fdfb497d15b6/core/src/main/java/jenkins/model/Jenkins.java#L4918-L4926"
+      },
+      {
+        "title": "Jenkins: Reporting Security Vulnerabilities — Non-Issues",
+        "url": "https://www.jenkins.io/security/reporting/"
+      }
+    ],
+    "verdict": "by_design",
+    "cwe": "CWE-94",
+    "submitter": "Gh0xE9",
+    "issueUrl": null,
+    "createdAt": "2026-11-28T08:34:00.000Z",
+    "year": 2026,
+    "issueNumber": null,
+    "example": false,
+    "source": "audit",
+    "sourceUrl": "https://github.com/jenkinsci/jenkins/blob/8d074b036ef07a003d0062d99e31fdfb497d15b6/core/src/main/java/jenkins/model/Jenkins.java#L4918-L4926",
+    "en": {
+      "title": "Jenkins administrators can run arbitrary code via the Script Console",
+      "product": "Jenkins",
+      "summary": "Jenkins' Script Console (/script, /scriptText, etc.) runs arbitrary Groovy code and is frequently submitted as \"Jenkins remote code execution\".",
+      "description": "Jenkins' Script Console (/script, /scriptText, etc.) runs arbitrary Groovy code and is frequently submitted as \"Jenkins remote code execution\".",
+      "whyHarmless": [
+        "The _doScript entry point first checks the Overall/Administer permission; only administrators can use it.",
+        "The Jenkins security policy says administrators executing arbitrary code via the Script Console \"is a feature\", and issues exploitable only by administrators are generally not vulnerabilities.",
+        "Administrators can already install plugins and change every setting; no privilege boundary is crossed."
+      ],
+      "oneLiner": "An admin discovered he can administer Jenkins and filed it as RCE.",
+      "reproduction": "Read the permission check at the top of _doScript in core/src/main/java/jenkins/model/Jenkins.java, then the Non-Issues section of the Jenkins reporting policy.",
+      "affectedVersion": "Jenkins core (administrator feature)",
+      "vendorReply": "Jenkins security policy: users with Overall/Administer can execute arbitrary code using the Script Console and related APIs. This is a feature."
+    }
+  },
+  {
+    "id": "LVE-2026-0035",
+    "title": "PostgreSQL COPY ... PROGRAM 被登记为 CVE-2019-9193",
+    "product": "PostgreSQL",
+    "type": "厂商迷惑行为",
+    "dumbnessScore": 7,
+    "dsVector": "DS:1.0/PR:A/IM:N/EX:D/PB:F/VB:W/FP:P",
+    "metrics": {
+      "PR": "A",
+      "IM": "N",
+      "EX": "D",
+      "PB": "F",
+      "VB": "W",
+      "FP": "P"
+    },
+    "dsPoints": 13,
+    "dsOverridden": false,
+    "summary": "CVE-2019-9193 把 PostgreSQL 的 COPY TO/FROM PROGRAM 描述为“超级用户可以执行任意操作系统命令”。PostgreSQL 安全团队专门发公告称它不是安全漏洞、CVE 属于误登记，但这条 CVE 至今仍以“有争议”状态挂在 CVE 列表里。",
+    "description": "CVE-2019-9193 把 PostgreSQL 的 COPY TO/FROM PROGRAM 描述为“超级用户可以执行任意操作系统命令”。PostgreSQL 安全团队专门发公告称它不是安全漏洞、CVE 属于误登记，但这条 CVE 至今仍以“有争议”状态挂在 CVE 列表里。",
+    "whyHarmless": [
+      "官方文档写明：COPY 指定文件或命令只允许数据库超级用户或被授予 pg_execute_server_program 等内置角色的用户使用。",
+      "PostgreSQL 的设计里，数据库超级用户与运行服务的操作系统用户之间本来就没有安全边界；这个功能没有让任何人获得原本没有的权限。",
+      "官方的建议是不要把超级用户权限授予远程或不受信任的用户。"
+    ],
+    "oneLiner": "超级用户发现自己很超级，还拿到了一个 CVE 编号。",
+    "reproduction": "看 doc/src/sgml/ref/copy.sgml 中关于 PROGRAM 权限的段落，再读 PostgreSQL 官方公告和 CVE 记录里的 NOTE。",
+    "vendorReply": "PostgreSQL 安全团队（2019-04-04 公告）：这不是安全漏洞，我们认为该 CVE 是误登记；按设计，数据库超级用户与运行服务的操作系统用户之间不存在安全边界。",
+    "location": {
+      "file": "doc/src/sgml/ref/copy.sgml",
+      "lines": "L630-L642",
+      "permalink": "https://github.com/postgres/postgres/blob/cf9d92d1f7550063aefbb219e1160e58ddb760ac/doc/src/sgml/ref/copy.sgml#L630-L642"
+    },
+    "locations": [
+      {
+        "file": "doc/src/sgml/ref/copy.sgml",
+        "lines": "L630-L642",
+        "permalink": "https://github.com/postgres/postgres/blob/cf9d92d1f7550063aefbb219e1160e58ddb760ac/doc/src/sgml/ref/copy.sgml#L630-L642"
+      }
+    ],
+    "affectedVersion": "PostgreSQL 9.3 及之后版本的 COPY ... PROGRAM（设计如此）",
+    "affectedCommit": "cf9d92d1f7550063aefbb219e1160e58ddb760ac",
+    "references": [
+      {
+        "title": "postgres/postgres",
+        "url": "https://github.com/postgres/postgres"
+      },
+      {
+        "title": "doc/src/sgml/ref/copy.sgml L630-L642",
+        "url": "https://github.com/postgres/postgres/blob/cf9d92d1f7550063aefbb219e1160e58ddb760ac/doc/src/sgml/ref/copy.sgml#L630-L642"
+      },
+      {
+        "title": "PostgreSQL: CVE-2019-9193: Not a Security Vulnerability",
+        "url": "https://www.postgresql.org/about/news/cve-2019-9193-not-a-security-vulnerability-1935/"
+      },
+      {
+        "title": "CVE-2019-9193 (cve.org)",
+        "url": "https://www.cve.org/CVERecord?id=CVE-2019-9193"
+      }
+    ],
+    "verdict": "by_design",
+    "cwe": "CWE-78",
+    "submitter": "Gh0xE9",
+    "issueUrl": null,
+    "createdAt": "2026-11-28T08:35:00.000Z",
+    "year": 2026,
+    "issueNumber": null,
+    "example": false,
+    "source": "audit",
+    "sourceUrl": "https://github.com/postgres/postgres/blob/cf9d92d1f7550063aefbb219e1160e58ddb760ac/doc/src/sgml/ref/copy.sgml#L630-L642",
+    "en": {
+      "title": "PostgreSQL COPY ... PROGRAM registered as CVE-2019-9193",
+      "product": "PostgreSQL",
+      "summary": "CVE-2019-9193 describes PostgreSQL's COPY TO/FROM PROGRAM as letting superusers run arbitrary OS commands. The PostgreSQL Security Team published a notice saying it is not a security vulnerability and the CVE was filed in error, yet the CVE is still listed as disputed.",
+      "description": "CVE-2019-9193 describes PostgreSQL's COPY TO/FROM PROGRAM as letting superusers run arbitrary OS commands. The PostgreSQL Security Team published a notice saying it is not a security vulnerability and the CVE was filed in error, yet the CVE is still listed as disputed.",
+      "whyHarmless": [
+        "The documentation states that COPY naming a file or command is only allowed to database superusers or users granted built-in roles such as pg_execute_server_program.",
+        "By design there is no security boundary between a database superuser and the OS user the server runs as; the feature gives nobody a privilege they did not already have.",
+        "The official advice is never to grant superuser to remote or untrusted users."
+      ],
+      "oneLiner": "A superuser found out they are super, and got a CVE number for it.",
+      "reproduction": "Read the PROGRAM permission paragraph in doc/src/sgml/ref/copy.sgml, then the PostgreSQL announcement and the NOTE in the CVE record.",
+      "affectedVersion": "COPY ... PROGRAM in PostgreSQL 9.3 and later (by design)",
+      "vendorReply": "PostgreSQL Security Team (announcement, 2019-04-04): this is not a security vulnerability and we believe the CVE entry was filed in error; by design there is no security boundary between a database superuser and the OS user the server runs as."
+    }
+  },
+  {
+    "id": "LVE-2026-0036",
+    "title": "curl --retry-delay 整数溢出被登记为 9.8 分严重漏洞 CVE-2020-19909",
+    "product": "curl",
+    "type": "厂商迷惑行为",
+    "dumbnessScore": 6,
+    "dsVector": "DS:1.0/PR:L/IM:T/EX:C/PB:D/VB:W/FP:P",
+    "metrics": {
+      "PR": "L",
+      "IM": "T",
+      "EX": "C",
+      "PB": "D",
+      "VB": "W",
+      "FP": "P"
+    },
+    "dsPoints": 10,
+    "dsOverridden": false,
+    "summary": "2019 年有人报告 curl 命令行的 --retry-delay 参数在填入极大秒数时乘以 1000 会整数溢出，导致比预期更早重试。curl 当时判断这不是安全问题，按普通 bug 在 7.66.0 修复。2023 年它却被登记成 CVE-2020-19909，NVD 一度给出 9.8 分（严重）。",
+    "description": "2019 年有人报告 curl 命令行的 --retry-delay 参数在填入极大秒数时乘以 1000 会整数溢出，导致比预期更早重试。curl 当时判断这不是安全问题，按普通 bug 在 7.66.0 修复。2023 年它却被登记成 CVE-2020-19909，NVD 一度给出 9.8 分（严重）。",
+    "whyHarmless": [
+      "要触发它，运行 curl 的人得自己在命令行里写一个大得离谱的重试间隔；后果只是重试得比设定的早。",
+      "curl 的漏洞披露政策明确写道：诱导用户运行特制命令行不算安全问题，因为能做到这一点的人可以直接让用户运行更危险的命令。",
+      "这个 bug 早在 2019 年发布的 curl 7.66.0 中就已修复；当前 CVE 记录也加了 NOTE，说明多方认为它对 curl 用户没有直接安全影响。"
+    ],
+    "oneLiner": "填一个比宇宙寿命还长的重试间隔，换来一个 9.8 分。",
+    "reproduction": "看 docs/cmdline-opts/retry-delay.md 对该选项的说明、VULN-DISCLOSURE-POLICY.md 的 Not security issues 一节，再读维护者博客和 CVE 记录的 NOTE。",
+    "vendorReply": "curl 维护者 Daniel Stenberg：这是 bug，但不是安全问题；2019 年已告知报告者并关闭安全报告，修复随 7.66.0 发布。",
+    "location": {
+      "file": "docs/cmdline-opts/retry-delay.md",
+      "lines": "L17-L24",
+      "permalink": "https://github.com/curl/curl/blob/23256cf755a998b633bd86b91e0c371ee29133df/docs/cmdline-opts/retry-delay.md#L17-L24"
+    },
+    "locations": [
+      {
+        "file": "docs/cmdline-opts/retry-delay.md",
+        "lines": "L17-L24",
+        "permalink": "https://github.com/curl/curl/blob/23256cf755a998b633bd86b91e0c371ee29133df/docs/cmdline-opts/retry-delay.md#L17-L24"
+      },
+      {
+        "file": "docs/VULN-DISCLOSURE-POLICY.md",
+        "lines": "L320-L325",
+        "permalink": "https://github.com/curl/curl/blob/23256cf755a998b633bd86b91e0c371ee29133df/docs/VULN-DISCLOSURE-POLICY.md#L320-L325"
+      }
+    ],
+    "affectedVersion": "curl 7.65.2 及更早版本的命令行工具（7.66.0 已修复）",
+    "affectedCommit": "23256cf755a998b633bd86b91e0c371ee29133df",
+    "references": [
+      {
+        "title": "curl/curl",
+        "url": "https://github.com/curl/curl"
+      },
+      {
+        "title": "docs/cmdline-opts/retry-delay.md L17-L24",
+        "url": "https://github.com/curl/curl/blob/23256cf755a998b633bd86b91e0c371ee29133df/docs/cmdline-opts/retry-delay.md#L17-L24"
+      },
+      {
+        "title": "docs/VULN-DISCLOSURE-POLICY.md L320-L325",
+        "url": "https://github.com/curl/curl/blob/23256cf755a998b633bd86b91e0c371ee29133df/docs/VULN-DISCLOSURE-POLICY.md#L320-L325"
+      },
+      {
+        "title": "daniel.haxx.se: CVE-2020-19909 is everything that is wrong with CVEs",
+        "url": "https://daniel.haxx.se/blog/2023/08/26/cve-2020-19909-is-everything-that-is-wrong-with-cves/"
+      },
+      {
+        "title": "CVE-2020-19909 (cve.org)",
+        "url": "https://www.cve.org/CVERecord?id=CVE-2020-19909"
+      }
+    ],
+    "verdict": "not_exploitable",
+    "cwe": "CWE-190",
+    "submitter": "Gh0xE9",
+    "issueUrl": null,
+    "createdAt": "2026-11-28T08:36:00.000Z",
+    "year": 2026,
+    "issueNumber": null,
+    "example": false,
+    "source": "audit",
+    "sourceUrl": "https://github.com/curl/curl/blob/23256cf755a998b633bd86b91e0c371ee29133df/docs/cmdline-opts/retry-delay.md#L17-L24",
+    "en": {
+      "title": "curl --retry-delay integer overflow registered as 9.8-critical CVE-2020-19909",
+      "product": "curl",
+      "summary": "In 2019 someone reported that curl's --retry-delay option overflows when given an absurdly large number of seconds (multiplied by 1000), so curl retries sooner than intended. curl judged it not a security issue and fixed it as a normal bug in 7.66.0. In 2023 it was nevertheless registered as CVE-2020-19909, and NVD at one point scored it 9.8 (critical).",
+      "description": "In 2019 someone reported that curl's --retry-delay option overflows when given an absurdly large number of seconds (multiplied by 1000), so curl retries sooner than intended. curl judged it not a security issue and fixed it as a normal bug in 7.66.0. In 2023 it was nevertheless registered as CVE-2020-19909, and NVD at one point scored it 9.8 (critical).",
+      "whyHarmless": [
+        "Triggering it requires the person running curl to type an absurd retry delay on their own command line; the only effect is retrying earlier than set.",
+        "curl's vulnerability disclosure policy says tricking a user into running a crafted command line is not a security problem, since such an attacker could make them run something far worse.",
+        "The bug was fixed in curl 7.66.0 in 2019; the current CVE record carries a NOTE that many parties report no direct security impact for curl users."
+      ],
+      "oneLiner": "Ask for a retry delay longer than the age of the universe, get a 9.8.",
+      "reproduction": "Read docs/cmdline-opts/retry-delay.md, the \"Not security issues\" section of VULN-DISCLOSURE-POLICY.md, then the maintainer's blog post and the NOTE in the CVE record.",
+      "affectedVersion": "curl command-line tool 7.65.2 and earlier (fixed in 7.66.0)",
+      "vendorReply": "curl maintainer Daniel Stenberg: a bug, sure, but not a security problem; the reporter was told so in 2019, the security report was closed and the fix shipped in 7.66.0."
+    }
+  },
+  {
+    "id": "LVE-2026-0037",
+    "title": "CPython email.utils.parseaddr 的 RecursionError 被登记为 CVE-2023-36632",
+    "product": "CPython",
+    "type": "厂商迷惑行为",
+    "dumbnessScore": 4,
+    "dsVector": "DS:1.0/PR:N/IM:T/EX:C/PB:D/VB:W/FP:P",
+    "metrics": {
+      "PR": "N",
+      "IM": "T",
+      "EX": "C",
+      "PB": "D",
+      "VB": "W",
+      "FP": "P"
+    },
+    "dsPoints": 7,
+    "dsOverridden": false,
+    "summary": "有人对 Python 做模糊测试，发现给旧版 API email.utils.parseaddr 传入病态构造的超长输入会抛出 RecursionError，并在 CPython 仓库提了 issue #103800。核心开发者当天回复“不是 bug”，以 not planned 关闭；随后它仍被登记为 CVE-2023-36632。",
+    "description": "有人对 Python 做模糊测试，发现给旧版 API email.utils.parseaddr 传入病态构造的超长输入会抛出 RecursionError，并在 CPython 仓库提了 issue #103800。核心开发者当天回复“不是 bug”，以 not planned 关闭；随后它仍被登记为 CVE-2023-36632。",
+    "whyHarmless": [
+      "输入异常时抛出 Python 异常是正常结果，调用方可以像处理其他解析错误一样捕获它，不会造成内存破坏或代码执行。",
+      "parseaddr 属于官方文档标注的旧版（Compat32）email API，新 API 的头部解析机制会自动完成同样的工作。",
+      "CVE 记录本身的 NOTE 也写明：厂商的立场是这既不是漏洞也不是 bug。"
+    ],
+    "oneLiner": "喂给函数十万个冒号，它说“太深了”，于是有了一个 CVE。",
+    "reproduction": "看 Lib/email/_parseaddr.py 中 getaddress 的递归调用，Doc/library/email.utils.rst 对旧版 API 的说明，再读 issue #103800 的讨论和 CVE 记录的 NOTE。",
+    "vendorReply": "CPython 核心开发者（issue #103800）：达到（可调整的）递归上限时抛出 RecursionError 不是 bug；对病态输入抛出异常并不意外。issue 以 not planned 关闭。",
+    "location": {
+      "file": "Lib/email/_parseaddr.py",
+      "lines": "L300-L310",
+      "permalink": "https://github.com/python/cpython/blob/49a344e67cd81fdf5bd16669c9ea65c47003a969/Lib/email/_parseaddr.py#L300-L310"
+    },
+    "locations": [
+      {
+        "file": "Lib/email/_parseaddr.py",
+        "lines": "L300-L310",
+        "permalink": "https://github.com/python/cpython/blob/49a344e67cd81fdf5bd16669c9ea65c47003a969/Lib/email/_parseaddr.py#L300-L310"
+      },
+      {
+        "file": "Doc/library/email.utils.rst",
+        "lines": "L41-L44",
+        "permalink": "https://github.com/python/cpython/blob/49a344e67cd81fdf5bd16669c9ea65c47003a969/Doc/library/email.utils.rst#L41-L44"
+      }
+    ],
+    "affectedVersion": "CPython 旧版 email API（email.utils.parseaddr）",
+    "affectedCommit": "49a344e67cd81fdf5bd16669c9ea65c47003a969",
+    "references": [
+      {
+        "title": "python/cpython",
+        "url": "https://github.com/python/cpython"
+      },
+      {
+        "title": "Lib/email/_parseaddr.py L300-L310",
+        "url": "https://github.com/python/cpython/blob/49a344e67cd81fdf5bd16669c9ea65c47003a969/Lib/email/_parseaddr.py#L300-L310"
+      },
+      {
+        "title": "Doc/library/email.utils.rst L41-L44",
+        "url": "https://github.com/python/cpython/blob/49a344e67cd81fdf5bd16669c9ea65c47003a969/Doc/library/email.utils.rst#L41-L44"
+      },
+      {
+        "title": "python/cpython issue #103800 (closed as not planned)",
+        "url": "https://github.com/python/cpython/issues/103800"
+      },
+      {
+        "title": "CVE-2023-36632 (cve.org)",
+        "url": "https://www.cve.org/CVERecord?id=CVE-2023-36632"
+      }
+    ],
+    "verdict": "not_exploitable",
+    "cwe": "CWE-674",
+    "submitter": "Gh0xE9",
+    "issueUrl": null,
+    "createdAt": "2026-11-28T08:37:00.000Z",
+    "year": 2026,
+    "issueNumber": null,
+    "example": false,
+    "source": "audit",
+    "sourceUrl": "https://github.com/python/cpython/blob/49a344e67cd81fdf5bd16669c9ea65c47003a969/Lib/email/_parseaddr.py#L300-L310",
+    "en": {
+      "title": "CPython email.utils.parseaddr RecursionError registered as CVE-2023-36632",
+      "product": "CPython",
+      "summary": "A fuzzing run found that passing a pathological, very long input to the legacy API email.utils.parseaddr raises RecursionError, and filed CPython issue #103800. Core developers replied the same day that it is not a bug and closed it as not planned; it was still registered as CVE-2023-36632.",
+      "description": "A fuzzing run found that passing a pathological, very long input to the legacy API email.utils.parseaddr raises RecursionError, and filed CPython issue #103800. Core developers replied the same day that it is not a bug and closed it as not planned; it was still registered as CVE-2023-36632.",
+      "whyHarmless": [
+        "Raising a Python exception on pathological input is an expected result; callers can catch it like any other parse error, and there is no memory corruption or code execution.",
+        "parseaddr belongs to the legacy (Compat32) email API per the official docs; the new API's header parsing does the same job automatically.",
+        "The CVE record's own NOTE says the vendor's perspective is that this is neither a vulnerability nor a bug."
+      ],
+      "oneLiner": "Feed a function a hundred thousand colons, it says \"too deep\", and a CVE is born.",
+      "reproduction": "Read the recursive getaddress call in Lib/email/_parseaddr.py and the legacy-API note in Doc/library/email.utils.rst, then the discussion in issue #103800 and the NOTE in the CVE record.",
+      "affectedVersion": "CPython legacy email API (email.utils.parseaddr)",
+      "vendorReply": "CPython core developers (issue #103800): a RecursionError when the (modifiable) recursion limit is reached is not a bug; an exception on pathological input is not unexpected. Closed as not planned."
+    }
   }
 ]

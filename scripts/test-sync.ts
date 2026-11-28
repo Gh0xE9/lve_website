@@ -25,18 +25,20 @@ const issues = JSON.parse(
 
 // 1) 首次同步：站内审计条目全部保留；新 Issue 按创建时间编号，且不得复用审计编号
 const seed = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "vulns.json"), "utf8")) as Vulnerability[];
-assert.equal(seed.length, 18);
+const AUDIT_COUNT = seed.length;
+assert.ok(AUDIT_COUNT >= 18);
+const nextAuditId = `LVE-2026-${String(AUDIT_COUNT + 1).padStart(4, "0")}`;
 assert.ok(seed.every((v) => v.source === "audit" && v.example === false && v.issueUrl === null && v.issueNumber === null && !!v.sourceUrl && !!v.en?.title && !!v.en?.description));
 assert.ok(seed.every((v) => v.summary && v.whyHarmless.length > 0 && v.verdict && v.location && v.locations.length > 0 && !!v.en?.summary && (v.en?.whyHarmless?.length ?? 0) > 0 && !!v.en?.title));
-assert.deepEqual(seed.map((v) => v.id), Array.from({ length: 18 }, (_, i) => `LVE-2026-${String(i + 1).padStart(4, "0")}`));
+assert.deepEqual(seed.map((v) => v.id), Array.from({ length: AUDIT_COUNT }, (_, i) => `LVE-2026-${String(i + 1).padStart(4, "0")}`));
 
 const empty = buildVulns([], seed);
-assert.equal(empty.vulns.length, 18);
+assert.equal(empty.vulns.length, AUDIT_COUNT);
 assert.deepEqual(empty.vulns.map((v) => v.id), seed.map((v) => v.id));
 
 const first = buildVulns(issues, seed);
 const auditKept = first.vulns.filter((v) => v.source === "audit");
-assert.equal(auditKept.length, 18);
+assert.equal(auditKept.length, AUDIT_COUNT);
 for (const v of seed) {
   const kept = auditKept.find((x) => x.id === v.id);
   assert.ok(kept, `审计条目 ${v.id} 被同步丢弃`);
@@ -48,7 +50,7 @@ assert.deepEqual(ids, [
   "LVE-2025-0001#1",
   "LVE-2025-0002#2",
   "LVE-2025-0003#3",
-  "LVE-2026-0019#5", // 0001–0018 已由审计条目占用
+  `${nextAuditId}#5`, // 0001–AUDIT_COUNT 已由审计条目占用
 ]);
 assert.ok(first.vulns.every((v) => !v.example));
 assert.ok(issued.every((v) => v.source === "issue" && v.sourceUrl === null && typeof v.issueUrl === "string"));
@@ -86,7 +88,7 @@ for (const v of first.vulns.filter((x) => x.source === "audit")) {
 const reopened = issues.map((i) => (i.number === 2 ? { ...i, state: "open" as const } : i));
 const afterReopen = buildVulns(reopened, first.vulns);
 assert.ok(!afterReopen.vulns.some((v) => v.issueNumber === 2));
-assert.equal(afterReopen.vulns.filter((v) => v.source === "audit").length, 18);
+assert.equal(afterReopen.vulns.filter((v) => v.source === "audit").length, AUDIT_COUNT);
 
 // 5) 解析细节
 assert.equal(parseForm("### 产品 / 框架 (Product)\n\nFoo\n\n### 描述 (Description)\n\nBar").product, "Foo");
@@ -288,7 +290,7 @@ const modernIssue: GhIssue = {
 const modern = buildVulns([modernIssue], seed);
 const rec = modern.vulns.find((v) => v.issueNumber === 99);
 assert.ok(rec);
-assert.equal(rec?.id, "LVE-2026-0019");
+assert.equal(rec?.id, nextAuditId);
 assert.equal(rec?.product, "Flask");
 assert.equal(rec?.type, "误报");
 assert.equal(rec?.verdict, "false_positive");
