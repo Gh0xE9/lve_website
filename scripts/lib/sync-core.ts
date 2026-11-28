@@ -216,6 +216,8 @@ export function evaluateIssue(issue: GhIssue): Evaluation {
       createdAt: created.toISOString(),
       issueNumber: issue.number,
       example: false,
+      source: "issue",
+      sourceUrl: null,
     },
   };
 }
@@ -230,7 +232,12 @@ export interface BuildResult {
  *  - 已在 existing 中出现过的 Issue 沿用原编号（稳定）。
  *  - 新收录的 Issue 按创建时间（再按 Issue 编号）排序，接在其所属年份已有最大序号之后依次编号。
  *  - 示例条目（example: true）不占用序号；一旦存在真实条目，示例条目即被丢弃。
+ *  - 站内审计条目（source: "audit"）永久保留，占用已分配编号，不会被同步覆盖或复用。
  */
+export function isAuditRecord(v: Pick<Vulnerability, "source" | "example">): boolean {
+  return v.source === "audit" && !v.example;
+}
+
 export function buildVulns(issues: GhIssue[], existing: Vulnerability[]): BuildResult {
   const skipped: SkipReason[] = [];
   const accepted: Array<Omit<Vulnerability, "id" | "year">> = [];
@@ -240,28 +247,40 @@ export function buildVulns(issues: GhIssue[], existing: Vulnerability[]): BuildR
     else if (issue.labels && labelNames(issue).includes(LABEL_SUBMISSION)) skipped.push({ number: issue.number, reason: ev.reason });
   }
 
-  const real = existing.filter((v) => !v.example && v.issueNumber !== null);
+  const audit = existing.filter((v) => isAuditRecord(v));
+  const reservedIds = new Set(audit.map((v) => v.id));
+  const issued = existing.filter((v) => !v.example && v.issueNumber !== null && !isAuditRecord(v));
   const idByIssue = new Map<number, string>();
   const maxSeq = new Map<number, number>();
   const seqOf = (id: string) => parseInt(id.split("-")[2] ?? "0", 10) || 0;
-  for (const v of real) {
+  const takeSeq = (id: string) => {
+    const y = parseInt(id.split("-")[1] ?? "0", 10);
+    maxSeq.set(y, Math.max(maxSeq.get(y) ?? 0, seqOf(id)));
+  };
+  for (const v of audit) takeSeq(v.id);
+  for (const v of issued) {
     idByIssue.set(v.issueNumber as number, v.id);
-    const y = parseInt(v.id.split("-")[1] ?? "0", 10);
-    maxSeq.set(y, Math.max(maxSeq.get(y) ?? 0, seqOf(v.id)));
+    takeSeq(v.id);
   }
 
   const ordered = accepted
     .slice()
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || (a.issueNumber ?? 0) - (b.issueNumber ?? 0));
 
-  const vulns: Vulnerability[] = [];
+  const vulns: Vulnerability[] = audit.map((v) => ({ ...v }));
   for (const rec of ordered) {
     const year = new Date(rec.createdAt).getUTCFullYear();
     let id = rec.issueNumber !== null ? idByIssue.get(rec.issueNumber) : undefined;
+    if (id && reservedIds.has(id)) id = undefined;
     if (!id) {
-      const next = (maxSeq.get(year) ?? 0) + 1;
+      let next = (maxSeq.get(year) ?? 0) + 1;
+      let candidate = `LVE-${year}-${String(next).padStart(4, "0")}`;
+      while (reservedIds.has(candidate)) {
+        next += 1;
+        candidate = `LVE-${year}-${String(next).padStart(4, "0")}`;
+      }
       maxSeq.set(year, next);
-      id = `LVE-${year}-${String(next).padStart(4, "0")}`;
+      id = candidate;
     }
     vulns.push({ id, year: parseInt(id.split("-")[1], 10), ...rec });
   }

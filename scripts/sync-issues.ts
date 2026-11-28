@@ -68,7 +68,8 @@ async function main() {
   for (const s of skipped) console.log(`skip #${s.number}: ${s.reason}`);
   console.log(`issues fetched: ${issues.length}, accepted: ${vulns.length}, skipped: ${skipped.length}`);
 
-  // 还没有任何真实收录时，保留随站点附带的示例条目，保证网站不是空的。
+  // 还没有任何真实收录（含站内审计条目）时，保留随站点附带的示例条目，保证网站不是空的。
+  // buildVulns 已把 source:"audit" 的条目并入 vulns，因此有审计数据时不会误删。
   const next = vulns.length === 0 ? existing : vulns;
   const json = JSON.stringify(next, null, 2) + "\n";
 

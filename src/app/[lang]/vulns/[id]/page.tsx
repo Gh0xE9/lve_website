@@ -36,7 +36,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   };
 }
 
-function safeGithubUrl(u: string): string | null {
+function safeGithubUrl(u: string | null | undefined): string | null {
+  if (!u) return null;
   try {
     const url = new URL(u);
     return url.protocol === "https:" && url.hostname === "github.com" ? url.toString() : null;
@@ -69,6 +70,7 @@ export default async function VulnPage({ params }: { params: Promise<{ lang: str
   const prev = idx > 0 ? localizeVuln(all[idx - 1], lang) : null;
   const next = idx < all.length - 1 ? localizeVuln(all[idx + 1], lang) : null;
   const issue = safeGithubUrl(v.issueUrl);
+  const sourceCode = safeGithubUrl(v.sourceUrl);
 
   return (
     <article className="space-y-6">
@@ -151,7 +153,14 @@ export default async function VulnPage({ params }: { params: Promise<{ lang: str
               <Meta k={t.labels.submitter}><Submitter handle={v.submitter} example={v.example} size={28} /></Meta>
               <Meta k={t.labels.created}><span className="font-mono text-xs">{formatDate(v.createdAt)}</span></Meta>
               <Meta k={t.labels.source}>
-                {issue ? <ExternalLink href={issue} className="text-neon">{t.sourceLink}</ExternalLink> : <span className="text-muted">{t.sourceExample}</span>}
+                {issue || sourceCode ? (
+                  <span className="flex flex-col items-start gap-1">
+                    {issue && <ExternalLink href={issue} className="text-neon">{t.sourceLink}</ExternalLink>}
+                    {sourceCode && <ExternalLink href={sourceCode} className="text-neon">{t.sourceCodeLink}</ExternalLink>}
+                  </span>
+                ) : (
+                  <span className="text-muted">{v.example ? t.sourceExample : t.sourceNone}</span>
+                )}
               </Meta>
             </dl>
           </section>

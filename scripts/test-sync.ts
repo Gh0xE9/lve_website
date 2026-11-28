@@ -23,17 +23,34 @@ const issues = JSON.parse(
   fs.readFileSync(path.join(__dirname, "fixtures", "issues.sample.json"), "utf8"),
 ) as GhIssue[];
 
-// 1) 首次同步：示例条目被丢弃，只收录通过校验的 4 条，按创建时间编号
+// 1) 首次同步：站内审计条目全部保留；新 Issue 按创建时间编号，且不得复用审计编号
 const seed = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "vulns.json"), "utf8")) as Vulnerability[];
+assert.equal(seed.length, 18);
+assert.ok(seed.every((v) => v.source === "audit" && v.example === false && v.issueUrl === null && v.issueNumber === null && !!v.sourceUrl && !!v.en?.title && !!v.en?.description));
+assert.deepEqual(seed.map((v) => v.id), Array.from({ length: 18 }, (_, i) => `LVE-2026-${String(i + 1).padStart(4, "0")}`));
+
+const empty = buildVulns([], seed);
+assert.equal(empty.vulns.length, 18);
+assert.deepEqual(empty.vulns.map((v) => v.id), seed.map((v) => v.id));
+
 const first = buildVulns(issues, seed);
-const ids = first.vulns.map((v) => `${v.id}#${v.issueNumber}`);
+const auditKept = first.vulns.filter((v) => v.source === "audit");
+assert.equal(auditKept.length, 18);
+for (const v of seed) {
+  const kept = auditKept.find((x) => x.id === v.id);
+  assert.ok(kept, `审计条目 ${v.id} 被同步丢弃`);
+  assert.equal(kept.sourceUrl, v.sourceUrl);
+}
+const issued = first.vulns.filter((v) => v.issueNumber !== null);
+const ids = issued.map((v) => `${v.id}#${v.issueNumber}`);
 assert.deepEqual(ids, [
   "LVE-2025-0001#1",
   "LVE-2025-0002#2",
   "LVE-2025-0003#3",
-  "LVE-2026-0001#5",
+  "LVE-2026-0019#5", // 0001–0018 已由审计条目占用
 ]);
 assert.ok(first.vulns.every((v) => !v.example));
+assert.ok(issued.every((v) => v.source === "issue" && v.sourceUrl === null && typeof v.issueUrl === "string"));
 assert.equal(first.vulns.find((v) => v.issueNumber === 5)?.type, "其他");
 assert.equal(first.vulns.find((v) => v.issueNumber === 1)?.vendorReply, "已经看不到按钮了，问题解决。");
 assert.equal(first.vulns.find((v) => v.issueNumber === 3)?.reproduction, null);
@@ -57,11 +74,18 @@ const late: GhIssue = {
 };
 const third = buildVulns([...issues, late], first.vulns);
 assert.equal(third.vulns.find((v) => v.issueNumber === 0)?.id, "LVE-2025-0004");
-for (const v of first.vulns) assert.equal(third.vulns.find((x) => x.issueNumber === v.issueNumber)?.id, v.id);
+for (const v of first.vulns.filter((x) => x.issueNumber !== null)) {
+  assert.equal(third.vulns.find((x) => x.issueNumber === v.issueNumber)?.id, v.id);
+}
+for (const v of first.vulns.filter((x) => x.source === "audit")) {
+  assert.equal(third.vulns.find((x) => x.id === v.id)?.source, "audit");
+}
 
-// 4) 重新打开后不再收录
+// 4) 重新打开后不再收录，但审计条目仍在
 const reopened = issues.map((i) => (i.number === 2 ? { ...i, state: "open" as const } : i));
-assert.ok(!buildVulns(reopened, first.vulns).vulns.some((v) => v.issueNumber === 2));
+const afterReopen = buildVulns(reopened, first.vulns);
+assert.ok(!afterReopen.vulns.some((v) => v.issueNumber === 2));
+assert.equal(afterReopen.vulns.filter((v) => v.source === "audit").length, 18);
 
 // 5) 解析细节
 assert.equal(parseForm("### 产品 / 框架 (Product)\n\nFoo\n\n### 描述 (Description)\n\nBar").product, "Foo");
