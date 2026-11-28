@@ -150,7 +150,8 @@ export function evaluateIssue(issue: GhIssue): Evaluation {
   if (!description) return { ok: false, reason: "缺少描述" };
 
   const typeRaw = (form.type ?? "").trim();
-  const type: VulnType = (VULN_TYPES as readonly string[]).includes(typeRaw) ? (typeRaw as VulnType) : "其他";
+  // 下拉选项是“中文 / English”双语文本，取前面的中文键
+  const type: VulnType = (VULN_TYPES.find((t) => typeRaw === t || typeRaw.startsWith(`${t} /`) || typeRaw.startsWith(`${t}/`)) ?? "其他") as VulnType;
 
   // —— 评分：六项指标 → 公式；没有指标时回退到旧版自评 DS ——
   const rawMetrics = form.metrics ?? {};

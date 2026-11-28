@@ -132,4 +132,46 @@ for (const m of METRICS) {
 }
 assert.ok(tpl.includes("required: true"));
 
+// 8) 双语表单：英文/中英标题 + 双语下拉选项也能解析
+{
+  const metricBlock = METRICS.map((m) => `### ${m.key} · ${m.name} / ${m.nameEn}\n\n${optionText(m.levels[m.key === "PR" ? 2 : 0])}\n`).join("\n");
+  const body = [
+    "### 产品 / 框架 · Product / framework\n\nSomeOpenAdmin 1.2.3\n",
+    "### 漏洞类型 · Type\n\n逻辑洞 / Logic flaw\n",
+    metricBlock,
+    "### 描述 · Description\n\nEnglish description of a lame finding.\n",
+    "### 复现思路 · Reproduction (optional / 可选)\n\n_No response_\n",
+    "### 厂商 / 维护者回复 · Vendor reply (optional / 可选)\n\nworks as intended\n",
+    "### 声明与同意 · Declarations\n\n- [x] a / A\n- [x] b / B\n",
+  ].join("\n");
+  const issue: GhIssue = {
+    number: 99,
+    title: "[LVE] SomeOpenAdmin: admin needs admin",
+    body,
+    state: "closed",
+    state_reason: "completed",
+    html_url: "https://github.com/example/lve-fixture/issues/99",
+    created_at: "2026-03-01T00:00:00Z",
+    closed_at: "2026-03-02T00:00:00Z",
+    labels: [{ name: "lve" }],
+    user: { login: "intl-user" },
+  } as GhIssue;
+  const r = buildVulns([issue], []).vulns[0];
+  assert.ok(r, "双语表单应被收录");
+  assert.equal(r.type, "逻辑洞");
+  assert.equal(r.product, "SomeOpenAdmin 1.2.3");
+  assert.equal(r.vendorReply, "works as intended");
+  assert.equal(r.reproduction, null);
+  assert.equal(r.dsVector, "DS:1.0/PR:A/IM:M/EX:D/PB:N/VB:N/FP:R");
+  assert.equal(r.dumbnessScore, 2);
+}
+
+// 9) 每条英文译文都是完整字符串（站点英文界面使用）
+for (const m of METRICS) {
+  assert.ok(m.nameEn && m.questionEn);
+  for (const l of m.levels) assert.ok(l.labelEn && l.whyEn, `${m.key}:${l.code} 缺少英文`);
+}
+for (const e of WORKED_EXAMPLES) assert.ok(e.titleEn && e.noteEn);
+for (const v of seed) assert.ok(v.en?.title && v.en?.description, `${v.id} 缺少英文译文`);
+
 console.log("sync tests passed");

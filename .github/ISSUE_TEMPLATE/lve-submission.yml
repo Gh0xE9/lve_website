@@ -1,6 +1,6 @@
 # 本文件由 scripts/gen-template.ts 根据 src/lib/scoring.ts 生成，请改 scoring.ts 后重新生成。
-name: 提交 LVE 条目 / Submit a lame vulnerability
-description: 提交一个娱乐向的弱智洞：开源框架的默认口令、白盒审计出来“然并卵”的发现、厂商迷惑行为。
+name: 提交 LVE 条目 / Submit an LVE entry
+description: 提交一个娱乐向的弱智洞：开源框架的默认口令、白盒审计出来“然并卵”的发现、厂商迷惑行为。 / Submit an entertainment-grade lame finding — default creds, pointless audit results, baffling vendor replies.
 title: "[LVE] "
 labels: ["lve"]
 body:
@@ -17,11 +17,13 @@ body:
 
         **请勿提交：** 真实可被利用的高危漏洞、任何利用代码 / PoC / payload、真实凭据与个人信息、未公开资产、闭源商业产品。真正的漏洞请走官方披露流程（CVE / CNVD / 项目安全公告）。
 
+        **English:** LVE lists *entertainment-grade* lame findings — default passwords in open-source frameworks, white-box audit results that are real but worthless, baffling vendor replies. You may write in Chinese or English. Read the guide at `/submit` and the rubric at `/scoring`, pick the six metrics honestly (DS is computed for you), and never include exploit code or sensitive data. **Everything here is public**; a maintainer closing the issue as *Completed* lists it and assigns an ID.
+
         ⚠️ **本 Issue 的全部内容都会公开。** 维护者**关闭工单（Completed）**后，条目会自动分配 LVE 编号并上站。若有人拿公开内容去利用并造成后果，责任由利用者与提交者自行承担，与本站及维护者无关。
   - type: input
     id: product
     attributes:
-      label: 产品 / 框架 (Product)
+      label: 产品 / 框架 · Product / framework
       description: 被吐槽的开源框架或公开项目，建议带上版本。
       placeholder: "例如：SomeOpenAdmin v1.2.3"
     validations:
@@ -29,98 +31,98 @@ body:
   - type: dropdown
     id: type
     attributes:
-      label: 漏洞类型 (Type)
+      label: 漏洞类型 · Type
       description: 选一个最贴切的。
       options:
-        - 默认密码
-        - 弱口令
-        - 信息泄露
-        - 逻辑洞
-        - 自欺欺人修复
-        - 厂商迷惑行为
-        - 误报
-        - 其他
+        - "默认密码 / Default credentials"
+        - "弱口令 / Weak password"
+        - "信息泄露 / Information disclosure"
+        - "逻辑洞 / Logic flaw"
+        - "自欺欺人修复 / Self-deceiving fix"
+        - "厂商迷惑行为 / Baffling vendor reply"
+        - "误报 / False positive"
+        - "其他 / Other"
       default: 0
     validations:
       required: true
   - type: dropdown
     id: pr
     attributes:
-      label: "PR · 前置条件 / 所需权限"
-      description: "利用这个洞之前，攻击者得先拥有什么？（弱智分：N=0 U=1 A=3 L=3 S=5）"
+      label: "PR · 前置条件 / 所需权限 / Precondition / Required privilege"
+      description: "利用这个洞之前，攻击者得先拥有什么？ What must an attacker already have before using this?（弱智分 / points: N=0 U=1 A=3 L=3 S=5）"
       options:
-        - "N - 无需任何前置条件"
-        - "U - 需要普通账号"
-        - "A - 需要已是管理员 / 最高权限"
-        - "L - 需要本机或物理接触"
-        - "S - 需要受害者自己攻击自己"
+        - "N - 无需任何前置条件 / No precondition"
+        - "U - 需要普通账号 / Ordinary account required"
+        - "A - 需要已是管理员 / 最高权限 / Already admin / highest privilege"
+        - "L - 需要本机或物理接触 / Local or physical access"
+        - "S - 需要受害者自己攻击自己 / Victim attacks themselves"
     validations:
       required: true
   - type: dropdown
     id: im
     attributes:
-      label: "IM · 实际影响"
-      description: "就算触发成功，现实里到底会发生什么？（弱智分：M=0 T=2 D=3 S=4 N=5）"
+      label: "IM · 实际影响 / Real impact"
+      description: "就算触发成功，现实里到底会发生什么？ If it works, what actually happens in the real world?（弱智分 / points: M=0 T=2 D=3 S=4 N=5）"
       options:
-        - "M - 真实但轻微的影响"
-        - "T - 仅理论上可能"
-        - "D - 仅影响测试 / 调试数据"
-        - "S - 仅影响自己"
-        - "N - 没有任何安全影响"
+        - "M - 真实但轻微的影响 / Real but minor impact"
+        - "T - 仅理论上可能 / Theoretical only"
+        - "D - 仅影响测试 / 调试数据 / Test / debug data only"
+        - "S - 仅影响自己 / Affects only yourself"
+        - "N - 没有任何安全影响 / No security impact at all"
     validations:
       required: true
   - type: dropdown
     id: ex
     attributes:
-      label: "EX · 默认生产配置下的可达性"
-      description: "在项目的默认生产配置里，这条路走得通吗？（弱智分：D=0 C=1 G=3 L=3 X=5）"
+      label: "EX · 默认生产配置下的可达性 / Reachability in default production config"
+      description: "在项目的默认生产配置里，这条路走得通吗？ In the project’s default production config, does this path even work?（弱智分 / points: D=0 C=1 G=3 L=3 X=5）"
       options:
-        - "D - 默认生产配置即可触发"
-        - "C - 需要非默认配置"
-        - "G - 仅在 DEBUG / 开发模式"
-        - "L - 仅监听本机 / 仅示例配置"
-        - "X - 根本不可达（测试代码 / 死代码）"
+        - "D - 默认生产配置即可触发 / Triggers in default production config"
+        - "C - 需要非默认配置 / Needs a non-default config"
+        - "G - 仅在 DEBUG / 开发模式 / DEBUG / dev mode only"
+        - "L - 仅监听本机 / 仅示例配置 / Localhost / sample config only"
+        - "X - 根本不可达（测试代码 / 死代码） / Unreachable (test code / dead code)"
     validations:
       required: true
   - type: dropdown
     id: pb
     attributes:
-      label: "PB · 公开程度 / 设计如此"
-      description: "这件事是不是本来就摆在明面上？（弱智分：N=0 D=2 F=3 P=4）"
+      label: "PB · 公开程度 / 设计如此 / Publicity / by design"
+      description: "这件事是不是本来就摆在明面上？ Was this already out in the open?（弱智分 / points: N=0 D=2 F=3 P=4）"
       options:
-        - "N - 非公开、无文档"
-        - "D - 文档里写着"
-        - "F - 设计如此（官方当 feature）"
-        - "P - 本来就公开摆在明面"
+        - "N - 非公开、无文档 / Not public, undocumented"
+        - "D - 文档里写着 / Written in the docs"
+        - "F - 设计如此（官方当 feature） / By design (official “feature”)"
+        - "P - 本来就公开摆在明面 / Openly public all along"
     validations:
       required: true
   - type: dropdown
     id: vb
     attributes:
-      label: "VB · 厂商 / 维护者行为"
-      description: "项目方是怎么回应的？（弱智分：N=0 W=1 B=3 H=4）"
+      label: "VB · 厂商 / 维护者行为 / Vendor / maintainer behavior"
+      description: "项目方是怎么回应的？ How did the project respond?（弱智分 / points: N=0 W=1 B=3 H=4）"
       options:
-        - "N - 正常 / 无回复 / 不适用"
-        - "W - 回复“符合预期 / 不修”"
-        - "B - 迷惑回复"
-        - "H - 自欺欺人式“修复”"
+        - "N - 正常 / 无回复 / 不适用 / Normal / no reply / n.a."
+        - "W - 回复“符合预期 / 不修” / Replied “works as intended / won’t fix”"
+        - "B - 迷惑回复 / Baffling reply"
+        - "H - 自欺欺人式“修复” / Self-deceiving “fix”"
     validations:
       required: true
   - type: dropdown
     id: fp
     attributes:
-      label: "FP · 误报因子"
-      description: "这条“发现”本身是真的吗？（弱智分：R=0 P=1 F=4）"
+      label: "FP · 误报因子 / False-positive factor"
+      description: "这条“发现”本身是真的吗？ Is the “finding” itself even true?（弱智分 / points: R=0 P=1 F=4）"
       options:
-        - "R - 真实发现"
-        - "P - 确有其事但被严重夸大"
-        - "F - 彻头彻尾的误报"
+        - "R - 真实发现 / Real finding"
+        - "P - 确有其事但被严重夸大 / Real but wildly exaggerated"
+        - "F - 彻头彻尾的误报 / Outright false positive"
     validations:
       required: true
   - type: textarea
     id: description
     attributes:
-      label: 描述 (Description)
+      label: 描述 · Description
       description: 发生了什么？为什么弱智？只描述现象，不要贴利用代码，并说明你在上面六项里为什么这样选。
       placeholder: "例如：该框架初始化脚本创建了 admin 账号，密码同为 admin，README 还让用户“记得改”，所以 PB 选 P。"
     validations:
@@ -128,7 +130,7 @@ body:
   - type: textarea
     id: reproduction
     attributes:
-      label: 复现思路 (Reproduction，可选)
+      label: 复现思路 · Reproduction (optional / 可选)
       description: 用文字说明如何确认（版本、配置、文件位置）。**禁止包含 PoC / payload / 一键脚本。**
       placeholder: "例如：阅读 db/seed.sql 中 users 表的初始数据即可确认。"
     validations:
@@ -136,7 +138,7 @@ body:
   - type: textarea
     id: vendorReply
     attributes:
-      label: 厂商 / 维护者回复 (Vendor reply，可选)
+      label: 厂商 / 维护者回复 · Vendor reply (optional / 可选)
       description: 项目方的原话（仅限公开渠道的内容）。如果选了 VB 的 W / B / H，请贴出来。
       placeholder: "例如：这是 feature 不是 bug。"
     validations:
@@ -144,16 +146,16 @@ body:
   - type: checkboxes
     id: consent
     attributes:
-      label: 声明与同意
+      label: 声明与同意 · Declarations
       description: 必须全部勾选，否则不会被收录。
       options:
-        - label: 我已阅读提交规范与评分标准，并如实选择了评分指标。
+        - label: 我已阅读提交规范与评分标准，并如实选择了评分指标。 / I have read the submission guide and scoring rubric and chose the metrics honestly.
           required: true
-        - label: 我确认这不是真实可被利用的高危漏洞，且本 Issue 不包含任何利用代码 / PoC / payload。
+        - label: 我确认这不是真实可被利用的高危漏洞，且本 Issue 不包含任何利用代码 / PoC / payload。 / This is not a real exploitable high-severity bug, and contains no exploit code, PoC or payload.
           required: true
-        - label: 我确认本 Issue 不包含敏感数据（真实凭据、密钥、个人信息、内部地址、未公开资产），涉及的产品是开源或公开项目。
+        - label: 我确认本 Issue 不包含敏感数据（真实凭据、密钥、个人信息、内部地址、未公开资产），涉及的产品是开源或公开项目。 / This issue contains no sensitive data (real credentials, keys, personal data, internal addresses, unpublished assets) and concerns an open-source or public project.
           required: true
-        - label: 我理解本 Issue 的全部内容都会被公开；如果有人拿公开内容去利用并造成后果，责任由利用者与我（提交者）自行承担，与 LVE 站点及维护者无关。
+        - label: 我理解本 Issue 的全部内容都会被公开；如果有人拿公开内容去利用并造成后果，责任由利用者与我（提交者）自行承担，与 LVE 站点及维护者无关。 / I understand everything here will be public; if anyone abuses public content, responsibility lies with them and me, the submitter — not the LVE site or its maintainers.
           required: true
-        - label: 我知晓只有维护者关闭工单（Completed）后才会被收录并分配 LVE 编号。
+        - label: 我知晓只有维护者关闭工单（Completed）后才会被收录并分配 LVE 编号。 / I understand an entry is listed and given an LVE ID only after a maintainer closes the issue as Completed.
           required: true

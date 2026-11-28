@@ -1,5 +1,5 @@
 export const THEME_STORAGE_KEY = "lve-theme";
-export const THEME_COLORS = { light: "#f5f7f4", dark: "#070a09" } as const;
+export const THEME_COLORS = { light: "#f4f7fa", dark: "#0a0f14" } as const;
 export type Theme = keyof typeof THEME_COLORS;
 
 /** Runs in <head> before paint: apply stored theme, or follow prefers-color-scheme. */

@@ -24,7 +24,14 @@
     "createdAt": "2025-03-14T08:00:00Z",
     "year": 2025,
     "issueNumber": null,
-    "example": true
+    "example": true,
+    "en": {
+      "title": "Ships with admin / admin, and the README’s first line says “be sure to change the default password”",
+      "product": "NopeAdmin (fictional open-source admin framework)",
+      "description": "[Sample entry] The fictional open-source admin framework NopeAdmin creates an account admin with the password admin in its init script. The first page of the install guide says “change the default password before going live”, yet the help text under the login form kindly suggests “Forgot your password? Try admin”.\n\nThe auditor found this while reading the seed script during a white-box review; the whole process meant reading one SQL file.",
+      "reproduction": "Read db/seed.sql in the repository and look at the initial rows of the users table. No attack steps involved.",
+      "vendorReply": "This lowers the barrier to getting started. The docs already say to change the password; users who don’t read them are the users’ problem."
+    }
   },
   {
     "id": "LVE-2025-0002",
@@ -51,7 +58,14 @@
     "createdAt": "2025-05-02T08:00:00Z",
     "year": 2025,
     "issueNumber": null,
-    "example": true
+    "example": true,
+    "en": {
+      "title": "You must be an admin before you can promote yourself to admin",
+      "product": "ClickMeCMS 0.0.1 (fictional)",
+      "description": "[Sample entry] ClickMeCMS has a “Role management” feature in its admin area. The researcher found that anyone who already has admin rights can set their own role to admin on the role management page.\n\nThe submitter labeled this “privilege escalation”.",
+      "reproduction": "Log in to the admin area with an admin account, choose “admin” as your own role under “Role management” and save; the role is still admin.",
+      "vendorReply": "Thanks for the report. This is working as intended, and we have added it to the Feature List."
+    }
   },
   {
     "id": "LVE-2025-0003",
@@ -78,7 +92,13 @@
     "createdAt": "2025-06-21T08:00:00Z",
     "year": 2025,
     "issueNumber": null,
-    "example": true
+    "example": true,
+    "en": {
+      "title": "Self-XSS: only you can see your own page, and the popup only pops for you",
+      "product": "SelfPostBoard (fictional message board)",
+      "description": "[Sample entry] SelfPostBoard’s “personal signature” field does not escape HTML, and the signature is only shown on the owner’s own settings page. The submitter thus got “a popup only they can see” and rated it critical.\n\nThe submitter says: if you can persuade the victim to do the above to their own account, the damage is enormous.",
+      "vendorReply": "Received. We’ll make the popup friendlier in the next release."
+    }
   },
   {
     "id": "LVE-2025-0004",
@@ -105,7 +125,14 @@
     "createdAt": "2025-08-09T08:00:00Z",
     "year": 2025,
     "issueNumber": null,
-    "example": true
+    "example": true,
+    "en": {
+      "title": "The fix: hide the “Delete” button with CSS",
+      "product": "HideItAdmin (fictional open-source admin)",
+      "description": "[Sample entry] A feature in HideItAdmin was reported to lack server-side authorization checks (only logged-in admin-type accounts can call it). The official “fix” adds a display:none to the page shown to ordinary users, hiding the button; the server logic is unchanged.\n\nThe release notes say: “This issue has been completely fixed.”",
+      "reproduction": "Compare the front-end template and server controller code before and after the fix and confirm the server code did not change at all.",
+      "vendorReply": "The button is no longer visible, so the issue is solved. Closing."
+    }
   },
   {
     "id": "LVE-2025-0005",
@@ -132,7 +159,13 @@
     "createdAt": "2025-09-30T08:00:00Z",
     "year": 2025,
     "issueNumber": null,
-    "example": true
+    "example": true,
+    "en": {
+      "title": "Hard-coded password test123 that only exists in unit tests",
+      "product": "TestOnlyKit (fictional)",
+      "description": "[Sample entry] During a white-box audit a hard-coded password test123 was found under tests/. It is only used by a temporary database while unit tests run and is destroyed afterwards; the directory is not packaged into production builds.\n\nThe submitter still considers this “hard-coded credentials in source code”.",
+      "reproduction": "Search the repository for the string test123; it only matches files under tests/."
+    }
   },
   {
     "id": "LVE-2025-0006",
@@ -159,7 +192,14 @@
     "createdAt": "2025-11-11T08:00:00Z",
     "year": 2025,
     "issueNumber": null,
-    "example": true
+    "example": true,
+    "en": {
+      "title": "The error page leaks the version number: 0.0.1 — and so does the homepage",
+      "product": "VersionShow (fictional)",
+      "description": "[Sample entry] VersionShow shows “VersionShow v0.0.1” at the bottom of its 404 page, which the submitter classified as “sensitive information disclosure”. The same version number also appears on the project homepage, the README badge and the GitHub Releases page.",
+      "reproduction": "Open any non-existent page and look at the footer, then compare with the version badge in the README.",
+      "vendorReply": "We don’t consider the version number sensitive, but we’ll consider a smaller font on the 404 page."
+    }
   },
   {
     "id": "LVE-2026-0001",
@@ -186,7 +226,13 @@
     "createdAt": "2026-01-18T08:00:00Z",
     "year": 2026,
     "issueNumber": null,
-    "example": true
+    "example": true,
+    "en": {
+      "title": "Maintainer reply: “it’s a feature, we plan to rework it in 2031”",
+      "product": "DocsFirst Admin (fictional open-source framework)",
+      "description": "[Sample entry] A researcher reported a trivial configuration issue to the maintainers of the fictional framework DocsFirst Admin. The maintainer’s replies spanned “not a bug”, “please read page 47 of the docs”, “PRs welcome”, and “PR closed because it doesn’t fit our vision”.",
+      "vendorReply": "It’s a feature, not a bug. If you think it’s a bug, it’s a bug-shaped feature, and we plan to consider it in the 2031 rework."
+    }
   },
   {
     "id": "LVE-2026-0002",
@@ -213,7 +259,13 @@
     "createdAt": "2026-03-05T08:00:00Z",
     "year": 2026,
     "issueNumber": null,
-    "example": true
+    "example": true,
+    "en": {
+      "title": "Scanner reports “directory accessible” — the directory holds a public logo.png",
+      "product": "ScanBuddy sample report (fictional)",
+      "description": "[Sample entry] An automated scanner reported “High: static directory accessible without authorization” for a fictional site, with the evidence that logo.png under /static/ downloads normally. The site’s logo also appears at the top of its homepage.",
+      "vendorReply": "Confirmed false positive. A logo is meant to be looked at."
+    }
   },
   {
     "id": "LVE-2026-0003",
@@ -240,7 +292,13 @@
     "createdAt": "2026-04-22T08:00:00Z",
     "year": 2026,
     "issueNumber": null,
-    "example": true
+    "example": true,
+    "en": {
+      "title": "Initial root password = project name + 123456, and first login doesn’t force a change",
+      "product": "RootBox Panel (fictional open-source panel)",
+      "description": "[Sample entry] RootBox Panel creates a root account on first start, with the password built from “project name + 123456”. The password appears in the Dockerfile comments, the README and the issue tracker. The system doesn’t require changing it on first login.",
+      "reproduction": "Read docker/entrypoint.sh to see how the initial password is generated."
+    }
   },
   {
     "id": "LVE-2026-0004",
@@ -267,7 +325,14 @@
     "createdAt": "2026-06-09T08:00:00Z",
     "year": 2026,
     "issueNumber": null,
-    "example": true
+    "example": true,
+    "en": {
+      "title": "Login captcha is always 0000 — but only with DEBUG=true and bound to 127.0.0.1",
+      "product": "DevModeLogin (fictional)",
+      "description": "[Sample entry] A white-box audit found the login captcha is fixed to 0000 when DEBUG=true. That switch is off by default, the docs state “local development only”, and when on the service only listens on 127.0.0.1.",
+      "reproduction": "Read the auth/captcha module and look at the DEBUG branch.",
+      "vendorReply": "Dev mode should of course be convenient for development."
+    }
   },
   {
     "id": "LVE-2026-0005",
@@ -294,7 +359,12 @@
     "createdAt": "2026-08-15T08:00:00Z",
     "year": 2026,
     "issueNumber": null,
-    "example": true
+    "example": true,
+    "en": {
+      "title": "docker-compose.yml has the database password “password”, and only listens locally",
+      "product": "LocalDB Compose (fictional)",
+      "description": "[Sample entry] In the sample docker-compose.yml the database password is password, the port mapping is 127.0.0.1:5432:5432, and the comment at the top reads “local development example, do not use in production”."
+    }
   },
   {
     "id": "LVE-2026-0006",
@@ -321,6 +391,13 @@
     "createdAt": "2026-10-01T08:00:00Z",
     "year": 2026,
     "issueNumber": null,
-    "example": true
+    "example": true,
+    "en": {
+      "title": "White-box audit finds a “source code leak” — the repository is public",
+      "product": "OpenSourceThing (fictional)",
+      "description": "[Sample entry] Through a white-box audit the submitter found a “complete source code leak” in an open-source project that is publicly hosted, MIT-licensed and has 3000+ stars.\n\nThe README’s first line reads “Feel free to read the source”.",
+      "reproduction": "Open the project’s GitHub page and all the source code is right there.",
+      "vendorReply": "Thanks for the report. We have made the repository private (3,214 forks already exist; we are evaluating how to recall them)."
+    }
   }
 ]

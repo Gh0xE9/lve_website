@@ -17,41 +17,20 @@ function applyTheme(theme: Theme) {
   if (meta) meta.setAttribute("content", THEME_COLORS[theme]);
 }
 
-export function ThemeToggle() {
-  function toggle() {
-    applyTheme(currentTheme() === "light" ? "dark" : "light");
-  }
-
+export function ThemeToggle({ label }: { label: string }) {
   return (
     <button
       type="button"
-      onClick={toggle}
-      aria-label="切换浅色或深色主题"
-      title="切换浅色或深色主题"
-      className="inline-flex h-9 w-9 shrink-0 items-center justify-center border border-line-2 bg-panel text-fg hover:border-neon hover:text-neon"
+      onClick={() => applyTheme(currentTheme() === "light" ? "dark" : "light")}
+      aria-label={label}
+      title={label}
+      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-line-2 bg-panel text-fg transition-colors hover:border-neon hover:text-neon"
     >
-      <svg
-        className="theme-icon-sun h-4 w-4"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        aria-hidden="true"
-      >
+      <svg className="theme-icon-sun h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
         <circle cx="12" cy="12" r="4" />
         <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" />
       </svg>
-      <svg
-        className="theme-icon-moon h-4 w-4"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
+      <svg className="theme-icon-moon h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M21 14.3A8.5 8.5 0 1 1 9.7 3 7 7 0 0 0 21 14.3z" />
       </svg>
     </button>

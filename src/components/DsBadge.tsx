@@ -1,27 +1,29 @@
 import { dsMeta } from "@/lib/ds";
+import { fmt, getDict, type Locale } from "@/lib/i18n";
 
-export function DsBadge({ score, showLabel = true }: { score: number; showLabel?: boolean }) {
+export function DsBadge({ score, lang, showLabel = true }: { score: number; lang: Locale; showLabel?: boolean }) {
   const m = dsMeta(score);
+  const d = getDict(lang).ds;
+  const label = d.tiers[m.tier];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap border px-2 py-0.5 font-mono text-xs font-bold ${m.badge}`}
-      title={`DS ${score}/10 · ${m.en}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-bold ${m.badge}`}
+      title={fmt(d.title, { score, en: m.en })}
     >
-      <span className="tabular-nums">{score.toFixed(0).padStart(2, "0")}</span>
-      {showLabel && <span className="text-[10px] font-semibold tracking-wider opacity-90">{m.en}</span>}
-      <span className="sr-only">
-        弱智指数 {score}（{m.label}）
-      </span>
+      <span className={`h-1.5 w-1.5 rounded-full ${m.dot}`} aria-hidden="true" />
+      <span className="font-mono tabular-nums">{score}</span>
+      {showLabel && <span className="text-[11px] font-semibold opacity-90">{label}</span>}
+      <span className="sr-only">{fmt(d.a11y, { score, label })}</span>
     </span>
   );
 }
 
-export function DsMeter({ score }: { score: number }) {
+export function DsMeter({ score, lang }: { score: number; lang: Locale }) {
   const m = dsMeta(score);
   return (
-    <div className="flex gap-0.5" aria-hidden="true">
+    <div className="flex gap-1" role="img" aria-label={fmt(getDict(lang).ds.meterLabel, { score })}>
       {Array.from({ length: 10 }, (_, i) => (
-        <span key={i} className={`h-2 w-3 sm:w-4 ${i < score ? m.bar : "bg-line-2"}`} />
+        <span key={i} className={`h-2 w-3 rounded-full sm:w-4 ${i < score ? m.bar : "bg-line-2"}`} />
       ))}
     </div>
   );

@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { METRICS, optionText, DS_VERSION } from "../src/lib/scoring";
-import { VULN_TYPES } from "../src/lib/types";
+import { TYPE_EN, VULN_TYPES } from "../src/lib/types";
 
 const q = (s: string) => JSON.stringify(s);
 
@@ -15,8 +15,8 @@ const metricBlocks = METRICS.map((m) => {
   return `  - type: dropdown
     id: ${m.key.toLowerCase()}
     attributes:
-      label: ${q(`${m.key} · ${m.name}`)}
-      description: ${q(`${m.question}（弱智分：${pts}）`)}
+      label: ${q(`${m.key} · ${m.name} / ${m.nameEn}`)}
+      description: ${q(`${m.question} ${m.questionEn}（弱智分 / points: ${pts}）`)}
       options:
 ${m.levels.map((l) => `        - ${q(optionText(l))}`).join("\n")}
     validations:
@@ -24,8 +24,8 @@ ${m.levels.map((l) => `        - ${q(optionText(l))}`).join("\n")}
 }).join("\n");
 
 const yml = `# 本文件由 scripts/gen-template.ts 根据 src/lib/scoring.ts 生成，请改 scoring.ts 后重新生成。
-name: 提交 LVE 条目 / Submit a lame vulnerability
-description: 提交一个娱乐向的弱智洞：开源框架的默认口令、白盒审计出来“然并卵”的发现、厂商迷惑行为。
+name: 提交 LVE 条目 / Submit an LVE entry
+description: 提交一个娱乐向的弱智洞：开源框架的默认口令、白盒审计出来“然并卵”的发现、厂商迷惑行为。 / Submit an entertainment-grade lame finding — default creds, pointless audit results, baffling vendor replies.
 title: "[LVE] "
 labels: ["lve"]
 body:
@@ -42,11 +42,13 @@ body:
 
         **请勿提交：** 真实可被利用的高危漏洞、任何利用代码 / PoC / payload、真实凭据与个人信息、未公开资产、闭源商业产品。真正的漏洞请走官方披露流程（CVE / CNVD / 项目安全公告）。
 
+        **English:** LVE lists *entertainment-grade* lame findings — default passwords in open-source frameworks, white-box audit results that are real but worthless, baffling vendor replies. You may write in Chinese or English. Read the guide at \`/submit\` and the rubric at \`/scoring\`, pick the six metrics honestly (DS is computed for you), and never include exploit code or sensitive data. **Everything here is public**; a maintainer closing the issue as *Completed* lists it and assigns an ID.
+
         ⚠️ **本 Issue 的全部内容都会公开。** 维护者**关闭工单（Completed）**后，条目会自动分配 LVE 编号并上站。若有人拿公开内容去利用并造成后果，责任由利用者与提交者自行承担，与本站及维护者无关。
   - type: input
     id: product
     attributes:
-      label: 产品 / 框架 (Product)
+      label: 产品 / 框架 · Product / framework
       description: 被吐槽的开源框架或公开项目，建议带上版本。
       placeholder: "例如：SomeOpenAdmin v1.2.3"
     validations:
@@ -54,10 +56,10 @@ body:
   - type: dropdown
     id: type
     attributes:
-      label: 漏洞类型 (Type)
+      label: 漏洞类型 · Type
       description: 选一个最贴切的。
       options:
-${VULN_TYPES.map((t) => `        - ${t}`).join("\n")}
+${VULN_TYPES.map((t) => `        - ${q(`${t} / ${TYPE_EN[t]}`)}`).join("\n")}
       default: 0
     validations:
       required: true
@@ -65,7 +67,7 @@ ${metricBlocks}
   - type: textarea
     id: description
     attributes:
-      label: 描述 (Description)
+      label: 描述 · Description
       description: 发生了什么？为什么弱智？只描述现象，不要贴利用代码，并说明你在上面六项里为什么这样选。
       placeholder: "例如：该框架初始化脚本创建了 admin 账号，密码同为 admin，README 还让用户“记得改”，所以 PB 选 P。"
     validations:
@@ -73,7 +75,7 @@ ${metricBlocks}
   - type: textarea
     id: reproduction
     attributes:
-      label: 复现思路 (Reproduction，可选)
+      label: 复现思路 · Reproduction (optional / 可选)
       description: 用文字说明如何确认（版本、配置、文件位置）。**禁止包含 PoC / payload / 一键脚本。**
       placeholder: "例如：阅读 db/seed.sql 中 users 表的初始数据即可确认。"
     validations:
@@ -81,7 +83,7 @@ ${metricBlocks}
   - type: textarea
     id: vendorReply
     attributes:
-      label: 厂商 / 维护者回复 (Vendor reply，可选)
+      label: 厂商 / 维护者回复 · Vendor reply (optional / 可选)
       description: 项目方的原话（仅限公开渠道的内容）。如果选了 VB 的 W / B / H，请贴出来。
       placeholder: "例如：这是 feature 不是 bug。"
     validations:
@@ -89,18 +91,18 @@ ${metricBlocks}
   - type: checkboxes
     id: consent
     attributes:
-      label: 声明与同意
+      label: 声明与同意 · Declarations
       description: 必须全部勾选，否则不会被收录。
       options:
-        - label: 我已阅读提交规范与评分标准，并如实选择了评分指标。
+        - label: 我已阅读提交规范与评分标准，并如实选择了评分指标。 / I have read the submission guide and scoring rubric and chose the metrics honestly.
           required: true
-        - label: 我确认这不是真实可被利用的高危漏洞，且本 Issue 不包含任何利用代码 / PoC / payload。
+        - label: 我确认这不是真实可被利用的高危漏洞，且本 Issue 不包含任何利用代码 / PoC / payload。 / This is not a real exploitable high-severity bug, and contains no exploit code, PoC or payload.
           required: true
-        - label: 我确认本 Issue 不包含敏感数据（真实凭据、密钥、个人信息、内部地址、未公开资产），涉及的产品是开源或公开项目。
+        - label: 我确认本 Issue 不包含敏感数据（真实凭据、密钥、个人信息、内部地址、未公开资产），涉及的产品是开源或公开项目。 / This issue contains no sensitive data (real credentials, keys, personal data, internal addresses, unpublished assets) and concerns an open-source or public project.
           required: true
-        - label: 我理解本 Issue 的全部内容都会被公开；如果有人拿公开内容去利用并造成后果，责任由利用者与我（提交者）自行承担，与 LVE 站点及维护者无关。
+        - label: 我理解本 Issue 的全部内容都会被公开；如果有人拿公开内容去利用并造成后果，责任由利用者与我（提交者）自行承担，与 LVE 站点及维护者无关。 / I understand everything here will be public; if anyone abuses public content, responsibility lies with them and me, the submitter — not the LVE site or its maintainers.
           required: true
-        - label: 我知晓只有维护者关闭工单（Completed）后才会被收录并分配 LVE 编号。
+        - label: 我知晓只有维护者关闭工单（Completed）后才会被收录并分配 LVE 编号。 / I understand an entry is listed and given an LVE ID only after a maintainer closes the issue as Completed.
           required: true
 `;
 

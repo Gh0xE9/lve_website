@@ -4,6 +4,8 @@ LVE（Lame Vulnerabilities and Exposures）是 CVE 的反向幽默版，专门�
 
 > 娱乐项目，与 CVE / CNVD / NVD 无关。收录内容全部公开，不含利用代码；若有人拿去利用，后果由利用者和提交者自负，与本站无关。详见 [DISCLAIMER.md](./DISCLAIMER.md)。
 
+网站支持中文 / English 切换（`/zh`、`/en`），首次访问按浏览器语言自动跳转。
+
 ## 本地运行
 
 ```bash

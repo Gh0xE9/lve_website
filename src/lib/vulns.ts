@@ -68,9 +68,13 @@ export interface SubmitterRank {
   averageDs: number;
   maxDs: number;
   top: Vulnerability;
+  /** 最早一条的创建时间（用于“首位提交者”） */
+  firstAt: string;
+  /** 全部条目都是虚构示例 */
+  example: boolean;
 }
 
-export function getConfidentSubmitters(n = 10): SubmitterRank[] {
+export function getContributors(n = 10): SubmitterRank[] {
   const map = new Map<string, Vulnerability[]>();
   for (const v of all) map.set(v.submitter, [...(map.get(v.submitter) ?? []), v]);
   return Array.from(map.entries())
@@ -82,6 +86,8 @@ export function getConfidentSubmitters(n = 10): SubmitterRank[] {
         averageDs: list.reduce((s, v) => s + v.dumbnessScore, 0) / list.length,
         maxDs: sorted[0].dumbnessScore,
         top: sorted[0],
+        firstAt: list.map((v) => v.createdAt).sort()[0],
+        example: list.every((v) => v.example),
       };
     })
     .sort((a, b) => b.count - a.count || b.averageDs - a.averageDs || a.submitter.localeCompare(b.submitter))

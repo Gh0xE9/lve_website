@@ -13,6 +13,27 @@ export const VULN_TYPES = [
 
 export type VulnType = (typeof VULN_TYPES)[number];
 
+/** 类型的英文显示名（数据里始终存中文键，界面按语言显示）。 */
+export const TYPE_EN: Record<VulnType, string> = {
+  默认密码: "Default credentials",
+  弱口令: "Weak password",
+  信息泄露: "Information disclosure",
+  逻辑洞: "Logic flaw",
+  自欺欺人修复: "Self-deceiving fix",
+  厂商迷惑行为: "Baffling vendor reply",
+  误报: "False positive",
+  其他: "Other",
+};
+
+/** 条目的英文译文（可选；没有时英文界面直接显示原文）。 */
+export interface VulnTranslation {
+  title?: string;
+  product?: string;
+  description?: string;
+  reproduction?: string;
+  vendorReply?: string;
+}
+
 export interface Vulnerability {
   /** LVE-YYYY-NNNN */
   id: string;
@@ -42,4 +63,6 @@ export interface Vulnerability {
   issueNumber: number | null;
   /** 是否为随站点附带的虚构示例条目 */
   example: boolean;
+  /** 可选的英文译文，仅用于展示 */
+  en?: VulnTranslation;
 }

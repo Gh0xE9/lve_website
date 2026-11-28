@@ -1,35 +1,41 @@
 import Link from "next/link";
 import { dsMeta } from "@/lib/ds";
-import { DS_VERSION, MAX_POINTS, METRICS, findLevel, pointsToDs, totalPoints, type DsMetrics } from "@/lib/scoring";
+import { fmt, getDict, lp, type Locale } from "@/lib/i18n";
+import { locMetrics } from "@/lib/localize";
+import { DS_VERSION, MAX_POINTS, pointsToDs, totalPoints, type DsMetrics } from "@/lib/scoring";
 import type { Vulnerability } from "@/lib/types";
 
 /** 详情页“为什么弱智”：逐项展示六个指标的选择、弱智分与通俗解释。 */
-export function DsBreakdown({ v }: { v: Vulnerability }) {
+export function DsBreakdown({ v, lang }: { v: Vulnerability; lang: Locale }) {
+  const t = getDict(lang).breakdown;
   const m = dsMeta(v.dumbnessScore);
   const metrics = v.metrics as DsMetrics | null;
+  const list = locMetrics(lang);
+  const s = metrics ? v.dsPoints ?? totalPoints(metrics) : 0;
 
   return (
     <section className="panel" aria-labelledby="d-why">
       <h2 id="d-why" className="panel-title">
-        <span>弱智拆解 · Why this is lame</span>
-        <Link href="/scoring" className="normal-case tracking-normal text-neon no-underline hover:underline">评分标准 →</Link>
+        <span>{t.title} <small className="ml-1">· {t.sub}</small></span>
+        <Link href={lp(lang, "/scoring")} className="text-xs font-medium text-neon no-underline hover:underline">{t.link}</Link>
       </h2>
 
       {metrics ? (
         <>
           <ul>
-            {METRICS.map((metric) => {
-              const level = findLevel(metric.key, metrics[metric.key]);
+            {list.map((metric) => {
+              const level = metric.levels.find((l) => l.code === metrics[metric.key]);
               if (!level) return null;
               const max = Math.max(...metric.levels.map((l) => l.points));
+              const pct = max ? (level.points / max) * 100 : 0;
               return (
-                <li key={metric.key} className="grid gap-x-4 gap-y-1 border-b border-line/70 px-4 py-3 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_4.5rem] sm:items-start">
+                <li key={metric.key} className="grid gap-x-5 gap-y-2 border-b border-line/70 px-5 py-4 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_5.5rem] sm:items-start">
                   <div>
-                    <p className="font-mono text-xs text-muted">
-                      <span className="mr-2 inline-block min-w-8 border border-line-2 bg-panel-2 px-1.5 py-0.5 text-center font-bold text-neon">{metric.key}</span>
+                    <p className="flex items-center gap-2 text-xs text-muted">
+                      <span className="inline-block min-w-8 rounded-md bg-neon/12 px-1.5 py-0.5 text-center font-mono text-[11px] font-bold text-neon">{metric.key}</span>
                       {metric.en}
                     </p>
-                    <p className="mt-1 text-sm font-medium text-fg">{metric.name}</p>
+                    <p className="mt-1.5 text-sm font-medium text-fg">{metric.name}</p>
                   </div>
                   <div>
                     <p className="text-sm text-fg">
@@ -38,33 +44,36 @@ export function DsBreakdown({ v }: { v: Vulnerability }) {
                     </p>
                     <p className="mt-1 text-sm leading-6 text-muted">{level.why}</p>
                   </div>
-                  <p className="font-mono text-sm sm:text-right">
-                    <span className={level.points === 0 ? "text-muted" : "font-bold text-fg"}>+{level.points}</span>
-                    <span className="text-muted"> / {max}</span>
-                  </p>
+                  <div className="sm:text-right">
+                    <p className="font-mono text-sm">
+                      <span className={level.points === 0 ? "text-muted" : "font-bold text-fg"}>+{level.points}</span>
+                      <span className="text-muted"> / {max}</span>
+                    </p>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-line sm:ml-auto sm:w-20" aria-hidden="true">
+                      <div className={`h-full rounded-full ${m.bar}`} style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
                 </li>
               );
             })}
           </ul>
-          <div className="px-4 py-3 font-mono text-sm">
+          <div className="bg-panel-2/40 px-5 py-4 text-sm">
             <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="text-muted">合计 S =</span>
-              <span className="font-bold text-fg">{v.dsPoints ?? totalPoints(metrics)}</span>
-              <span className="text-muted">/ {MAX_POINTS} →</span>
-              <span className={`text-lg font-black ${m.text}`}>DS {pointsToDs(v.dsPoints ?? totalPoints(metrics))}</span>
-              <span className="text-xs text-muted">= min(10, 1 + ⌊S / 2⌋)</span>
+              <span className="text-muted">{t.total}</span>
+              <span className="font-mono font-bold text-fg">{s}</span>
+              <span className="font-mono text-muted">/ {MAX_POINTS} →</span>
+              <span className={`text-lg font-extrabold ${m.text}`}>DS {pointsToDs(s)}</span>
+              <span className="font-mono text-xs text-muted">{t.formula}</span>
             </p>
             {v.dsOverridden && (
-              <p role="note" className="mt-3 border border-amber/50 bg-amber/10 px-3 py-2 font-sans text-sm text-amber">
-                维护者复核后将最终 DS 人工调整为 <strong>{v.dumbnessScore}</strong>（公式结果为 {pointsToDs(v.dsPoints ?? totalPoints(metrics))}）。
+              <p role="note" className="mt-3 rounded-lg border border-amber/40 bg-amber/10 px-3 py-2 text-sm text-amber">
+                {fmt(t.adjusted, { ds: v.dumbnessScore, calc: pointsToDs(s) })}
               </p>
             )}
           </div>
         </>
       ) : (
-        <p className="px-4 py-4 text-sm leading-6 text-muted">
-          该条目使用旧版表单提交，只有提交者自评的 DS {v.dumbnessScore}，没有逐项评分。新条目均按 DS v{DS_VERSION} 的六项指标计算。
-        </p>
+        <p className="px-5 py-4 text-sm leading-6 text-muted">{fmt(t.legacy, { ds: v.dumbnessScore, v: DS_VERSION })}</p>
       )}
     </section>
   );

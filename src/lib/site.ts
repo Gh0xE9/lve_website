@@ -1,8 +1,4 @@
 export const SITE_NAME = "LVE";
-export const SITE_FULL_NAME = "Lame Vulnerabilities and Exposures";
-export const SITE_SUBTITLE = "弱智洞收录中心";
-export const SITE_TAGLINE =
-  "CVE 收录高质量漏洞，LVE 收录开源框架里的默认口令，以及白盒审计挖出来、安全人员一看就觉得“然并卵”的弱智洞。";
 export const TEMPLATE_FILE = "lve-submission.yml";
 
 /** owner/name of the GitHub repo that hosts the submission Issues. */
