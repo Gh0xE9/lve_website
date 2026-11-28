@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DsBadge, DsMeter } from "@/components/DsBadge";
+import { DsBadge } from "@/components/DsBadge";
 import { DsBreakdown } from "@/components/DsBreakdown";
 import { ExternalLink } from "@/components/ExternalLink";
 import { Submitter } from "@/components/Submitter";
 import { SubmitCta } from "@/components/SubmitCta";
 import { ExampleTag, TypeTag } from "@/components/TypeTag";
+import { VerdictChip } from "@/components/VerdictChip";
 import { dsMeta } from "@/lib/ds";
 import { LOCALES, alternates, fmt, getDict, langOf, lp } from "@/lib/i18n";
 import { localizeVuln } from "@/lib/localize";
 import { MAX_POINTS } from "@/lib/scoring";
+import type { VulnLocation } from "@/lib/types";
 import { formatDate, getAllVulns, getVuln } from "@/lib/vulns";
 
 export const dynamicParams = false;
@@ -25,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const raw = getVuln(id);
   if (!raw) return { title: "404" };
   const v = localizeVuln(raw, lang);
-  const desc = v.description.replace(/\s+/g, " ").slice(0, 150);
+  const desc = (v.summary || v.description).replace(/\s+/g, " ").slice(0, 150);
   const img = lp(lang, "/opengraph-image");
   return {
     title: `${v.id} ${v.title}`,
@@ -36,23 +38,45 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   };
 }
 
-function safeGithubUrl(u: string | null | undefined): string | null {
+function safeHttpsUrl(u: string | null | undefined): string | null {
   if (!u) return null;
   try {
     const url = new URL(u);
-    return url.protocol === "https:" && url.hostname === "github.com" ? url.toString() : null;
+    return url.protocol === "https:" ? url.toString() : null;
   } catch {
     return null;
   }
 }
 
-function Meta({ k, children }: { k: string; children: React.ReactNode }) {
-  return (
-    <div className="border-b border-line/70 px-5 py-3.5 last:border-b-0">
-      <dt className="label-mono">{k}</dt>
-      <dd className="mt-1 break-words text-sm text-fg">{children}</dd>
-    </div>
-  );
+function safeGithubUrl(u: string | null | undefined): string | null {
+  const url = safeHttpsUrl(u);
+  if (!url) return null;
+  try {
+    return new URL(url).hostname === "github.com" ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+function cweUrl(cwe: string): string | null {
+  const m = cwe.match(/CWE-(\d+)/i);
+  return m ? `https://cwe.mitre.org/data/definitions/${m[1]}.html` : null;
+}
+
+function shortSha(sha: string): string {
+  return sha.length > 12 ? sha.slice(0, 7) : sha;
+}
+
+function commitUrl(permalink: string | null | undefined, sha: string | null | undefined): string | null {
+  if (!sha) return null;
+  const url = safeGithubUrl(permalink);
+  if (!url) return null;
+  const m = url.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\//);
+  return m ? `https://github.com/${m[1]}/${m[2]}/commit/${sha}` : null;
+}
+
+function locationLabel(loc: VulnLocation): string {
+  return loc.lines ? `${loc.file} ${loc.lines}` : loc.file;
 }
 
 export default async function VulnPage({ params }: { params: Promise<{ lang: string; id: string }> }) {
@@ -70,7 +94,12 @@ export default async function VulnPage({ params }: { params: Promise<{ lang: str
   const prev = idx > 0 ? localizeVuln(all[idx - 1], lang) : null;
   const next = idx < all.length - 1 ? localizeVuln(all[idx + 1], lang) : null;
   const issue = safeGithubUrl(v.issueUrl);
-  const sourceCode = safeGithubUrl(v.sourceUrl);
+  const locations = (v.locations && v.locations.length ? v.locations : v.location ? [v.location] : []).filter((loc) => safeHttpsUrl(loc.permalink));
+  const refs = (v.references ?? []).filter((r) => safeHttpsUrl(r.url));
+  const cweHref = v.cwe ? cweUrl(v.cwe) : null;
+  const shaLink = commitUrl(v.location?.permalink ?? v.sourceUrl, v.affectedCommit);
+  const summary = v.summary || v.description;
+  const why = v.whyHarmless?.length ? v.whyHarmless : [];
 
   return (
     <article className="space-y-6">
@@ -84,88 +113,159 @@ export default async function VulnPage({ params }: { params: Promise<{ lang: str
 
       <header className="hero px-6 py-7 sm:px-10 sm:py-9">
         <div className="hero-shapes" aria-hidden="true"><i /><i /><i /><i /></div>
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="font-mono text-2xl font-bold tracking-tight sm:text-3xl">{v.id}</span>
-          <DsBadge score={v.dumbnessScore} lang={lang} />
-          <TypeTag type={v.type} lang={lang} />
-          {v.example && <ExampleTag lang={lang} />}
+        <div className="hero-content">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="font-mono text-2xl font-bold tracking-tight sm:text-3xl">{v.id}</span>
+            <VerdictChip verdict={v.verdict} lang={lang} onDark />
+            <DsBadge score={v.dumbnessScore} lang={lang} onDark />
+            <TypeTag type={v.type} lang={lang} onDark />
+            {v.example && <ExampleTag lang={lang} onDark />}
+          </div>
+          <h1 className="mt-3 max-w-4xl text-2xl font-bold leading-snug tracking-tight sm:text-3xl">{v.title}</h1>
+          {v.oneLiner ? <p className="mt-2 max-w-3xl text-sm italic leading-6 text-white/70">{v.oneLiner}</p> : null}
+          <p className="mt-3 text-sm text-white/75">{t.published} <span className="font-mono">{formatDate(v.createdAt)}</span></p>
         </div>
-        <h1 className="mt-3 max-w-4xl text-2xl font-bold leading-snug tracking-tight sm:text-3xl">{v.title}</h1>
-        <p className="mt-1 text-sm text-white/75">{v.product}</p>
-        {v.dsVector && (
-          <p className="mt-4 text-xs text-white/70">
-            <span className="mr-2 font-semibold uppercase tracking-wider">{t.vectorHeading}</span>
-            <code className="break-all rounded-md border border-white/20 bg-black/25 px-2 py-1 font-mono text-white">{v.dsVector}</code>
-          </p>
-        )}
       </header>
 
       {v.example && (
         <p role="note" className="rounded-xl border border-amber/40 bg-amber/10 px-4 py-3 text-sm leading-6 text-amber">{t.exampleNote}</p>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]">
-        <div className="min-w-0 space-y-6">
-          <section className="panel" aria-labelledby="d-desc">
-            <h2 id="d-desc" className="panel-title">{t.description}</h2>
-            <p className="measure whitespace-pre-wrap break-words px-5 py-4 text-[15px] leading-7 text-fg/90">{v.description}</p>
-          </section>
-
-          <DsBreakdown v={v} lang={lang} />
-
-          {v.reproduction && (
-            <section className="panel" aria-labelledby="d-repro">
-              <h2 id="d-repro" className="panel-title">{t.reproduction}</h2>
-              <p className="measure whitespace-pre-wrap break-words px-5 py-4 text-[15px] leading-7 text-fg/90">{v.reproduction}</p>
-            </section>
-          )}
-
-          {v.vendorReply && (
-            <section className="panel" aria-labelledby="d-vendor">
-              <h2 id="d-vendor" className="panel-title">{t.vendorReply}</h2>
-              <blockquote className="measure m-5 whitespace-pre-wrap break-words rounded-r-xl border-l-4 border-amber bg-amber/5 px-4 py-3 text-[15px] leading-7 text-fg/90">
-                {v.vendorReply}
-              </blockquote>
-            </section>
-          )}
-        </div>
-
-        <aside className="min-w-0 self-start lg:sticky lg:top-24">
-          <section className="panel" aria-labelledby="d-meta">
-            <h2 id="d-meta" className="panel-title">{t.record}</h2>
-            <dl>
-              <Meta k={t.labels.id}><span className="font-mono font-semibold text-neon">{v.id}</span></Meta>
-              <Meta k={t.labels.product}>{v.product}</Meta>
-              <Meta k={t.labels.type}><TypeTag type={v.type} lang={lang} /></Meta>
-              <Meta k={t.labels.ds}>
-                <div className="flex items-baseline gap-2">
-                  <span className={`text-3xl font-extrabold leading-none ${m.text}`}>{v.dumbnessScore}</span>
-                  <span className="text-xs text-muted">{fmt(t.dsOf, { n: 10 })} · {d.ds.tiers[m.tier]}{v.dsOverridden ? ` · ${t.adjusted}` : ""}</span>
-                </div>
-                <div className="mt-2"><DsMeter score={v.dumbnessScore} lang={lang} /></div>
-              </Meta>
-              {v.dsVector && (
-                <Meta k={t.labels.vector}>
-                  <code className="break-all font-mono text-xs">{v.dsVector}</code>
-                  <div className="mt-1 font-mono text-xs text-muted">S = {v.dsPoints} / {MAX_POINTS}</div>
-                </Meta>
+      <section className="panel" aria-labelledby="d-info">
+        <h2 id="d-info" className="panel-title">{t.record}</h2>
+        <dl className="info-table">
+          <div>
+            <dt>{t.labels.product}</dt>
+            <dd>{v.product}</dd>
+          </div>
+          <div>
+            <dt>{t.labels.affected}</dt>
+            <dd>
+              {v.affectedVersion ?? "—"}
+              {v.affectedCommit && (
+                <>
+                  {" · "}
+                  {shaLink ? (
+                    <ExternalLink href={shaLink} className="font-mono text-neon">{shortSha(v.affectedCommit)}</ExternalLink>
+                  ) : (
+                    <span className="font-mono">{shortSha(v.affectedCommit)}</span>
+                  )}
+                </>
               )}
-              <Meta k={t.labels.submitter}><Submitter handle={v.submitter} example={v.example} size={28} /></Meta>
-              <Meta k={t.labels.created}><span className="font-mono text-xs">{formatDate(v.createdAt)}</span></Meta>
-              <Meta k={t.labels.source}>
-                {issue || sourceCode ? (
-                  <span className="flex flex-col items-start gap-1">
-                    {issue && <ExternalLink href={issue} className="text-neon">{t.sourceLink}</ExternalLink>}
-                    {sourceCode && <ExternalLink href={sourceCode} className="text-neon">{t.sourceCodeLink}</ExternalLink>}
-                  </span>
+            </dd>
+          </div>
+          <div>
+            <dt>{t.labels.type}</dt>
+            <dd className="flex flex-wrap items-center gap-2">
+              <TypeTag type={v.type} lang={lang} />
+              {v.cwe && (
+                cweHref ? (
+                  <ExternalLink href={cweHref} className="font-mono text-sm text-neon" title={t.cweHint}>{v.cwe}</ExternalLink>
                 ) : (
-                  <span className="text-muted">{v.example ? t.sourceExample : t.sourceNone}</span>
-                )}
-              </Meta>
-            </dl>
-          </section>
-        </aside>
-      </div>
+                  <span className="font-mono text-sm" title={t.cweHint}>{v.cwe}</span>
+                )
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>{t.labels.location}</dt>
+            <dd>
+              {locations.length === 0 ? (
+                <span className="text-muted">—</span>
+              ) : (
+                <ul className="m-0 flex list-none flex-col items-start gap-1 p-0">
+                  {locations.map((loc) => (
+                    <li key={loc.permalink}>
+                      <ExternalLink href={loc.permalink} className="font-mono text-[13px] text-neon">{locationLabel(loc)}</ExternalLink>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>{t.labels.submitter}</dt>
+            <dd><Submitter handle={v.submitter} example={v.example} size={28} /></dd>
+          </div>
+          <div>
+            <dt>{t.labels.source}</dt>
+            <dd>
+              {v.source === "audit" ? t.sourceAudit : t.sourceIssue}
+              {issue && (
+                <>
+                  {" · "}
+                  <ExternalLink href={issue} className="text-neon">{t.sourceLink}</ExternalLink>
+                </>
+              )}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="panel" aria-labelledby="d-summary">
+        <h2 id="d-summary" className="panel-title">{t.summary}</h2>
+        <p className="measure whitespace-pre-wrap break-words px-5 py-4 text-[15px] leading-7 text-fg/90">{summary}</p>
+      </section>
+
+      {why.length > 0 && (
+        <section className="panel" aria-labelledby="d-why-h">
+          <h2 id="d-why-h" className="panel-title">{t.whyHarmless}</h2>
+          <ul className="measure m-0 list-disc px-5 py-4 pl-10 text-[15px] leading-7 text-fg/90">
+            {why.map((item) => (
+              <li key={item} className="mb-2 last:mb-0">{item}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {(v.reproduction || locations.length > 0) && (
+        <section className="panel" aria-labelledby="d-look">
+          <h2 id="d-look" className="panel-title">{t.look}</h2>
+          {v.reproduction && (
+            <p className="measure whitespace-pre-wrap break-words px-5 pt-4 text-[15px] leading-7 text-fg/90">{v.reproduction}</p>
+          )}
+          {locations.length > 0 && (
+            <ul className="m-0 list-none px-5 py-4">
+              {locations.map((loc) => (
+                <li key={`look-${loc.permalink}`} className="mb-1">
+                  <ExternalLink href={loc.permalink} className="font-mono text-sm text-neon">{locationLabel(loc)}</ExternalLink>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {v.vendorReply && (
+        <section className="panel" aria-labelledby="d-vendor">
+          <h2 id="d-vendor" className="panel-title">{t.vendorReply}</h2>
+          <blockquote className="measure m-5 whitespace-pre-wrap break-words rounded-r-xl border-l-4 border-amber bg-amber/5 px-4 py-3 text-[15px] leading-7 text-fg/90">
+            {v.vendorReply}
+          </blockquote>
+        </section>
+      )}
+
+      <DsBreakdown v={v} lang={lang} />
+      {v.dsVector && (
+        <p className="-mt-4 px-1 text-xs text-muted">
+          <span className="mr-2 font-semibold uppercase tracking-wider">{t.vectorHeading}</span>
+          <code className="break-all font-mono">{v.dsVector}</code>
+          {v.dsPoints != null && <span className="ml-2 font-mono">S = {v.dsPoints} / {MAX_POINTS}</span>}
+          <span className="ml-2">{fmt(t.dsOf, { n: 10 })} · {d.ds.tiers[m.tier]}{v.dsOverridden ? ` · ${t.adjusted}` : ""}</span>
+        </p>
+      )}
+      {refs.length > 0 && (
+        <section className="panel" aria-labelledby="d-refs">
+          <h2 id="d-refs" className="panel-title">{t.references}</h2>
+          <ul className="m-0 list-none px-5 py-4">
+            {refs.map((r) => (
+              <li key={r.url} className="mb-2 last:mb-0">
+                <ExternalLink href={r.url} className="text-sm text-neon">{r.title || r.url}</ExternalLink>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <nav aria-label="prev next" className="grid gap-3 sm:grid-cols-2">
         {prev ? (

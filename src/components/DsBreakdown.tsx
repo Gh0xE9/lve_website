@@ -31,15 +31,19 @@ export function DsBreakdown({ v, lang }: { v: Vulnerability; lang: Locale }) {
               return (
                 <li key={metric.key} className="grid gap-x-5 gap-y-2 border-b border-line/70 px-5 py-4 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_5.5rem] sm:items-start">
                   <div>
-                    <p className="flex items-center gap-2 text-xs text-muted">
-                      <span className="inline-block min-w-8 rounded-md bg-neon/12 px-1.5 py-0.5 text-center font-mono text-[11px] font-bold text-neon">{metric.key}</span>
-                      {metric.en}
+                    <p className="flex items-center gap-2 text-sm font-medium text-fg">
+                      <span
+                        className="inline-block min-w-8 rounded-md bg-neon/12 px-1.5 py-0.5 text-center font-mono text-[11px] font-bold text-neon"
+                        aria-label={metric.key}
+                      >
+                        {metric.key}
+                      </span>
+                      {metric.name}
                     </p>
-                    <p className="mt-1.5 text-sm font-medium text-fg">{metric.name}</p>
                   </div>
                   <div>
                     <p className="text-sm text-fg">
-                      <span className="mr-2 font-mono font-bold text-neon">{level.code}</span>
+                      <span className="mr-2 font-mono font-bold text-neon" aria-label={level.code}>{level.code}</span>
                       {level.label}
                     </p>
                     <p className="mt-1 text-sm leading-6 text-muted">{level.why}</p>

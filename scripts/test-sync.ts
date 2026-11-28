@@ -27,6 +27,7 @@ const issues = JSON.parse(
 const seed = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "vulns.json"), "utf8")) as Vulnerability[];
 assert.equal(seed.length, 18);
 assert.ok(seed.every((v) => v.source === "audit" && v.example === false && v.issueUrl === null && v.issueNumber === null && !!v.sourceUrl && !!v.en?.title && !!v.en?.description));
+assert.ok(seed.every((v) => v.summary && v.whyHarmless.length > 0 && v.verdict && v.location && v.locations.length > 0 && !!v.en?.summary && (v.en?.whyHarmless?.length ?? 0) > 0 && !!v.en?.title));
 assert.deepEqual(seed.map((v) => v.id), Array.from({ length: 18 }, (_, i) => `LVE-2026-${String(i + 1).padStart(4, "0")}`));
 
 const empty = buildVulns([], seed);
@@ -199,3 +200,109 @@ for (const e of WORKED_EXAMPLES) assert.ok(e.titleEn && e.noteEn);
 for (const v of seed) assert.ok(v.en?.title && v.en?.description, `${v.id} 缺少英文译文`);
 
 console.log("sync tests passed");
+
+
+// 新版表单：概述 / 为何不构成危害 / 位置 / 参考，并兼容旧版“描述”
+const modernBody = [
+  "### 影响产品 / Product",
+  "",
+  "Flask",
+  "",
+  "### 影响版本 / Affected version",
+  "",
+  "docs at abc1234",
+  "",
+  "### 漏洞类型 / Type",
+  "",
+  "误报 / False positive",
+  "",
+  "### 漏洞位置 / Location",
+  "",
+  "docs/config.rst L114-L124",
+  "https://github.com/pallets/flask/blob/49943b5afc1e900a5c99943b5afc1e90/docs/config.rst#L114-L124",
+  "",
+  "### 漏洞概述 / Summary",
+  "",
+  "Documentation example looks like a hard-coded secret.",
+  "",
+  "### 为何不构成危害 / Why it's not a real vulnerability",
+  "",
+  "- Only appears in the docs.",
+  "- Runtime never reads the example value.",
+  "",
+  "### 厂商反馈 / Vendor reply",
+  "",
+  "N/A",
+  "",
+  "### 参考链接 / References",
+  "",
+  "[Flask config docs](https://flask.palletsprojects.com/config/)",
+  "https://github.com/pallets/flask",
+  "",
+  "### PR · 前置条件 / Precondition / Required privilege",
+  "",
+  "S - 需要受害者自己攻击自己",
+  "",
+  "### IM · 实际影响 / Real impact",
+  "",
+  "N - 无实际影响",
+  "",
+  "### EX · 默认配置下能否触发 / Reachability in default production config",
+  "",
+  "X - 根本不可达（测试代码 / 死代码）",
+  "",
+  "### PB · 是否本来就公开 / Publicity / by design",
+  "",
+  "D - 文档示例 / 官方明确说明",
+  "",
+  "### VB · 厂商态度 / Vendor / maintainer behavior",
+  "",
+  "N - 尚未回复 / 正常说明",
+  "",
+  "### FP · 是否误报 / False-positive factor",
+  "",
+  "F - 彻头彻尾的误报",
+  "",
+  "### 声明与同意 / Declarations",
+  "",
+  "- [x] a",
+  "- [x] b",
+  "- [x] c",
+  "- [x] d",
+  "- [x] e",
+  "",
+].join("\n");
+
+const modernIssue: GhIssue = {
+  number: 99,
+  title: "[LVE] Flask 文档示例中的硬编码 SECRET_KEY",
+  body: modernBody,
+  state: "closed",
+  state_reason: "completed",
+  html_url: "https://github.com/example/lve-fixture/issues/99",
+  created_at: "2026-11-28T00:00:00Z",
+  closed_at: "2026-11-28T01:00:00Z",
+  labels: ["lve"],
+  user: { login: "alice" },
+};
+const modern = buildVulns([modernIssue], seed);
+const rec = modern.vulns.find((v) => v.issueNumber === 99);
+assert.ok(rec);
+assert.equal(rec?.id, "LVE-2026-0019");
+assert.equal(rec?.product, "Flask");
+assert.equal(rec?.type, "误报");
+assert.equal(rec?.verdict, "false_positive");
+assert.equal(rec?.summary, "Documentation example looks like a hard-coded secret.");
+assert.deepEqual(rec?.whyHarmless, ["Only appears in the docs.", "Runtime never reads the example value."]);
+assert.equal(rec?.affectedVersion, "docs at abc1234");
+assert.equal(rec?.location?.file, "docs/config.rst");
+assert.equal(rec?.location?.lines, "L114-L124");
+assert.equal(rec?.references.length, 2);
+assert.equal(rec?.references[0].title, "Flask config docs");
+assert.equal(rec?.vendorReply, null);
+assert.ok((rec?.dumbnessScore ?? 0) >= 1);
+
+const parsedLegacy = parseForm("### 描述 · Description\n\nLegacy text.\n\n### 产品 / 框架 · Product / framework\n\nDemo\n");
+assert.equal(parsedLegacy.description, "Legacy text.");
+assert.equal(parsedLegacy.product, "Demo");
+assert.equal(parsedLegacy.summary, undefined);

@@ -41,8 +41,8 @@ export default async function ScoringPage({ params }: { params: Promise<{ lang: 
 
       <section id="overview" className="panel scroll-mt-24" aria-labelledby="ov-h">
         <h2 id="ov-h" className="panel-title">{t.overviewTitle}</h2>
-        <div className="measure px-5 py-5">
-          <ul className="mb-0!">
+        <div className="px-5 py-5">
+          <ul className="mb-0! grid list-disc gap-x-10 gap-y-2 sm:grid-cols-2">
             {t.overview.map(([b, rest]) => (<li key={b}><strong>{b}</strong> {rest}</li>))}
           </ul>
         </div>

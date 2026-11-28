@@ -35,7 +35,7 @@ export function VulnExplorer({ items, years, lang }: { items: Vulnerability[]; y
       if (year !== "all" && String(v.year) !== year) return false;
       if (!inTier(v.dumbnessScore, tier)) return false;
       if (!needle) return true;
-      return [v.id, v.title, v.product, v.type, typeLabel(v.type, lang), v.description, v.vendorReply ?? "", v.submitter]
+      return [v.id, v.title, v.product, v.type, typeLabel(v.type, lang), v.summary || v.description, (v.whyHarmless ?? []).join(" "), v.verdict, v.vendorReply ?? "", v.submitter]
         .join("\n")
         .toLowerCase()
         .includes(needle);

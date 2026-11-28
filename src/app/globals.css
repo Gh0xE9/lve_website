@@ -258,24 +258,53 @@ html[data-theme="light"] .theme-icon-moon {
     radial-gradient(500px 240px at 85% 10%, rgba(94, 234, 212, 0.22), transparent 70%),
     radial-gradient(420px 260px at 10% 120%, rgba(96, 165, 250, 0.2), transparent 70%);
 }
+.hero-content {
+  position: relative;
+  z-index: 1;
+}
+/* 装饰默认隐藏：窄屏和带统计卡片的首页都不放几何块，避免压到正文或磁贴 */
 .hero-shapes {
+  display: none;
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
+  overflow: hidden;
 }
 .hero-shapes i {
   position: absolute;
   display: block;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
   border-radius: 12px;
 }
-.hero-shapes i:nth-child(1) { right: 6%; top: -12%; width: 220px; height: 130px; transform: rotate(-6deg); }
-.hero-shapes i:nth-child(2) { right: 20%; top: 28%; width: 260px; height: 150px; background: rgba(255, 255, 255, 0.07); }
-.hero-shapes i:nth-child(3) { right: -2%; bottom: -16%; width: 300px; height: 150px; transform: rotate(4deg); }
-.hero-shapes i:nth-child(4) { left: 46%; top: -30%; width: 140px; height: 140px; border-radius: 50%; border-color: rgba(94, 234, 212, 0.25); background: transparent; }
+/* 仅在超宽屏、且右侧没有磁贴时，把两块淡几何放在最右侧空白区 */
+@media (min-width: 1280px) {
+  .hero:not(.hero-with-tiles) .hero-shapes {
+    display: block;
+  }
+  .hero-shapes i:nth-child(1) { right: 1.5%; top: 10%; width: 160px; height: 96px; transform: rotate(-8deg); opacity: 0.55; }
+  .hero-shapes i:nth-child(2) { display: none; }
+  .hero-shapes i:nth-child(3) { right: -2%; bottom: -18%; width: 200px; height: 110px; transform: rotate(6deg); opacity: 0.45; }
+  .hero-shapes i:nth-child(4) { display: none; }
+}
 .hero .eyebrow { color: #7ff0d2; }
+.chip-on-dark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(8, 16, 24, 0.55);
+  color: #fff;
+  padding: 0.28rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.25;
+  backdrop-filter: blur(8px);
+}
+
 .glass {
   background: rgba(255, 255, 255, 0.09);
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -317,8 +346,62 @@ html[data-theme="light"] .theme-icon-moon {
   }
 }
 
-@media (max-width: 640px) {
-  .hero-shapes i:nth-child(2) {
-    display: none;
+
+.verdict-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklab, var(--color-neon, #2dd4bf) 45%, transparent);
+  background: color-mix(in oklab, var(--color-neon, #2dd4bf) 12%, transparent);
+  color: var(--color-neon, #0f766e);
+  padding: 0.2rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+html[data-theme="dark"] .verdict-chip,
+:root:not([data-theme="light"]) .verdict-chip {
+  color: #7ff0d2;
+}
+.verdict-chip .verdict-dot,
+.chip-on-dark .verdict-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 9999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.info-table {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) {
+  .info-table {
+    grid-template-columns: 1fr 1fr;
   }
+}
+.info-table > div {
+  border-bottom: 1px solid color-mix(in oklab, var(--color-line, #e5e7eb) 70%, transparent);
+  padding: 0.85rem 1.25rem;
+}
+.info-table dt {
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  font-weight: 600;
+}
+.info-table dd {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--color-fg);
+  overflow-wrap: anywhere;
 }

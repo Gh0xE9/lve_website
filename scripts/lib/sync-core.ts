@@ -2,7 +2,7 @@
  * LVE 同步核心：解析 Issue Form、判定是否收录、分配稳定编号。
  * 纯函数，无网络/文件副作用，方便测试。
  */
-import { VULN_TYPES, type Vulnerability, type VulnType } from "../../src/lib/types";
+import { VULN_TYPES, type Verdict, type Vulnerability, type VulnLocation, type VulnReference, type VulnType } from "../../src/lib/types";
 import {
   METRIC_KEYS,
   computeDs,
@@ -75,15 +75,32 @@ function optional(s: string | undefined, max: number): string | null {
   return clean(t, max);
 }
 
-type Field = "product" | "type" | "ds" | "description" | "reproduction" | "vendorReply" | "consent";
+type Field =
+  | "product"
+  | "type"
+  | "ds"
+  | "summary"
+  | "description"
+  | "whyHarmless"
+  | "location"
+  | "affectedVersion"
+  | "references"
+  | "reproduction"
+  | "vendorReply"
+  | "consent";
 
 const FIELD_PATTERNS: Array<[Field, RegExp]> = [
-  ["consent", /声明|同意|consent|agree/i],
-  ["reproduction", /复现|reproduc/i],
-  ["vendorReply", /回复|reply|response/i],
+  ["consent", /声明|同意|consent|agree|declarations/i],
+  ["vendorReply", /厂商反馈|厂商|维护者回复|vendor reply|vendor feedback|vendor\/|reply|response/i],
+  ["references", /参考链接|参考|references/i],
+  ["whyHarmless", /为何不构成|不构成危害|why.{0,40}harmless|why.{0,40}not.{0,20}(real|a) vuln/i],
+  ["affectedVersion", /影响版本|affected version|affectedVersion/i],
+  ["location", /漏洞位置|^location\b|location \//i],
+  ["summary", /漏洞概述|概述|^summary\b/i],
+  ["reproduction", /定位|复现|where to look|reproduc/i],
   ["ds", /\bDS\b|弱智指数|dumbness|score/i],
-  ["type", /类型|type/i],
-  ["product", /产品|框架|product|project/i],
+  ["type", /漏洞类型|^type\b|类型/i],
+  ["product", /影响产品|产品|框架|product|project/i],
   ["description", /描述|description/i],
 ];
 
@@ -98,7 +115,12 @@ export interface ParsedForm {
   /** 旧版表单的自评 DS（新版表单由六项指标计算） */
   ds?: string;
   metrics?: Partial<Record<MetricKey, string>>;
+  summary?: string;
   description?: string;
+  whyHarmless?: string;
+  location?: string;
+  affectedVersion?: string;
+  references?: string;
   reproduction?: string;
   vendorReply?: string;
   consent?: string;
@@ -130,6 +152,76 @@ export type Evaluation =
   | { ok: true; record: Omit<Vulnerability, "id" | "year"> }
   | { ok: false; reason: string };
 
+
+function parseBullets(text: string | undefined): string[] {
+  const raw = optional(text, LIMITS.short);
+  if (!raw) return [];
+  return raw
+    .split(/\n+/)
+    .map((line) => line.replace(/^\s*(?:[-*•]|\d+[.)、])+\s*/, "").trim())
+    .filter(Boolean)
+    .slice(0, 20);
+}
+
+function linesFromAnchor(url: string): string | null {
+  const m = url.match(/#L(\d+)(?:-L?(\d+))?/i);
+  if (!m) return null;
+  return m[2] ? `L${m[1]}-L${m[2]}` : `L${m[1]}`;
+}
+
+function fileFromGithubBlob(url: string): string | null {
+  const m = url.match(/github\.com\/[^/]+\/[^/]+\/blob\/[^/]+\/([^#]+)/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+function parseLocation(text: string | undefined): { location: VulnLocation | null; locations: VulnLocation[] } {
+  const raw = optional(text, LIMITS.short);
+  if (!raw) return { location: null, locations: [] };
+  const locations: VulnLocation[] = [];
+  const seen = new Set<string>();
+  const matches = raw.match(/https:\/\/github\.com\/[^\s)\]]+/g) ?? [];
+  for (const m of matches) {
+    const permalink = m.replace(/[.,;]+$/, "");
+    if (seen.has(permalink)) continue;
+    seen.add(permalink);
+    locations.push({
+      file: fileFromGithubBlob(permalink) ?? permalink,
+      lines: linesFromAnchor(permalink),
+      permalink,
+    });
+  }
+  return { location: locations[0] ?? null, locations };
+}
+
+function parseReferences(text: string | undefined): VulnReference[] {
+  const raw = optional(text, LIMITS.short);
+  if (!raw) return [];
+  const refs: VulnReference[] = [];
+  const seen = new Set<string>();
+  for (const line of raw.split(/\n+/)) {
+    const md = line.match(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/);
+    let title: string | undefined;
+    let url: string | undefined;
+    if (md) {
+      title = md[1].trim();
+      url = md[2].replace(/[.,;]+$/, "");
+    } else {
+      const found = line.match(/https:\/\/[^\s)\]]+/);
+      if (!found) continue;
+      url = found[0].replace(/[.,;]+$/, "");
+      title = line.replace(found[0], "").replace(/^[\s\-*:：]+|[\s\-*:：]+$/g, "").trim() || url;
+    }
+    if (!url || seen.has(url)) continue;
+    seen.add(url);
+    refs.push({ title, url });
+  }
+  return refs.slice(0, 20);
+}
+
+function inferVerdict(type: VulnType): Verdict {
+  return type === "误报" ? "false_positive" : "not_exploitable";
+}
+
 /** 判断一个 Issue 是否应被收录，并解析为记录（尚无编号）。 */
 export function evaluateIssue(issue: GhIssue): Evaluation {
   if (issue.pull_request) return { ok: false, reason: "是 Pull Request" };
@@ -146,8 +238,13 @@ export function evaluateIssue(issue: GhIssue): Evaluation {
 
   const product = optional(form.product, LIMITS.product);
   if (!product) return { ok: false, reason: "缺少产品/框架" };
-  const description = optional(form.description, LIMITS.short);
-  if (!description) return { ok: false, reason: "缺少描述" };
+  const description = optional(form.summary, LIMITS.short) ?? optional(form.description, LIMITS.short);
+  if (!description) return { ok: false, reason: "缺少概述" };
+  const loc = parseLocation(form.location);
+  const whyHarmless = parseBullets(form.whyHarmless);
+  const references = parseReferences(form.references);
+  const affectedVersion = optional(form.affectedVersion, LIMITS.product);
+  const reproduction = optional(form.reproduction, LIMITS.short) ?? optional(form.location, LIMITS.short);
 
   const typeRaw = (form.type ?? "").trim();
   // 下拉选项是“中文 / English”双语文本，取前面的中文键
@@ -209,7 +306,7 @@ export function evaluateIssue(issue: GhIssue): Evaluation {
       dsPoints,
       dsOverridden,
       description,
-      reproduction: optional(form.reproduction, LIMITS.short),
+      reproduction,
       vendorReply: optional(form.vendorReply, LIMITS.reply),
       submitter: issue.user?.login ?? "ghost",
       issueUrl: issue.html_url,
@@ -217,7 +314,17 @@ export function evaluateIssue(issue: GhIssue): Evaluation {
       issueNumber: issue.number,
       example: false,
       source: "issue",
-      sourceUrl: null,
+      sourceUrl: loc.location?.permalink ?? null,
+      summary: description,
+      whyHarmless,
+      location: loc.location,
+      locations: loc.locations,
+      affectedVersion,
+      affectedCommit: null,
+      references,
+      verdict: inferVerdict(type),
+      oneLiner: "",
+      cwe: null,
     },
   };
 }

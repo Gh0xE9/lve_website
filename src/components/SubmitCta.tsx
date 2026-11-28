@@ -24,7 +24,7 @@ export function SubmitCta({
       className={`hero ${compact ? "px-5 py-5 sm:px-7" : "px-6 py-8 sm:px-10 sm:py-10"}`}
     >
       <div className="hero-shapes" aria-hidden="true"><i /><i /><i /><i /></div>
-      <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+      <div className="hero-content flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div className="max-w-2xl">
           <h2 className={`font-bold tracking-tight ${compact ? "text-lg" : "text-xl sm:text-2xl"}`}>{title ?? (empty ? t.emptyTitle : t.title)}</h2>
           <p className="mt-2 text-sm leading-6 text-white/80 sm:text-[15px]">{body ?? (empty ? t.emptyBody : t.body)}</p>

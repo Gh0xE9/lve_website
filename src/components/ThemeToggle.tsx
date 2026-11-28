@@ -1,27 +1,12 @@
 "use client";
 
-import { THEME_COLORS, THEME_STORAGE_KEY, type Theme } from "@/lib/theme";
-
-function currentTheme(): Theme {
-  return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
-}
-
-function applyTheme(theme: Theme) {
-  document.documentElement.setAttribute("data-theme", theme);
-  try {
-    localStorage.setItem(THEME_STORAGE_KEY, theme);
-  } catch {
-    /* private mode */
-  }
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", THEME_COLORS[theme]);
-}
+import { applyTheme, readStoredTheme } from "@/lib/theme";
 
 export function ThemeToggle({ label }: { label: string }) {
   return (
     <button
       type="button"
-      onClick={() => applyTheme(currentTheme() === "light" ? "dark" : "light")}
+      onClick={() => applyTheme(readStoredTheme() === "light" ? "dark" : "light")}
       aria-label={label}
       title={label}
       className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-line-2 bg-panel text-fg transition-colors hover:border-neon hover:text-neon"

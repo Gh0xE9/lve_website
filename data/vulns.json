@@ -1,7 +1,7 @@
 [
   {
     "id": "LVE-2026-0001",
-    "title": "官方快速上手：账号和口令都用了默认值，还白纸黑字写进文档",
+    "title": "Apache Airflow 官方 Compose 快速上手中的默认账号口令",
     "product": "Apache Airflow",
     "type": "默认密码",
     "dumbnessScore": 6,
@@ -16,9 +16,69 @@
     },
     "dsPoints": 11,
     "dsOverridden": false,
-    "description": "Airflow 官方 docker compose 快速上手配置里，本地 Postgres 的账号口令和初始管理员的账号口令，全都用了现成的默认值，而且文档逐字写明了管理员账号的默认值。乍一看是“出厂默认口令”，但同一份 compose 文件第 21 行写着“仅用于本地开发，不要用于生产”，文档开头的提示框和结尾“Cleaning-up”一节也反复强调它是 quick-start、不是为生产设计的；官方生产建议是用 Helm Chart。管理员账号口令的默认值可以用同名环境变量覆盖，数据库那组是 compose 里写死给本地容器用的。",
-    "reproduction": "看 docker-compose.yaml 开头的 WARNING 注释，再看 airflow-init 服务里 _AIRFLOW_WWW_USER_* 的默认值，以及 index.rst 里“The account created has…”那一句。",
+    "summary": "Apache Airflow 官方 docker compose 快速上手配置为本地 Postgres 和初始管理员账号提供了现成的默认值，并且文档写明了管理员账号的默认值。从表面上看，这像是“出厂默认口令”。",
+    "description": "Apache Airflow 官方 docker compose 快速上手配置为本地 Postgres 和初始管理员账号提供了现成的默认值，并且文档写明了管理员账号的默认值。从表面上看，这像是“出厂默认口令”。",
+    "whyHarmless": [
+      "同一份 compose 文件开头写明仅用于本地开发，不要用于生产。",
+      "文档开头的提示框和文末 Cleaning-up 一节反复强调这是 quick-start，不是生产部署方案；官方生产建议是使用 Helm Chart。",
+      "管理员账号的默认值可用同名环境变量覆盖；数据库口令只用于这组本地容器之间的互通。"
+    ],
+    "oneLiner": "文档第一页就写了“别拿到生产上用”，扫描器通常读不到这一行。",
+    "reproduction": "阅读 docker-compose.yaml 开头的 WARNING 注释、airflow-init 服务中 _AIRFLOW_WWW_USER_* 的默认值，以及 howto/docker-compose/index.rst 中关于所创建账号的说明。不必启动任何服务。",
     "vendorReply": null,
+    "location": {
+      "file": "airflow-core/docs/howto/docker-compose/docker-compose.yaml",
+      "lines": "L21",
+      "permalink": "https://github.com/apache/airflow/blob/d900cf21c2ca8bbba5da9b061d3fb12475d6f115/airflow-core/docs/howto/docker-compose/docker-compose.yaml#L21"
+    },
+    "locations": [
+      {
+        "file": "airflow-core/docs/howto/docker-compose/docker-compose.yaml",
+        "lines": "L21",
+        "permalink": "https://github.com/apache/airflow/blob/d900cf21c2ca8bbba5da9b061d3fb12475d6f115/airflow-core/docs/howto/docker-compose/docker-compose.yaml#L21"
+      },
+      {
+        "file": "airflow-core/docs/howto/docker-compose/docker-compose.yaml",
+        "lines": "L294-L295",
+        "permalink": "https://github.com/apache/airflow/blob/d900cf21c2ca8bbba5da9b061d3fb12475d6f115/airflow-core/docs/howto/docker-compose/docker-compose.yaml#L294-L295"
+      },
+      {
+        "file": "airflow-core/docs/howto/docker-compose/index.rst",
+        "lines": "L190",
+        "permalink": "https://github.com/apache/airflow/blob/d900cf21c2ca8bbba5da9b061d3fb12475d6f115/airflow-core/docs/howto/docker-compose/index.rst#L190"
+      },
+      {
+        "file": "airflow-core/docs/howto/docker-compose/index.rst",
+        "lines": "L195-L196",
+        "permalink": "https://github.com/apache/airflow/blob/d900cf21c2ca8bbba5da9b061d3fb12475d6f115/airflow-core/docs/howto/docker-compose/index.rst#L195-L196"
+      }
+    ],
+    "affectedVersion": "官方 Compose 快速上手（文档与示例配置）",
+    "affectedCommit": "d900cf21c2ca8bbba5da9b061d3fb12475d6f115",
+    "references": [
+      {
+        "title": "apache/airflow",
+        "url": "https://github.com/apache/airflow"
+      },
+      {
+        "title": "airflow-core/docs/howto/docker-compose/docker-compose.yaml L21",
+        "url": "https://github.com/apache/airflow/blob/d900cf21c2ca8bbba5da9b061d3fb12475d6f115/airflow-core/docs/howto/docker-compose/docker-compose.yaml#L21"
+      },
+      {
+        "title": "airflow-core/docs/howto/docker-compose/docker-compose.yaml L294-L295",
+        "url": "https://github.com/apache/airflow/blob/d900cf21c2ca8bbba5da9b061d3fb12475d6f115/airflow-core/docs/howto/docker-compose/docker-compose.yaml#L294-L295"
+      },
+      {
+        "title": "airflow-core/docs/howto/docker-compose/index.rst L190",
+        "url": "https://github.com/apache/airflow/blob/d900cf21c2ca8bbba5da9b061d3fb12475d6f115/airflow-core/docs/howto/docker-compose/index.rst#L190"
+      },
+      {
+        "title": "airflow-core/docs/howto/docker-compose/index.rst L195-L196",
+        "url": "https://github.com/apache/airflow/blob/d900cf21c2ca8bbba5da9b061d3fb12475d6f115/airflow-core/docs/howto/docker-compose/index.rst#L195-L196"
+      }
+    ],
+    "verdict": "dev_only",
+    "cwe": "CWE-798",
     "submitter": "Gh0xE9",
     "issueUrl": null,
     "createdAt": "2026-11-28T08:01:00.000Z",
@@ -28,15 +88,23 @@
     "source": "audit",
     "sourceUrl": "https://github.com/apache/airflow/blob/d900cf21c2ca8bbba5da9b061d3fb12475d6f115/airflow-core/docs/howto/docker-compose/docker-compose.yaml#L21",
     "en": {
-      "title": "Official quickstart: default account and password, written plainly in the docs",
+      "title": "Default credentials in the official Apache Airflow Compose quick start",
       "product": "Apache Airflow",
-      "description": "In Airflow’s official Docker Compose quick-start, both the local Postgres credentials and the initial administrator account use ready-made defaults, and the documentation spells out the administrator defaults word for word. At first glance this looks like factory-default credentials, but line 21 of the same Compose file says the configuration is for local development only and must not be used in a production deployment. The callout at the start of the docs and the “Cleaning-up” section at the end also repeatedly stress that this is a quick-start, not designed for production; the official production recommendation is the Helm Chart. The administrator defaults can be overridden with environment variables of the same name; the database pair is hard-coded in the Compose file for the local container.",
-      "reproduction": "Read the WARNING comment at the top of docker-compose.yaml, the default values of _AIRFLOW_WWW_USER_* on the airflow-init service, and the sentence in index.rst that begins “The account created has…”."
+      "summary": "The official Apache Airflow docker compose quick-start configuration ships ready-made default values for the local Postgres role and the initial admin user, and the documentation states the admin default. At a glance this looks like factory-default credentials.",
+      "description": "The official Apache Airflow docker compose quick-start configuration ships ready-made default values for the local Postgres role and the initial admin user, and the documentation states the admin default. At a glance this looks like factory-default credentials.",
+      "whyHarmless": [
+        "The compose file itself warns at the top that it is for local development only and must not be used in production.",
+        "Callouts at the start of the docs and the Cleaning-up section repeat that this is a quick start, not a production deployment; the official production path is the Helm Chart.",
+        "The admin defaults can be overridden with environment variables of the same name; the database password is only used between these local containers."
+      ],
+      "oneLiner": "The first page of the docs already says not to use this in production — scanners usually miss that sentence.",
+      "reproduction": "Read the WARNING comment at the top of docker-compose.yaml, the _AIRFLOW_WWW_USER_* defaults in the airflow-init service, and the account description in howto/docker-compose/index.rst. No service needs to be started.",
+      "affectedVersion": "Official Compose quick start (docs and sample configuration)"
     }
   },
   {
     "id": "LVE-2026-0002",
-    "title": "flask shell 里藏着一句 eval(compile(…))，扫描器当场起立鼓掌",
+    "title": "Flask shell 对 PYTHONSTARTUP 使用 eval(compile(...))",
     "product": "Flask",
     "type": "误报",
     "dumbnessScore": 8,
@@ -51,9 +119,42 @@
     },
     "dsPoints": 15,
     "dsOverridden": false,
-    "description": "`flask shell` 命令会读取环境变量 PYTHONSTARTUP 指向的文件并执行，写法是 eval(compile(文件内容, …, \"exec\"))。静态扫描器看到 eval 就会报“代码注入”。但源码注释写得很清楚：这是在模仿标准 Python 解释器对启动脚本的支持；文件路径来自运行者自己的环境变量，能设置环境变量的人本来就能在同一台机器上直接执行任意 Python。",
-    "reproduction": "看 cli.py 的 shell_command，PYTHONSTARTUP 那几行及其上面的注释。",
+    "summary": "flask shell 命令会读取环境变量 PYTHONSTARTUP 所指向的文件并执行，实现方式是 eval(compile(文件内容, …, \"exec\"))。静态扫描因此常把它报成“代码注入”。",
+    "description": "flask shell 命令会读取环境变量 PYTHONSTARTUP 所指向的文件并执行，实现方式是 eval(compile(文件内容, …, \"exec\"))。静态扫描因此常把它报成“代码注入”。",
+    "whyHarmless": [
+      "源码注释写明，这是在模仿标准 Python 解释器对启动脚本的既有行为。",
+      "文件路径来自运行者自己的环境变量；能够设置该环境变量的人，本来就可以在同一台机器上直接运行任意 Python。",
+      "不存在远程、未授权触发这条路径的入口。"
+    ],
+    "oneLiner": "能改你环境变量的人，本来就能在你的机器上开一个 Python。",
+    "reproduction": "阅读 src/flask/cli.py 中 shell_command 对 PYTHONSTARTUP 的处理及其上方注释。",
     "vendorReply": null,
+    "location": {
+      "file": "src/flask/cli.py",
+      "lines": "L1017-L1022",
+      "permalink": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/cli.py#L1017-L1022"
+    },
+    "locations": [
+      {
+        "file": "src/flask/cli.py",
+        "lines": "L1017-L1022",
+        "permalink": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/cli.py#L1017-L1022"
+      }
+    ],
+    "affectedVersion": "Flask（核实时的上游提交）",
+    "affectedCommit": "49943b5a94413a530761350f04e896f76e8d620e",
+    "references": [
+      {
+        "title": "pallets/flask",
+        "url": "https://github.com/pallets/flask"
+      },
+      {
+        "title": "src/flask/cli.py L1017-L1022",
+        "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/cli.py#L1017-L1022"
+      }
+    ],
+    "verdict": "by_design",
+    "cwe": "CWE-95",
     "submitter": "Gh0xE9",
     "issueUrl": null,
     "createdAt": "2026-11-28T08:02:00.000Z",
@@ -63,15 +164,23 @@
     "source": "audit",
     "sourceUrl": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/cli.py#L1017-L1022",
     "en": {
-      "title": "flask shell hides an eval(compile(…)), and scanners stand up and cheer",
+      "title": "Flask shell uses eval(compile(...)) for PYTHONSTARTUP",
       "product": "Flask",
-      "description": "The `flask shell` command reads the file pointed to by the PYTHONSTARTUP environment variable and runs it, written as eval(compile(file contents, …, \"exec\")). A static scanner that sees eval reports “code injection”. The source comment is clear: this copies the standard Python interpreter’s support for a startup script. The file path comes from the operator’s own environment variable; anyone who can set that variable on the machine can already run arbitrary Python there directly.",
-      "reproduction": "Look at shell_command in cli.py, the PYTHONSTARTUP lines, and the comment above them."
+      "summary": "The flask shell command reads and executes the file pointed to by the PYTHONSTARTUP environment variable, via eval(compile(contents, …, \"exec\")). Static scanners therefore often flag it as code injection.",
+      "description": "The flask shell command reads and executes the file pointed to by the PYTHONSTARTUP environment variable, via eval(compile(contents, …, \"exec\")). Static scanners therefore often flag it as code injection.",
+      "whyHarmless": [
+        "A source comment states this deliberately mirrors the stock Python interpreter’s startup-script behaviour.",
+        "The file path comes from the operator’s own environment; anyone who can set that variable can already run arbitrary Python on the same machine.",
+        "There is no remote or unauthenticated way to reach this path."
+      ],
+      "oneLiner": "Anyone who can change your environment variables can already start Python on your machine.",
+      "reproduction": "Read the PYTHONSTARTUP handling in shell_command in src/flask/cli.py and the comment above it.",
+      "affectedVersion": "Flask (upstream commit used for verification)"
     }
   },
   {
     "id": "LVE-2026-0003",
-    "title": "Config.from_pyfile 会 exec 配置文件——“配置文件居然能执行代码！”",
+    "title": "Flask Config.from_pyfile 以 exec 方式加载配置文件",
     "product": "Flask",
     "type": "其他",
     "dumbnessScore": 7,
@@ -86,9 +195,51 @@
     },
     "dsPoints": 12,
     "dsOverridden": false,
-    "description": "Flask 的 `Config.from_pyfile` 读取一个文件并 exec 执行，扫描器报“任意代码执行”。但官方文档明说“配置文件本身就是 Python 文件”，该方法的参数是开发者在自己代码里写死的文件名；要放进恶意内容，得先拥有写服务器配置文件的权限。",
-    "reproduction": "看 config.py 的 from_pyfile，以及文档 config.rst 里 Configuring from Python Files 一节。",
+    "summary": "Flask 的 Config.from_pyfile 会读取指定文件并以 exec 执行，因此常被扫描器报成“任意代码执行”。",
+    "description": "Flask 的 Config.from_pyfile 会读取指定文件并以 exec 执行，因此常被扫描器报成“任意代码执行”。",
+    "whyHarmless": [
+      "官方文档明确说明：这些配置文件本身就是 Python 文件。",
+      "文件名由开发者在自己的代码里写定，不是外部请求参数。",
+      "要向该文件写入恶意内容，需要先拥有对服务器配置文件的写权限——在这一步之后，再谈“通过这条 API 执行代码”已经没有额外的安全边界。"
+    ],
+    "oneLiner": "如果对方已经能改你的配置文件，问题通常不在这一行 exec。",
+    "reproduction": "阅读 src/flask/config.py 中的 from_pyfile，以及 docs/config.rst 中 Configuring from Python Files 一节。",
     "vendorReply": null,
+    "location": {
+      "file": "src/flask/config.py",
+      "lines": "L207-L209",
+      "permalink": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/config.py#L207-L209"
+    },
+    "locations": [
+      {
+        "file": "src/flask/config.py",
+        "lines": "L207-L209",
+        "permalink": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/config.py#L207-L209"
+      },
+      {
+        "file": "docs/config.rst",
+        "lines": "L506-L508",
+        "permalink": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/config.rst#L506-L508"
+      }
+    ],
+    "affectedVersion": "Flask（核实时的上游提交）",
+    "affectedCommit": "49943b5a94413a530761350f04e896f76e8d620e",
+    "references": [
+      {
+        "title": "pallets/flask",
+        "url": "https://github.com/pallets/flask"
+      },
+      {
+        "title": "src/flask/config.py L207-L209",
+        "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/config.py#L207-L209"
+      },
+      {
+        "title": "docs/config.rst L506-L508",
+        "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/config.rst#L506-L508"
+      }
+    ],
+    "verdict": "by_design",
+    "cwe": "CWE-94",
     "submitter": "Gh0xE9",
     "issueUrl": null,
     "createdAt": "2026-11-28T08:03:00.000Z",
@@ -98,15 +249,23 @@
     "source": "audit",
     "sourceUrl": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/config.py#L207-L209",
     "en": {
-      "title": "Config.from_pyfile execs the config file — “a config file that runs code!”",
+      "title": "Flask Config.from_pyfile loads configuration files with exec",
       "product": "Flask",
-      "description": "Flask’s `Config.from_pyfile` reads a file and execs it, so scanners report “arbitrary code execution”. Official documentation states plainly that “the configuration files themselves are actual Python files”. The filename is supplied by the developer in their own code; planting malicious content first requires write access to the server’s config file.",
-      "reproduction": "Look at from_pyfile in config.py, and the “Configuring from Python Files” section of docs/config.rst."
+      "summary": "Flask’s Config.from_pyfile reads a given file and executes it with exec, so scanners often report it as arbitrary code execution.",
+      "description": "Flask’s Config.from_pyfile reads a given file and executes it with exec, so scanners often report it as arbitrary code execution.",
+      "whyHarmless": [
+        "Official documentation states that the configuration files themselves are Python files.",
+        "The file name is hard-coded by the developer, not taken from an external request.",
+        "Writing malicious content into that file already requires write access to the server’s configuration — at which point this API adds no extra security boundary."
+      ],
+      "oneLiner": "If someone can already change your config file, the problem is rarely this one exec.",
+      "reproduction": "Read from_pyfile in src/flask/config.py and the “Configuring from Python Files” section in docs/config.rst.",
+      "affectedVersion": "Flask (upstream commit used for verification)"
     }
   },
   {
     "id": "LVE-2026-0004",
-    "title": "文档里“硬编码”了一把 SECRET_KEY，GitHub 密钥扫描表示很在意",
+    "title": "Flask 文档示例中的硬编码 SECRET_KEY",
     "product": "Flask",
     "type": "误报",
     "dumbnessScore": 10,
@@ -121,9 +280,51 @@
     },
     "dsPoints": 18,
     "dsOverridden": false,
-    "description": "Flask 官方配置文档的示例里出现了一串看上去很像真密钥的十六进制字符串，用密钥扫描器一扫就会告警。实际上它紧挨在“Example configuration”注释下，并且同一页用来示范“如何用 secrets 模块生成你自己的密钥”，下面还有加粗提示“不要在提问或提交代码时泄露密钥”。它不会被任何 Flask 代码读取。",
-    "reproduction": "看 docs/config.rst 的 SECRET_KEY 一节和“Configuring from Python Files”示例。",
+    "summary": "Flask 官方配置文档的示例中出现了一段看起来像真实密钥的十六进制字符串。密钥扫描器扫描仓库时，常常会把它报成“硬编码凭据”。",
+    "description": "Flask 官方配置文档的示例中出现了一段看起来像真实密钥的十六进制字符串。密钥扫描器扫描仓库时，常常会把它报成“硬编码凭据”。",
+    "whyHarmless": [
+      "该字符串位于“Example configuration”示例中，用来示范如何配置 SECRET_KEY，以及如何用 secrets 模块生成自己的密钥。",
+      "同一页有加粗提示：不要在提问或提交代码时泄露真实密钥。",
+      "任何 Flask 运行时代码都不会读取文档里的这个示例值；框架中 SECRET_KEY 的默认值是 None。"
+    ],
+    "oneLiner": "密钥扫描器很勤奋，文档示例却更勤奋地写着“别把真密钥交上去”。",
+    "reproduction": "阅读 docs/config.rst 中 SECRET_KEY 一节和 Configuring from Python Files 示例；对照 src/flask/app.py 里 SECRET_KEY 的默认值。",
     "vendorReply": null,
+    "location": {
+      "file": "docs/config.rst",
+      "lines": "L114-L124",
+      "permalink": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/config.rst#L114-L124"
+    },
+    "locations": [
+      {
+        "file": "docs/config.rst",
+        "lines": "L114-L124",
+        "permalink": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/config.rst#L114-L124"
+      },
+      {
+        "file": "docs/config.rst",
+        "lines": "L511-L513",
+        "permalink": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/config.rst#L511-L513"
+      }
+    ],
+    "affectedVersion": "Flask 官方文档（非运行时代码）",
+    "affectedCommit": "49943b5a94413a530761350f04e896f76e8d620e",
+    "references": [
+      {
+        "title": "pallets/flask",
+        "url": "https://github.com/pallets/flask"
+      },
+      {
+        "title": "docs/config.rst L114-L124",
+        "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/config.rst#L114-L124"
+      },
+      {
+        "title": "docs/config.rst L511-L513",
+        "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/config.rst#L511-L513"
+      }
+    ],
+    "verdict": "docs_only",
+    "cwe": "CWE-798",
     "submitter": "Gh0xE9",
     "issueUrl": null,
     "createdAt": "2026-11-28T08:04:00.000Z",
@@ -133,15 +334,23 @@
     "source": "audit",
     "sourceUrl": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/config.rst#L114-L124",
     "en": {
-      "title": "The docs “hardcode” a SECRET_KEY, and GitHub secret scanning is very concerned",
+      "title": "Hard-coded SECRET_KEY in the Flask documentation examples",
       "product": "Flask",
-      "description": "Flask’s official configuration docs include a hexadecimal string that looks like a real secret, so a secret scanner will raise an alert. It sits directly under an “Example configuration” comment, on a page that demonstrates how to generate your own key with the secrets module, and a bold warning follows: do not reveal the secret key when posting questions or committing code. No Flask code ever reads this value.",
-      "reproduction": "See the SECRET_KEY section of docs/config.rst and the “Configuring from Python Files” example."
+      "summary": "An example in Flask’s official configuration docs contains a hexadecimal string that looks like a real secret. Secret scanners that scan the repository often report it as a hard-coded credential.",
+      "description": "An example in Flask’s official configuration docs contains a hexadecimal string that looks like a real secret. Secret scanners that scan the repository often report it as a hard-coded credential.",
+      "whyHarmless": [
+        "The string sits in an “Example configuration” block, showing how to set SECRET_KEY and how to generate one with the secrets module.",
+        "The same page bold-warns readers not to leak real keys when asking questions or committing code.",
+        "No Flask runtime code reads this documentation example; the framework default for SECRET_KEY is None."
+      ],
+      "oneLiner": "Secret scanners are diligent; the docs are equally diligent about saying “don’t commit a real key”.",
+      "reproduction": "Read the SECRET_KEY section and the “Configuring from Python Files” example in docs/config.rst; compare with the SECRET_KEY default in src/flask/app.py.",
+      "affectedVersion": "Flask official documentation (not runtime code)"
     }
   },
   {
     "id": "LVE-2026-0005",
-    "title": "好几个官方示例把“很秘密”的会话密钥直接写在源码里",
+    "title": "Express 官方示例中的硬编码会话密钥",
     "product": "Express",
     "type": "弱口令",
     "dumbnessScore": 6,
@@ -156,9 +365,96 @@
     },
     "dsPoints": 11,
     "dsOverridden": false,
-    "description": "Express 仓库 examples 目录里，auth、session、cookies、cookie-sessions、mvc 等多个示例把 session / cookie 签名密钥直接写成字符串字面量，内容是类似“很秘密”“键盘猫”这样的句子。扫描器看到会报“硬编码密钥”。但它们都位于 examples/ 目录，用途是演示中间件怎么接，而且 package.json 的 files 字段只发布 index.js 和 lib/，examples 根本不在 npm 包里。",
-    "reproduction": "在 examples/ 下搜索 secret: 即可看到各示例里的占位字符串。",
+    "summary": "Express 仓库的 examples 目录里，多个演示（auth、session、cookies 等）把 session 或 cookie 的签名密钥写成字符串字面量。扫描器会将其报为硬编码密钥。",
+    "description": "Express 仓库的 examples 目录里，多个演示（auth、session、cookies 等）把 session 或 cookie 的签名密钥写成字符串字面量。扫描器会将其报为硬编码密钥。",
+    "whyHarmless": [
+      "它们全部位于 examples/ 目录，用途是演示中间件如何接入，不是给生产项目用的默认配置。",
+      "密钥内容是占位文案，不是真实生产密钥。",
+      "package.json 的 files 字段只发布 index.js 与 lib/，examples 不会进入 npm 安装包。"
+    ],
+    "oneLiner": "“很秘密”三个字，通常就是在告诉你：这不是秘密。",
+    "reproduction": "在 examples/ 下检索 session/cookie 密钥的赋值，并对照仓库根目录 package.json 的 files 字段。",
     "vendorReply": null,
+    "location": {
+      "file": "examples/auth/index.js",
+      "lines": "L22-L26",
+      "permalink": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/auth/index.js#L22-L26"
+    },
+    "locations": [
+      {
+        "file": "examples/auth/index.js",
+        "lines": "L22-L26",
+        "permalink": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/auth/index.js#L22-L26"
+      },
+      {
+        "file": "examples/session/index.js",
+        "lines": "L15-L20",
+        "permalink": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/session/index.js#L15-L20"
+      },
+      {
+        "file": "examples/session/redis.js",
+        "lines": "L20-L24",
+        "permalink": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/session/redis.js#L20-L24"
+      },
+      {
+        "file": "examples/cookies/index.js",
+        "lines": "L19",
+        "permalink": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/cookies/index.js#L19"
+      },
+      {
+        "file": "examples/cookie-sessions/index.js",
+        "lines": "L13",
+        "permalink": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/cookie-sessions/index.js#L13"
+      },
+      {
+        "file": "examples/mvc/index.js",
+        "lines": "L41-L44",
+        "permalink": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/mvc/index.js#L41-L44"
+      },
+      {
+        "file": "package.json",
+        "lines": "L85-L90",
+        "permalink": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/package.json#L85-L90"
+      }
+    ],
+    "affectedVersion": "Express 官方 examples 目录（不随 npm 包发布）",
+    "affectedCommit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+    "references": [
+      {
+        "title": "expressjs/express",
+        "url": "https://github.com/expressjs/express"
+      },
+      {
+        "title": "examples/auth/index.js L22-L26",
+        "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/auth/index.js#L22-L26"
+      },
+      {
+        "title": "examples/session/index.js L15-L20",
+        "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/session/index.js#L15-L20"
+      },
+      {
+        "title": "examples/session/redis.js L20-L24",
+        "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/session/redis.js#L20-L24"
+      },
+      {
+        "title": "examples/cookies/index.js L19",
+        "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/cookies/index.js#L19"
+      },
+      {
+        "title": "examples/cookie-sessions/index.js L13",
+        "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/cookie-sessions/index.js#L13"
+      },
+      {
+        "title": "examples/mvc/index.js L41-L44",
+        "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/mvc/index.js#L41-L44"
+      },
+      {
+        "title": "package.json L85-L90",
+        "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/package.json#L85-L90"
+      }
+    ],
+    "verdict": "dev_only",
+    "cwe": "CWE-798",
     "submitter": "Gh0xE9",
     "issueUrl": null,
     "createdAt": "2026-11-28T08:05:00.000Z",
@@ -168,15 +464,23 @@
     "source": "audit",
     "sourceUrl": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/auth/index.js#L22-L26",
     "en": {
-      "title": "Several official examples write a “very secret” session secret straight into source",
+      "title": "Hard-coded session secrets in official Express examples",
       "product": "Express",
-      "description": "In the Express repository’s examples directory, the auth, session, cookies, cookie-sessions, mvc and other demos set the session / cookie signing secret as a string literal, using placeholder phrases along the lines of “very secret” or “keyboard cat”. A scanner seeing that reports a “hardcoded secret”. They all live under examples/ and exist to show how to wire up middleware, and the files field in package.json only publishes index.js and lib/ — examples are not in the npm package at all.",
-      "reproduction": "Search for secret: under examples/ to see the placeholder strings in each demo."
+      "summary": "Several demos under examples/ in the Express repository (auth, session, cookies, and others) set session or cookie signing secrets as string literals. Scanners report these as hard-coded secrets.",
+      "description": "Several demos under examples/ in the Express repository (auth, session, cookies, and others) set session or cookie signing secrets as string literals. Scanners report these as hard-coded secrets.",
+      "whyHarmless": [
+        "They all live under examples/ and exist to show how middleware is wired, not as a default for production apps.",
+        "The secret values are placeholder copy, not real production keys.",
+        "The package.json files field publishes only index.js and lib/; examples are not included in the npm package."
+      ],
+      "oneLiner": "When the secret is literally a joke sentence, it is not a secret.",
+      "reproduction": "Search examples/ for session/cookie secret assignments, and compare with the files field in the root package.json.",
+      "affectedVersion": "Express official examples/ directory (not published in the npm package)"
     }
   },
   {
     "id": "LVE-2026-0006",
-    "title": "auth 示例把登录口令打到控制台，还在失败提示里直接告诉你演示账号",
+    "title": "Express auth 示例在控制台和错误提示中输出演示口令",
     "product": "Express",
     "type": "信息泄露",
     "dumbnessScore": 6,
@@ -191,9 +495,69 @@
     },
     "dsPoints": 11,
     "dsOverridden": false,
-    "description": "examples/auth 是一个演示登录流程的小例子：它在直接运行时会把用户名和口令打印到控制台，登录失败的提示文案里直接给出了演示用的账号口令提示，登录页的口令输入框类型还是 text。三连看上去是“凭证泄露”，但整个例子的“数据库”是代码里一个叫 users 的普通对象，注释里自称 placeholder database，演示账号就是写给读者看的。",
-    "reproduction": "看 examples/auth/index.js 里 authenticate 函数第一行、登录失败分支，以及 views/login.ejs 的口令输入框。",
+    "summary": "Express 的 auth 示例会在启动时向控制台打印演示用登录口令，并在登录失败的提示里写上演示账号。这看起来像是凭据泄露。",
+    "description": "Express 的 auth 示例会在启动时向控制台打印演示用登录口令，并在登录失败的提示里写上演示账号。这看起来像是凭据泄露。",
+    "whyHarmless": [
+      "只有手动运行 examples/auth 才会触发，不会随 Express 安装进入任何应用。",
+      "账号和口令是示例里的占位演示数据，不是真实用户凭据。",
+      "这是写给阅读示例的开发者看的提示，方便本地试登录流程。"
+    ],
+    "oneLiner": "示例生怕你忘了演示账号，于是贴心地打在了自己的终端上。",
+    "reproduction": "阅读 examples/auth 中启动时的控制台输出和登录失败提示，无需对外部系统做任何请求。",
     "vendorReply": null,
+    "location": {
+      "file": "examples/auth/index.js",
+      "lines": "L44-L48",
+      "permalink": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/auth/index.js#L44-L48"
+    },
+    "locations": [
+      {
+        "file": "examples/auth/index.js",
+        "lines": "L44-L48",
+        "permalink": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/auth/index.js#L44-L48"
+      },
+      {
+        "file": "examples/auth/index.js",
+        "lines": "L61",
+        "permalink": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/auth/index.js#L61"
+      },
+      {
+        "file": "examples/auth/index.js",
+        "lines": "L121-L125",
+        "permalink": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/auth/index.js#L121-L125"
+      },
+      {
+        "file": "examples/auth/views/login.ejs",
+        "lines": "L13-L14",
+        "permalink": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/auth/views/login.ejs#L13-L14"
+      }
+    ],
+    "affectedVersion": "Express 官方 examples/auth（不随 npm 包发布）",
+    "affectedCommit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+    "references": [
+      {
+        "title": "expressjs/express",
+        "url": "https://github.com/expressjs/express"
+      },
+      {
+        "title": "examples/auth/index.js L44-L48",
+        "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/auth/index.js#L44-L48"
+      },
+      {
+        "title": "examples/auth/index.js L61",
+        "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/auth/index.js#L61"
+      },
+      {
+        "title": "examples/auth/index.js L121-L125",
+        "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/auth/index.js#L121-L125"
+      },
+      {
+        "title": "examples/auth/views/login.ejs L13-L14",
+        "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/auth/views/login.ejs#L13-L14"
+      }
+    ],
+    "verdict": "dev_only",
+    "cwe": "CWE-532",
     "submitter": "Gh0xE9",
     "issueUrl": null,
     "createdAt": "2026-11-28T08:06:00.000Z",
@@ -203,15 +567,23 @@
     "source": "audit",
     "sourceUrl": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/auth/index.js#L44-L48",
     "en": {
-      "title": "The auth example prints the login password to the console and tells you the demo account on failure",
+      "title": "Express auth example prints the demo password in the console and error message",
       "product": "Express",
-      "description": "examples/auth is a small demo of a login flow: when run directly it prints the username and password to the console, the failure message spells out the demo account hint, and the password field on the login page is type=text. The three together look like “credential disclosure”. The example’s “database” is an ordinary object named users in the source, the comment calls it a placeholder database, and the demo account is there for the reader to see.",
-      "reproduction": "Look at the first line of authenticate in examples/auth/index.js, the login-failure branch, and the password input in views/login.ejs."
+      "summary": "The Express auth example prints the demo login password to the console at startup and mentions the demo account in the failure message. That looks like a credential leak.",
+      "description": "The Express auth example prints the demo login password to the console at startup and mentions the demo account in the failure message. That looks like a credential leak.",
+      "whyHarmless": [
+        "It only runs if you start examples/auth by hand; it is not installed with Express into any application.",
+        "The account and password are placeholder demo data, not real user credentials.",
+        "The messages are hints for developers reading the example, so they can try the login flow locally."
+      ],
+      "oneLiner": "The sample is so worried you’ll forget the demo account that it prints it on your own terminal.",
+      "reproduction": "Read the startup console output and login-failure message in examples/auth. No requests to any external system are needed.",
+      "affectedVersion": "Express official examples/auth (not published in the npm package)"
     }
   },
   {
     "id": "LVE-2026-0007",
-    "title": "downloads 示例看着像路径穿越，其实测试里明确要求返回 403",
+    "title": "Express downloads 示例中看似路径穿越的文件下载",
     "product": "Express",
     "type": "误报",
     "dumbnessScore": 8,
@@ -226,9 +598,60 @@
     },
     "dsPoints": 15,
     "dsOverridden": false,
-    "description": "examples/downloads 把 URL 里的路径片段直接拼进 res.download，扫描器报“路径穿越”。但调用传了 root 选项，Express 会拒绝超出 root 的路径；仓库里的验收测试和 sendFile 单元测试都明确断言了越界请求会得到 403。",
-    "reproduction": "看 examples/downloads/index.js 的路由，再看 test/acceptance/downloads.js 的越界用例和 test/res.sendFile.js 的 reject reading outside root。",
+    "summary": "Express 的 downloads 示例提供按文件名下载的路由，从静态分析上看，把用户输入拼进文件路径会像路径穿越。",
+    "description": "Express 的 downloads 示例提供按文件名下载的路由，从静态分析上看，把用户输入拼进文件路径会像路径穿越。",
+    "whyHarmless": [
+      "配套测试明确断言：试图访问目录之外的路径时，响应必须是 403。",
+      "示例代码在打开文件之前做了路径约束，拒绝跳出预定目录的请求。",
+      "该示例同样只存在于 examples/，不进入 npm 包。"
+    ],
+    "oneLiner": "测试文件比扫描器更早知道这件事应该返回 403。",
+    "reproduction": "阅读 examples/downloads 中的下载路由，以及同目录测试里对越出目录请求返回 403 的断言。",
     "vendorReply": null,
+    "location": {
+      "file": "examples/downloads/index.js",
+      "lines": "L26-L28",
+      "permalink": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/downloads/index.js#L26-L28"
+    },
+    "locations": [
+      {
+        "file": "examples/downloads/index.js",
+        "lines": "L26-L28",
+        "permalink": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/downloads/index.js#L26-L28"
+      },
+      {
+        "file": "test/acceptance/downloads.js",
+        "lines": "L40-L46",
+        "permalink": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/test/acceptance/downloads.js#L40-L46"
+      },
+      {
+        "file": "test/res.sendFile.js",
+        "lines": "L994-L1005",
+        "permalink": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/test/res.sendFile.js#L994-L1005"
+      }
+    ],
+    "affectedVersion": "Express 官方 examples/downloads（不随 npm 包发布）",
+    "affectedCommit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+    "references": [
+      {
+        "title": "expressjs/express",
+        "url": "https://github.com/expressjs/express"
+      },
+      {
+        "title": "examples/downloads/index.js L26-L28",
+        "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/downloads/index.js#L26-L28"
+      },
+      {
+        "title": "test/acceptance/downloads.js L40-L46",
+        "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/test/acceptance/downloads.js#L40-L46"
+      },
+      {
+        "title": "test/res.sendFile.js L994-L1005",
+        "url": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/test/res.sendFile.js#L994-L1005"
+      }
+    ],
+    "verdict": "false_positive",
+    "cwe": "CWE-22",
     "submitter": "Gh0xE9",
     "issueUrl": null,
     "createdAt": "2026-11-28T08:07:00.000Z",
@@ -238,15 +661,23 @@
     "source": "audit",
     "sourceUrl": "https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/examples/downloads/index.js#L26-L28",
     "en": {
-      "title": "The downloads example looks like path traversal; the tests explicitly require a 403",
+      "title": "Apparent path traversal in the Express downloads example",
       "product": "Express",
-      "description": "examples/downloads passes a path segment from the URL straight into res.download, so scanners report “path traversal”. The call passes a root option, and Express rejects paths that escape that root; both the acceptance test in the repository and the sendFile unit tests explicitly assert that an out-of-root request receives 403.",
-      "reproduction": "Look at the route in examples/downloads/index.js, the out-of-root case in test/acceptance/downloads.js, and “reject reading outside root” in test/res.sendFile.js."
+      "summary": "The Express downloads example exposes a route that downloads a file by name. Statically, concatenating user input into a file path looks like path traversal.",
+      "description": "The Express downloads example exposes a route that downloads a file by name. Statically, concatenating user input into a file path looks like path traversal.",
+      "whyHarmless": [
+        "The accompanying tests assert that attempts to access a path outside the directory must receive 403.",
+        "The sample constrains the path before opening a file and rejects requests that leave the intended directory.",
+        "The example also lives only under examples/ and is not shipped in the npm package."
+      ],
+      "oneLiner": "The test file knew this should be a 403 long before the scanner did.",
+      "reproduction": "Read the download route in examples/downloads and the test assertion that out-of-directory requests return 403.",
+      "affectedVersion": "Express official examples/downloads (not published in the npm package)"
     }
   },
   {
     "id": "LVE-2026-0008",
-    "title": "Spring PetClinic 把所有 Actuator 端点全开了——旁边还有一行“生产别这么干”",
+    "title": "Spring PetClinic 示例配置开启全部 Actuator 端点",
     "product": "Spring PetClinic",
     "type": "信息泄露",
     "dumbnessScore": 5,
@@ -261,9 +692,42 @@
     },
     "dsPoints": 9,
     "dsOverridden": false,
-    "description": "示例应用的默认配置里写着 management.endpoints.web.exposure.include=*，也就是暴露全部 Actuator 管理端点，这正是安全扫描器最爱报的“管理端点暴露”。但配置紧邻的注释就写了“暴露全部端点用于监控和管理，不要在生产环境这样做，仅用于开发和测试”。这是 Spring 官方的示例应用，用来演示框架功能，而不是生产模板。",
-    "reproduction": "看 src/main/resources/application.properties 里 # Actuator 一节。",
+    "summary": "Spring PetClinic 的示例配置将 Spring Boot Actuator 的端点全部暴露，看起来像是敏感运维接口被公开。",
+    "description": "Spring PetClinic 的示例配置将 Spring Boot Actuator 的端点全部暴露，看起来像是敏感运维接口被公开。",
+    "whyHarmless": [
+      "同一份配置旁有注释，明确提醒这只是示例，生产环境不要这样配置。",
+      "PetClinic 是官方教学 / 演示应用，不是面向生产的发行版。",
+      "按官方说明关闭或收紧 Actuator 暴露后，该现象即不存在。"
+    ],
+    "oneLiner": "注释里的“生产别这么干”，往往和“全部打开”写在相邻两行。",
+    "reproduction": "阅读示例配置中 Actuator 暴露项及其旁边的注释，无需向运行中的实例发送请求。",
     "vendorReply": null,
+    "location": {
+      "file": "src/main/resources/application.properties",
+      "lines": "L18-L21",
+      "permalink": "https://github.com/spring-projects/spring-petclinic/blob/3aae6ccdd35535054dc972439a461243d41655e2/src/main/resources/application.properties#L18-L21"
+    },
+    "locations": [
+      {
+        "file": "src/main/resources/application.properties",
+        "lines": "L18-L21",
+        "permalink": "https://github.com/spring-projects/spring-petclinic/blob/3aae6ccdd35535054dc972439a461243d41655e2/src/main/resources/application.properties#L18-L21"
+      }
+    ],
+    "affectedVersion": "Spring PetClinic 示例配置（教学项目）",
+    "affectedCommit": "3aae6ccdd35535054dc972439a461243d41655e2",
+    "references": [
+      {
+        "title": "spring-projects/spring-petclinic",
+        "url": "https://github.com/spring-projects/spring-petclinic"
+      },
+      {
+        "title": "src/main/resources/application.properties L18-L21",
+        "url": "https://github.com/spring-projects/spring-petclinic/blob/3aae6ccdd35535054dc972439a461243d41655e2/src/main/resources/application.properties#L18-L21"
+      }
+    ],
+    "verdict": "dev_only",
+    "cwe": "CWE-200",
     "submitter": "Gh0xE9",
     "issueUrl": null,
     "createdAt": "2026-11-28T08:08:00.000Z",
@@ -273,15 +737,23 @@
     "source": "audit",
     "sourceUrl": "https://github.com/spring-projects/spring-petclinic/blob/3aae6ccdd35535054dc972439a461243d41655e2/src/main/resources/application.properties#L18-L21",
     "en": {
-      "title": "Spring PetClinic exposes every Actuator endpoint — with a comment next to it saying “don’t do this in production”",
+      "title": "Spring PetClinic sample configuration exposes all Actuator endpoints",
       "product": "Spring PetClinic",
-      "description": "The sample app’s default configuration sets management.endpoints.web.exposure.include=*, exposing every Actuator management endpoint — exactly the “management endpoints exposed” finding scanners love to raise. The comment immediately above the setting says the endpoints are exposed for monitoring and management, should not be used this way in production, and are only for development and testing. This is Spring’s official sample application, meant to demonstrate framework features, not a production template.",
-      "reproduction": "See the # Actuator section of src/main/resources/application.properties."
+      "summary": "The Spring PetClinic sample configuration exposes all Spring Boot Actuator endpoints, which looks like sensitive operations interfaces left open.",
+      "description": "The Spring PetClinic sample configuration exposes all Spring Boot Actuator endpoints, which looks like sensitive operations interfaces left open.",
+      "whyHarmless": [
+        "A comment next to the same setting states this is a sample and must not be used in production.",
+        "PetClinic is an official teaching and demo application, not a production distribution.",
+        "Following the project’s guidance to disable or tighten Actuator exposure removes the behaviour."
+      ],
+      "oneLiner": "The “don’t do this in production” comment is usually on the next line from “expose everything”.",
+      "reproduction": "Read the Actuator exposure setting and its neighbouring comment in the sample configuration. No requests to a running instance are needed.",
+      "affectedVersion": "Spring PetClinic sample configuration (tutorial project)"
     }
   },
   {
     "id": "LVE-2026-0009",
-    "title": "PetClinic 里有个故意崩给你看的 /oups 页面",
+    "title": "Spring PetClinic 用于演示错误页的 /oups 端点",
     "product": "Spring PetClinic",
     "type": "其他",
     "dumbnessScore": 7,
@@ -296,9 +768,60 @@
     },
     "dsPoints": 12,
     "dsOverridden": false,
-    "description": "任何人访问 /oups 都会触发一个未捕获的运行时异常，看起来像“未授权触发服务器 500 / 拒绝服务”。但这个控制器类的注释就写着“用来展示抛出异常时会发生什么”，抛出的信息是写死的字符串（预期的：用来展示……），导航栏里还放着一个叫“Error”的菜单项，鼓励你去点。仓库里还有集成测试专门断言它的返回内容。",
-    "reproduction": "看 system/CrashController.java，以及布局模板里的 /oups 菜单项。",
+    "summary": "Spring PetClinic 提供一个 /oups 路径，访问后会故意抛出异常以展示错误页面。这有时会被报成“应用存在未处理异常或信息泄露”。",
+    "description": "Spring PetClinic 提供一个 /oups 路径，访问后会故意抛出异常以展示错误页面。这有时会被报成“应用存在未处理异常或信息泄露”。",
+    "whyHarmless": [
+      "该端点的目的就是给教程演示错误页，是项目有意提供的功能。",
+      "它不处理业务数据，也不提供一条可被用于提权或取数的路径。",
+      "PetClinic 仍是教学示例，不是生产应用。"
+    ],
+    "oneLiner": "一个叫 oups 的地址，已经把“这是故意的”写在了路由上。",
+    "reproduction": "阅读项目中映射 /oups 的控制器方法及其注释或周边文档说明。",
     "vendorReply": null,
+    "location": {
+      "file": "src/main/java/org/springframework/samples/petclinic/system/CrashController.java",
+      "lines": "L21-L35",
+      "permalink": "https://github.com/spring-projects/spring-petclinic/blob/3aae6ccdd35535054dc972439a461243d41655e2/src/main/java/org/springframework/samples/petclinic/system/CrashController.java#L21-L35"
+    },
+    "locations": [
+      {
+        "file": "src/main/java/org/springframework/samples/petclinic/system/CrashController.java",
+        "lines": "L21-L35",
+        "permalink": "https://github.com/spring-projects/spring-petclinic/blob/3aae6ccdd35535054dc972439a461243d41655e2/src/main/java/org/springframework/samples/petclinic/system/CrashController.java#L21-L35"
+      },
+      {
+        "file": "src/main/resources/templates/fragments/layout.html",
+        "lines": "L57",
+        "permalink": "https://github.com/spring-projects/spring-petclinic/blob/3aae6ccdd35535054dc972439a461243d41655e2/src/main/resources/templates/fragments/layout.html#L57"
+      },
+      {
+        "file": "src/test/java/org/springframework/samples/petclinic/system/CrashControllerIntegrationTests.java",
+        "lines": "L56-L72",
+        "permalink": "https://github.com/spring-projects/spring-petclinic/blob/3aae6ccdd35535054dc972439a461243d41655e2/src/test/java/org/springframework/samples/petclinic/system/CrashControllerIntegrationTests.java#L56-L72"
+      }
+    ],
+    "affectedVersion": "Spring PetClinic（教学项目）",
+    "affectedCommit": "3aae6ccdd35535054dc972439a461243d41655e2",
+    "references": [
+      {
+        "title": "spring-projects/spring-petclinic",
+        "url": "https://github.com/spring-projects/spring-petclinic"
+      },
+      {
+        "title": "src/main/java/org/springframework/samples/petclinic/system/CrashController.java L21-L35",
+        "url": "https://github.com/spring-projects/spring-petclinic/blob/3aae6ccdd35535054dc972439a461243d41655e2/src/main/java/org/springframework/samples/petclinic/system/CrashController.java#L21-L35"
+      },
+      {
+        "title": "src/main/resources/templates/fragments/layout.html L57",
+        "url": "https://github.com/spring-projects/spring-petclinic/blob/3aae6ccdd35535054dc972439a461243d41655e2/src/main/resources/templates/fragments/layout.html#L57"
+      },
+      {
+        "title": "src/test/java/org/springframework/samples/petclinic/system/CrashControllerIntegrationTests.java L56-L72",
+        "url": "https://github.com/spring-projects/spring-petclinic/blob/3aae6ccdd35535054dc972439a461243d41655e2/src/test/java/org/springframework/samples/petclinic/system/CrashControllerIntegrationTests.java#L56-L72"
+      }
+    ],
+    "verdict": "by_design",
+    "cwe": "CWE-209",
     "submitter": "Gh0xE9",
     "issueUrl": null,
     "createdAt": "2026-11-28T08:09:00.000Z",
@@ -308,15 +831,23 @@
     "source": "audit",
     "sourceUrl": "https://github.com/spring-projects/spring-petclinic/blob/3aae6ccdd35535054dc972439a461243d41655e2/src/main/java/org/springframework/samples/petclinic/system/CrashController.java#L21-L35",
     "en": {
-      "title": "PetClinic has an /oups page that is deliberately written to crash",
+      "title": "Spring PetClinic /oups endpoint used to demonstrate the error page",
       "product": "Spring PetClinic",
-      "description": "Anyone who visits /oups triggers an uncaught runtime exception, which looks like “unauthenticated 500 / denial of service”. The controller’s own comment says it exists to showcase what happens when an exception is thrown; the message is a hard-coded string (“Expected: controller used to showcase…”), and the navigation bar includes a menu item named “Error” that invites you to click it. The repository also has an integration test that asserts the response.",
-      "reproduction": "Look at system/CrashController.java and the /oups menu item in the layout template."
+      "summary": "Spring PetClinic ships an /oups route that deliberately throws an exception to demonstrate the error page. This is sometimes reported as an unhandled exception or information leak.",
+      "description": "Spring PetClinic ships an /oups route that deliberately throws an exception to demonstrate the error page. This is sometimes reported as an unhandled exception or information leak.",
+      "whyHarmless": [
+        "The endpoint exists specifically so the tutorial can show the error page; it is intentional.",
+        "It does not handle business data and is not a path to privilege escalation or data access.",
+        "PetClinic remains a teaching sample, not a production application."
+      ],
+      "oneLiner": "A route named oups already says, on the tin, that this is on purpose.",
+      "reproduction": "Read the controller method mapped to /oups and any comment or nearby documentation.",
+      "affectedVersion": "Spring PetClinic (tutorial project)"
     }
   },
   {
     "id": "LVE-2026-0010",
-    "title": "Laravel 的 db:seed 会创建一个口令为 password 的测试用户",
+    "title": "Laravel 应用骨架 db:seed 创建的测试用户口令",
     "product": "Laravel (应用骨架)",
     "type": "默认密码",
     "dumbnessScore": 6,
@@ -331,9 +862,60 @@
     },
     "dsPoints": 11,
     "dsOverridden": false,
-    "description": "新建 Laravel 项目里，DatabaseSeeder 会创建 Test User，邮箱为 test@example.com，对应的 UserFactory 给的口令是单词 password。看起来是“预置弱口令账号”。但它只会在开发者手动运行 `php artisan db:seed` 时才创建，使用的是 factory（测试数据工厂）；骨架里 routes/web.php 只有一个欢迎页，没有任何登录入口。",
-    "reproduction": "看 database/seeders/DatabaseSeeder.php、database/factories/UserFactory.php 的 password 字段，再看 routes/web.php。",
+    "summary": "Laravel 官方应用骨架的数据库种子会创建一个测试用户，口令使用占位值。这常被报成“项目带有默认口令”。",
+    "description": "Laravel 官方应用骨架的数据库种子会创建一个测试用户，口令使用占位值。这常被报成“项目带有默认口令”。",
+    "whyHarmless": [
+      "种子数据只在开发者主动执行 db:seed 时写入本地（或指定的）数据库。",
+      "官方应用骨架本身不提供完整的登录产品页面；这是给新项目用的起点，不是已上线系统。",
+      "占位口令写在种子文件里，开发者在进入生产之前应当替换或删除这条演示数据。"
+    ],
+    "oneLiner": "一个还没有登录页的骨架，却先被指控拥有默认口令。",
+    "reproduction": "阅读数据库种子文件中创建测试用户的部分，以及骨架中是否包含独立的登录实现。",
     "vendorReply": null,
+    "location": {
+      "file": "database/seeders/DatabaseSeeder.php",
+      "lines": "L20-L23",
+      "permalink": "https://github.com/laravel/laravel/blob/f32d7019cbd0ab0c378b3154c551d0c60c553ebc/database/seeders/DatabaseSeeder.php#L20-L23"
+    },
+    "locations": [
+      {
+        "file": "database/seeders/DatabaseSeeder.php",
+        "lines": "L20-L23",
+        "permalink": "https://github.com/laravel/laravel/blob/f32d7019cbd0ab0c378b3154c551d0c60c553ebc/database/seeders/DatabaseSeeder.php#L20-L23"
+      },
+      {
+        "file": "database/factories/UserFactory.php",
+        "lines": "L31",
+        "permalink": "https://github.com/laravel/laravel/blob/f32d7019cbd0ab0c378b3154c551d0c60c553ebc/database/factories/UserFactory.php#L31"
+      },
+      {
+        "file": "routes/web.php",
+        "lines": "L5-L7",
+        "permalink": "https://github.com/laravel/laravel/blob/f32d7019cbd0ab0c378b3154c551d0c60c553ebc/routes/web.php#L5-L7"
+      }
+    ],
+    "affectedVersion": "Laravel 官方应用骨架（database seeder）",
+    "affectedCommit": "f32d7019cbd0ab0c378b3154c551d0c60c553ebc",
+    "references": [
+      {
+        "title": "laravel/laravel",
+        "url": "https://github.com/laravel/laravel"
+      },
+      {
+        "title": "database/seeders/DatabaseSeeder.php L20-L23",
+        "url": "https://github.com/laravel/laravel/blob/f32d7019cbd0ab0c378b3154c551d0c60c553ebc/database/seeders/DatabaseSeeder.php#L20-L23"
+      },
+      {
+        "title": "database/factories/UserFactory.php L31",
+        "url": "https://github.com/laravel/laravel/blob/f32d7019cbd0ab0c378b3154c551d0c60c553ebc/database/factories/UserFactory.php#L31"
+      },
+      {
+        "title": "routes/web.php L5-L7",
+        "url": "https://github.com/laravel/laravel/blob/f32d7019cbd0ab0c378b3154c551d0c60c553ebc/routes/web.php#L5-L7"
+      }
+    ],
+    "verdict": "dev_only",
+    "cwe": "CWE-521",
     "submitter": "Gh0xE9",
     "issueUrl": null,
     "createdAt": "2026-11-28T08:10:00.000Z",
@@ -343,15 +925,23 @@
     "source": "audit",
     "sourceUrl": "https://github.com/laravel/laravel/blob/f32d7019cbd0ab0c378b3154c551d0c60c553ebc/database/seeders/DatabaseSeeder.php#L20-L23",
     "en": {
-      "title": "Laravel’s db:seed creates a test user whose password is the word “password”",
+      "title": "Test user password created by db:seed in the Laravel application skeleton",
       "product": "Laravel (application skeleton)",
-      "description": "In a newly created Laravel project, DatabaseSeeder creates a Test User with the email test@example.com, and the matching UserFactory sets the password to the word “password”. It looks like a “preset weak-password account”. The user is only created when a developer manually runs `php artisan db:seed`, and it comes from a factory (test-data factory); the skeleton’s routes/web.php contains only a welcome page, with no login entry point at all.",
-      "reproduction": "Look at database/seeders/DatabaseSeeder.php, the password field in database/factories/UserFactory.php, and routes/web.php."
+      "summary": "The official Laravel application skeleton’s database seeder creates a test user whose password is a placeholder value. This is often reported as a default password shipped with the project.",
+      "description": "The official Laravel application skeleton’s database seeder creates a test user whose password is a placeholder value. This is often reported as a default password shipped with the project.",
+      "whyHarmless": [
+        "The seed data is written only when a developer deliberately runs db:seed against a local (or chosen) database.",
+        "The official skeleton does not ship a finished login product; it is a starting point for new projects, not a live system.",
+        "The placeholder password lives in the seeder; it should be replaced or removed before production."
+      ],
+      "oneLiner": "A skeleton that does not even ship a login page, accused of having a default password.",
+      "reproduction": "Read the part of the database seeder that creates the test user, and check whether the skeleton includes a standalone login implementation.",
+      "affectedVersion": "Official Laravel application skeleton (database seeder)"
     }
   },
   {
     "id": "LVE-2026-0011",
-    "title": "新项目的 .env 默认 APP_DEBUG=true——调试模式一开，天下大乱？",
+    "title": "Laravel 应用骨架默认 .env 中的 APP_DEBUG=true",
     "product": "Laravel (应用骨架)",
     "type": "信息泄露",
     "dumbnessScore": 5,
@@ -366,9 +956,60 @@
     },
     "dsPoints": 8,
     "dsOverridden": false,
-    "description": "Laravel 骨架的 .env.example 里写着 APP_ENV=local 和 APP_DEBUG=true，composer 创建项目时会把它复制成 .env。扫描器会报“调试模式开启，可能泄露配置”。但 config/app.php 里 debug 的默认值是 false，.env 本身被 .gitignore 忽略；Laravel 官方文档也明确说：本地开发应设为 true，生产环境必须设为 false。",
-    "reproduction": "看 .env.example 前几行和 config/app.php 的 debug 配置，对照官方文档“Debug Mode”一节。",
+    "summary": "Laravel 官方应用骨架附带的环境变量模板将 APP_DEBUG 设为 true。调试模式开启时，出错会输出详细信息，因此常被报成“调试信息泄露”。",
+    "description": "Laravel 官方应用骨架附带的环境变量模板将 APP_DEBUG 设为 true。调试模式开启时，出错会输出详细信息，因此常被报成“调试信息泄露”。",
+    "whyHarmless": [
+      "这是本地开发默认值，官方部署文档要求在生产环境将 APP_DEBUG 设为 false。",
+      "模板面向刚刚创建的新项目，不是一份生产配置。",
+      "是否泄露详细错误，取决于部署时有没有按文档关闭调试开关。"
+    ],
+    "oneLiner": "新项目默认打开调试，是为了让你看见错误，不是为了让互联网看见错误。",
+    "reproduction": "阅读应用骨架中的 .env 或 .env.example 模板，以及官方部署文档中关于 APP_DEBUG 的说明。",
     "vendorReply": null,
+    "location": {
+      "file": ".env.example",
+      "lines": "L1-L5",
+      "permalink": "https://github.com/laravel/laravel/blob/f32d7019cbd0ab0c378b3154c551d0c60c553ebc/.env.example#L1-L5"
+    },
+    "locations": [
+      {
+        "file": ".env.example",
+        "lines": "L1-L5",
+        "permalink": "https://github.com/laravel/laravel/blob/f32d7019cbd0ab0c378b3154c551d0c60c553ebc/.env.example#L1-L5"
+      },
+      {
+        "file": "config/app.php",
+        "lines": "L42",
+        "permalink": "https://github.com/laravel/laravel/blob/f32d7019cbd0ab0c378b3154c551d0c60c553ebc/config/app.php#L42"
+      },
+      {
+        "file": "composer.json",
+        "lines": "L37-L38",
+        "permalink": "https://github.com/laravel/laravel/blob/f32d7019cbd0ab0c378b3154c551d0c60c553ebc/composer.json#L37-L38"
+      }
+    ],
+    "affectedVersion": "Laravel 官方应用骨架（环境变量模板）",
+    "affectedCommit": "f32d7019cbd0ab0c378b3154c551d0c60c553ebc",
+    "references": [
+      {
+        "title": "laravel/laravel",
+        "url": "https://github.com/laravel/laravel"
+      },
+      {
+        "title": ".env.example L1-L5",
+        "url": "https://github.com/laravel/laravel/blob/f32d7019cbd0ab0c378b3154c551d0c60c553ebc/.env.example#L1-L5"
+      },
+      {
+        "title": "config/app.php L42",
+        "url": "https://github.com/laravel/laravel/blob/f32d7019cbd0ab0c378b3154c551d0c60c553ebc/config/app.php#L42"
+      },
+      {
+        "title": "composer.json L37-L38",
+        "url": "https://github.com/laravel/laravel/blob/f32d7019cbd0ab0c378b3154c551d0c60c553ebc/composer.json#L37-L38"
+      }
+    ],
+    "verdict": "dev_only",
+    "cwe": "CWE-215",
     "submitter": "Gh0xE9",
     "issueUrl": null,
     "createdAt": "2026-11-28T08:11:00.000Z",
@@ -378,15 +1019,23 @@
     "source": "audit",
     "sourceUrl": "https://github.com/laravel/laravel/blob/f32d7019cbd0ab0c378b3154c551d0c60c553ebc/.env.example#L1-L5",
     "en": {
-      "title": "A new project’s .env defaults to APP_DEBUG=true — turn on debug mode and all hell breaks loose?",
+      "title": "APP_DEBUG=true in the default .env of the Laravel application skeleton",
       "product": "Laravel (application skeleton)",
-      "description": "The Laravel skeleton’s .env.example sets APP_ENV=local and APP_DEBUG=true, and Composer copies it to .env when a project is created. A scanner will report “debug mode enabled, configuration may leak”. The default for debug in config/app.php is false, and .env itself is gitignored; Laravel’s official documentation also states clearly that the value should be true for local development and must be false in production.",
-      "reproduction": "Read the first lines of .env.example and the debug setting in config/app.php, and compare with the “Debug Mode” section of the official docs."
+      "summary": "The environment-variable template shipped with the official Laravel application skeleton sets APP_DEBUG to true. With debug mode on, errors emit detailed information, so this is often reported as a debug information leak.",
+      "description": "The environment-variable template shipped with the official Laravel application skeleton sets APP_DEBUG to true. With debug mode on, errors emit detailed information, so this is often reported as a debug information leak.",
+      "whyHarmless": [
+        "This is the local-development default; official deployment docs require APP_DEBUG=false in production.",
+        "The template is for a newly created project, not a production configuration.",
+        "Whether detailed errors are exposed depends on whether the switch is turned off at deploy time, as documented."
+      ],
+      "oneLiner": "New projects enable debug so you can see errors — not so the internet can.",
+      "reproduction": "Read the .env or .env.example template in the skeleton and the official deployment notes on APP_DEBUG.",
+      "affectedVersion": "Official Laravel application skeleton (environment template)"
     }
   },
   {
     "id": "LVE-2026-0012",
-    "title": "startproject 生成的 settings.py：密钥写在文件里，DEBUG 还是 True",
+    "title": "Django startproject 生成的 settings.py 含调试开关与占位密钥",
     "product": "Django",
     "type": "其他",
     "dumbnessScore": 5,
@@ -401,9 +1050,60 @@
     },
     "dsPoints": 8,
     "dsOverridden": false,
-    "description": "Django 生成的新项目 settings.py 里直接写着 SECRET_KEY 并且 DEBUG = True，ALLOWED_HOSTS 为空，像是把所有雷踩了一遍。但模板头部写着“快速入门开发设置——不适合生产”，两个关键项上方也各有一行 SECURITY WARNING；密钥是 startproject 当场随机生成的，并带 insecure 前缀，所以 `check --deploy` 一眼能认出它还没换。全局默认值里 SECRET_KEY 是空字符串，DEBUG 默认为 False。",
-    "reproduction": "看 project_template 的 settings.py-tpl 开头，再看 startproject.py 生成密钥的那一行。",
+    "summary": "django-admin startproject 生成的 settings.py 里，DEBUG 默认为 True，并写有一个占位 SECRET_KEY。这看起来像是“调试模式与硬编码密钥被一并发货”。",
+    "description": "django-admin startproject 生成的 settings.py 里，DEBUG 默认为 True，并写有一个占位 SECRET_KEY。这看起来像是“调试模式与硬编码密钥被一并发货”。",
+    "whyHarmless": [
+      "这是项目生成器为本地开发给出的起点，Django 部署文档要求生产环境关闭 DEBUG 并更换 SECRET_KEY。",
+      "生成出来的密钥是每个新项目各自产生的占位值，用于让开发服务器能启动，不是一份共享的出厂口令。",
+      "在按官方部署清单完成配置之前，不应当把这份 settings 直接暴露到公网。"
+    ],
+    "oneLiner": "项目刚创建出来时，Django 假定你还坐在自己的电脑前。",
+    "reproduction": "阅读 startproject 模板中的 settings.py，以及官方部署检查清单中关于 DEBUG 与 SECRET_KEY 的条目。",
     "vendorReply": null,
+    "location": {
+      "file": "django/conf/project_template/project_name/settings.py-tpl",
+      "lines": "L19-L28",
+      "permalink": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/conf/project_template/project_name/settings.py-tpl#L19-L28"
+    },
+    "locations": [
+      {
+        "file": "django/conf/project_template/project_name/settings.py-tpl",
+        "lines": "L19-L28",
+        "permalink": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/conf/project_template/project_name/settings.py-tpl#L19-L28"
+      },
+      {
+        "file": "django/core/management/commands/startproject.py",
+        "lines": "L19",
+        "permalink": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/core/management/commands/startproject.py#L19"
+      },
+      {
+        "file": "django/conf/global_settings.py",
+        "lines": "L279",
+        "permalink": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/conf/global_settings.py#L279"
+      }
+    ],
+    "affectedVersion": "Django startproject 模板",
+    "affectedCommit": "c896b3e536e55ca6cf55515b236ba11cfda072b0",
+    "references": [
+      {
+        "title": "django/django",
+        "url": "https://github.com/django/django"
+      },
+      {
+        "title": "django/conf/project_template/project_name/settings.py-tpl L19-L28",
+        "url": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/conf/project_template/project_name/settings.py-tpl#L19-L28"
+      },
+      {
+        "title": "django/core/management/commands/startproject.py L19",
+        "url": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/core/management/commands/startproject.py#L19"
+      },
+      {
+        "title": "django/conf/global_settings.py L279",
+        "url": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/conf/global_settings.py#L279"
+      }
+    ],
+    "verdict": "dev_only",
+    "cwe": "CWE-215",
     "submitter": "Gh0xE9",
     "issueUrl": null,
     "createdAt": "2026-11-28T08:12:00.000Z",
@@ -413,15 +1113,23 @@
     "source": "audit",
     "sourceUrl": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/conf/project_template/project_name/settings.py-tpl#L19-L28",
     "en": {
-      "title": "startproject writes a secret key into settings.py, and DEBUG is still True",
+      "title": "settings.py from Django startproject contains DEBUG and a placeholder secret key",
       "product": "Django",
-      "description": "The settings.py that Django generates for a new project writes SECRET_KEY into the file, sets DEBUG = True, and leaves ALLOWED_HOSTS empty — it looks as if every classic pitfall has been hit. The template header says these are quick-start development settings, unsuitable for production, and each of the two key settings has a SECURITY WARNING line above it. The secret is randomly generated at startproject time and given an insecure prefix, so `check --deploy` can tell at a glance that it has not been replaced. In the global defaults, SECRET_KEY is an empty string and DEBUG defaults to False.",
-      "reproduction": "Look at the start of project_template’s settings.py-tpl, and the line in startproject.py that generates the secret."
+      "summary": "The settings.py generated by django-admin startproject defaults DEBUG to True and includes a placeholder SECRET_KEY. That looks like debug mode and a hard-coded secret shipping together.",
+      "description": "The settings.py generated by django-admin startproject defaults DEBUG to True and includes a placeholder SECRET_KEY. That looks like debug mode and a hard-coded secret shipping together.",
+      "whyHarmless": [
+        "This is the project generator’s starting point for local development; Django’s deployment docs require DEBUG off and a fresh SECRET_KEY in production.",
+        "The generated key is a per-project placeholder so the dev server can start, not a shared factory password.",
+        "This settings file should not be exposed to the public internet before the official deployment checklist is completed."
+      ],
+      "oneLiner": "When the project has just been created, Django assumes you are still at your own computer.",
+      "reproduction": "Read settings.py in the startproject template and the official deployment checklist entries for DEBUG and SECRET_KEY.",
+      "affectedVersion": "Django startproject template"
     }
   },
   {
     "id": "LVE-2026-0013",
-    "title": "Django 里有个 MD5PasswordHasher，扫描器：你们居然用 MD5 存密码",
+    "title": "Django 自带的 MD5PasswordHasher",
     "product": "Django",
     "type": "误报",
     "dumbnessScore": 5,
@@ -436,9 +1144,60 @@
     },
     "dsPoints": 9,
     "dsOverridden": false,
-    "description": "django.contrib.auth.hashers 里有一个 MD5PasswordHasher，类的文档字符串自己写着“不推荐”。扫描器看到 hashlib.md5 加 password 就报“弱哈希存密码”。但默认的 PASSWORD_HASHERS 列表不含它，列表第一个是 PBKDF2；它存在是为了兼容旧数据，官方文档里甚至示范如何把旧的 MD5 哈希升级包装成 PBKDF2(MD5(password))。",
-    "reproduction": "看 hashers.py 的 MD5PasswordHasher，对照 global_settings.py 的 PASSWORD_HASHERS，再看 docs/topics/auth/passwords.txt 的迁移示例。",
+    "summary": "Django 源码中包含一个 MD5PasswordHasher。扫描器看到 MD5 与 Password 出现在同一处，常会报“使用弱哈希存储口令”。",
+    "description": "Django 源码中包含一个 MD5PasswordHasher。扫描器看到 MD5 与 Password 出现在同一处，常会报“使用弱哈希存储口令”。",
+    "whyHarmless": [
+      "它是为兼容历史数据保留的可选哈希器，不是新项目的默认口令哈希。",
+      "默认的口令哈希是更现代的算法；只有显式配置才会启用 MD5PasswordHasher。",
+      "文档将它定位为遗留兼容，而不是推荐的存储方案。"
+    ],
+    "oneLiner": "名字里有 MD5，并不等于新用户的口令会被写成 MD5。",
+    "reproduction": "阅读 MD5PasswordHasher 的实现位置，以及默认 PASSWORD_HASHERS 配置和相关文档说明。",
     "vendorReply": null,
+    "location": {
+      "file": "django/contrib/auth/hashers.py",
+      "lines": "L656-L665",
+      "permalink": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/contrib/auth/hashers.py#L656-L665"
+    },
+    "locations": [
+      {
+        "file": "django/contrib/auth/hashers.py",
+        "lines": "L656-L665",
+        "permalink": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/contrib/auth/hashers.py#L656-L665"
+      },
+      {
+        "file": "django/conf/global_settings.py",
+        "lines": "L550-L556",
+        "permalink": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/conf/global_settings.py#L550-L556"
+      },
+      {
+        "file": "docs/topics/auth/passwords.txt",
+        "lines": "L344-L351",
+        "permalink": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/docs/topics/auth/passwords.txt#L344-L351"
+      }
+    ],
+    "affectedVersion": "Django（口令哈希可选实现）",
+    "affectedCommit": "c896b3e536e55ca6cf55515b236ba11cfda072b0",
+    "references": [
+      {
+        "title": "django/django",
+        "url": "https://github.com/django/django"
+      },
+      {
+        "title": "django/contrib/auth/hashers.py L656-L665",
+        "url": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/contrib/auth/hashers.py#L656-L665"
+      },
+      {
+        "title": "django/conf/global_settings.py L550-L556",
+        "url": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/conf/global_settings.py#L550-L556"
+      },
+      {
+        "title": "docs/topics/auth/passwords.txt L344-L351",
+        "url": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/docs/topics/auth/passwords.txt#L344-L351"
+      }
+    ],
+    "verdict": "by_design",
+    "cwe": "CWE-327",
     "submitter": "Gh0xE9",
     "issueUrl": null,
     "createdAt": "2026-11-28T08:13:00.000Z",
@@ -448,15 +1207,23 @@
     "source": "audit",
     "sourceUrl": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/contrib/auth/hashers.py#L656-L665",
     "en": {
-      "title": "Django ships an MD5PasswordHasher, and scanners ask why you store passwords with MD5",
+      "title": "Django’s bundled MD5PasswordHasher",
       "product": "Django",
-      "description": "django.contrib.auth.hashers contains an MD5PasswordHasher whose own docstring says it is “not recommended”. A scanner that sees hashlib.md5 used with a password reports “weak hash for passwords”. The default PASSWORD_HASHERS list does not include it — the first entry is PBKDF2. It exists for compatibility with older data, and the official docs even show how to wrap legacy MD5 hashes as PBKDF2(MD5(password)).",
-      "reproduction": "Look at MD5PasswordHasher in hashers.py, compare PASSWORD_HASHERS in global_settings.py, and see the migration example in docs/topics/auth/passwords.txt."
+      "summary": "Django’s source tree includes an MD5PasswordHasher. Scanners that see MD5 and Password together often report “weak hashing of passwords”.",
+      "description": "Django’s source tree includes an MD5PasswordHasher. Scanners that see MD5 and Password together often report “weak hashing of passwords”.",
+      "whyHarmless": [
+        "It is an optional hasher kept for compatibility with historical data, not the default for new projects.",
+        "The default password hasher is a modern algorithm; MD5PasswordHasher is used only if explicitly configured.",
+        "The documentation presents it as legacy compatibility, not a recommended storage scheme."
+      ],
+      "oneLiner": "Having MD5 in the class name does not mean new users’ passwords are stored with MD5.",
+      "reproduction": "Read the MD5PasswordHasher implementation, the default PASSWORD_HASHERS setting, and the related documentation.",
+      "affectedVersion": "Django (optional password hasher)"
     }
   },
   {
     "id": "LVE-2026-0014",
-    "title": "Django 到处用 md5——但每处都老老实实写着 usedforsecurity=False",
+    "title": "Django 源码中带 usedforsecurity=False 的 MD5 用法",
     "product": "Django",
     "type": "误报",
     "dumbnessScore": 7,
@@ -471,9 +1238,60 @@
     },
     "dsPoints": 12,
     "dsOverridden": false,
-    "description": "Django 的缓存键、ETag、模板片段缓存键里大量使用 md5，扫描器一概报“弱哈希”。但这些调用全部显式传了 usedforsecurity=False，也就是代码在对 Python 和扫描器说“我只拿它做指纹，不是做安全”；哈希的内容是缓存键、响应体指纹，不涉及口令或签名。",
-    "reproduction": "搜索 usedforsecurity=False，看 utils/cache.py 和 core/cache/utils.py。",
+    "summary": "Django 源码多处调用 md5，因此会被报成“使用弱加密算法”。这些调用在 hashlib 上标注了 usedforsecurity=False。",
+    "description": "Django 源码多处调用 md5，因此会被报成“使用弱加密算法”。这些调用在 hashlib 上标注了 usedforsecurity=False。",
+    "whyHarmless": [
+      "这些 MD5 用于缓存键等非安全用途，不用于口令、签名或会话。",
+      "usedforsecurity=False 是 Python 标准库要求的明确声明：这里不用作安全函数。",
+      "把它当作“加密被破解”属于对调用目的的误读。"
+    ],
+    "oneLiner": "连标准库都要求你先承认“我不是在做加密”，扫描器却常常跳过这一参数。",
+    "reproduction": "检索源码中的 md5( 调用，确认均带 usedforsecurity=False，并查看其用于缓存键等场景的上下文。",
     "vendorReply": null,
+    "location": {
+      "file": "django/utils/cache.py",
+      "lines": "L122-L126",
+      "permalink": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/utils/cache.py#L122-L126"
+    },
+    "locations": [
+      {
+        "file": "django/utils/cache.py",
+        "lines": "L122-L126",
+        "permalink": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/utils/cache.py#L122-L126"
+      },
+      {
+        "file": "django/utils/cache.py",
+        "lines": "L354-L368",
+        "permalink": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/utils/cache.py#L354-L368"
+      },
+      {
+        "file": "django/core/cache/utils.py",
+        "lines": "L1-L9",
+        "permalink": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/core/cache/utils.py#L1-L9"
+      }
+    ],
+    "affectedVersion": "Django（非安全用途的摘要）",
+    "affectedCommit": "c896b3e536e55ca6cf55515b236ba11cfda072b0",
+    "references": [
+      {
+        "title": "django/django",
+        "url": "https://github.com/django/django"
+      },
+      {
+        "title": "django/utils/cache.py L122-L126",
+        "url": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/utils/cache.py#L122-L126"
+      },
+      {
+        "title": "django/utils/cache.py L354-L368",
+        "url": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/utils/cache.py#L354-L368"
+      },
+      {
+        "title": "django/core/cache/utils.py L1-L9",
+        "url": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/core/cache/utils.py#L1-L9"
+      }
+    ],
+    "verdict": "false_positive",
+    "cwe": "CWE-327",
     "submitter": "Gh0xE9",
     "issueUrl": null,
     "createdAt": "2026-11-28T08:14:00.000Z",
@@ -483,15 +1301,23 @@
     "source": "audit",
     "sourceUrl": "https://github.com/django/django/blob/c896b3e536e55ca6cf55515b236ba11cfda072b0/django/utils/cache.py#L122-L126",
     "en": {
-      "title": "Django uses md5 all over — and every call honestly sets usedforsecurity=False",
+      "title": "MD5 uses in Django marked usedforsecurity=False",
       "product": "Django",
-      "description": "Django uses md5 extensively for cache keys, ETags and template-fragment cache keys, and scanners report all of them as “weak hashes”. Every one of these calls explicitly passes usedforsecurity=False, which is the code telling Python and the scanner “this is a fingerprint, not a security function”. The hashed material is cache keys and response-body fingerprints, not passwords or signatures.",
-      "reproduction": "Search for usedforsecurity=False, and look at utils/cache.py and core/cache/utils.py."
+      "summary": "Django’s source calls md5 in several places, which gets reported as “use of a weak cryptographic algorithm”. Those calls pass usedforsecurity=False to hashlib.",
+      "description": "Django’s source calls md5 in several places, which gets reported as “use of a weak cryptographic algorithm”. Those calls pass usedforsecurity=False to hashlib.",
+      "whyHarmless": [
+        "These MD5 uses are for non-security purposes such as cache keys, not for passwords, signatures or sessions.",
+        "usedforsecurity=False is an explicit declaration required by the Python standard library: this is not used as a security function.",
+        "Treating it as “broken cryptography” misreads the purpose of the call."
+      ],
+      "oneLiner": "The standard library makes you admit “this is not cryptography”; scanners often skip that argument.",
+      "reproduction": "Search for md5( calls, confirm they pass usedforsecurity=False, and read the surrounding cache-key (or similar) context.",
+      "affectedVersion": "Django (non-security digests)"
     }
   },
   {
     "id": "LVE-2026-0015",
-    "title": "Gin 默认开着 debug 模式，崩溃时把整个调用栈打出来",
+    "title": "Gin 默认 debug 模式下的错误堆栈输出",
     "product": "Gin",
     "type": "信息泄露",
     "dumbnessScore": 6,
@@ -506,9 +1332,69 @@
     },
     "dsPoints": 11,
     "dsOverridden": false,
-    "description": "新建 Gin 引擎默认处于 debug 模式，启动时会打印一段警告，崩溃恢复中间件在 debug 模式下还会把请求头和完整调用栈写到日志里。扫描器会报“泄露堆栈”。但这些输出的目的地是服务端日志（Logger 的 writer），回给客户端的只是一个不带正文的 500；启动警告自己也写着“生产环境请切换到 release 模式”，并给出 GIN_MODE=release 的做法。",
-    "reproduction": "看 mode.go 的默认模式，debug.go 的 debugPrintWARNINGNew，recovery.go 里的日志输出与 defaultHandleRecovery。",
+    "summary": "Gin 在默认的 debug 模式下，处理崩溃时会输出完整调用栈。这看起来像是详细错误信息泄露。",
+    "description": "Gin 在默认的 debug 模式下，处理崩溃时会输出完整调用栈。这看起来像是详细错误信息泄露。",
+    "whyHarmless": [
+      "debug 是本地开发默认模式，框架提供 ReleaseMode 用于生产。",
+      "官方说明要求在生产中切换到 release 模式，以关闭这类调试输出。",
+      "是否对外暴露堆栈，取决于部署时有没有按文档切换模式，而不是框架缺少这一开关。"
+    ],
+    "oneLiner": "框架假定你还在开发；生产模式有专门的一扇门，需要自己走进去。",
+    "reproduction": "阅读 Gin 中默认模式与 ReleaseMode 的定义，以及文档中关于生产环境模式切换的说明。",
     "vendorReply": null,
+    "location": {
+      "file": "debug.go",
+      "lines": "L92-L97",
+      "permalink": "https://github.com/gin-gonic/gin/blob/0f09c3a9b4626d9fe9979cf4d0521d6ae32ab646/debug.go#L92-L97"
+    },
+    "locations": [
+      {
+        "file": "debug.go",
+        "lines": "L92-L97",
+        "permalink": "https://github.com/gin-gonic/gin/blob/0f09c3a9b4626d9fe9979cf4d0521d6ae32ab646/debug.go#L92-L97"
+      },
+      {
+        "file": "recovery.go",
+        "lines": "L69-L78",
+        "permalink": "https://github.com/gin-gonic/gin/blob/0f09c3a9b4626d9fe9979cf4d0521d6ae32ab646/recovery.go#L69-L78"
+      },
+      {
+        "file": "mode.go",
+        "lines": "L48",
+        "permalink": "https://github.com/gin-gonic/gin/blob/0f09c3a9b4626d9fe9979cf4d0521d6ae32ab646/mode.go#L48"
+      },
+      {
+        "file": "recovery.go",
+        "lines": "L109-L115",
+        "permalink": "https://github.com/gin-gonic/gin/blob/0f09c3a9b4626d9fe9979cf4d0521d6ae32ab646/recovery.go#L109-L115"
+      }
+    ],
+    "affectedVersion": "Gin（默认 debug 模式）",
+    "affectedCommit": "0f09c3a9b4626d9fe9979cf4d0521d6ae32ab646",
+    "references": [
+      {
+        "title": "gin-gonic/gin",
+        "url": "https://github.com/gin-gonic/gin"
+      },
+      {
+        "title": "debug.go L92-L97",
+        "url": "https://github.com/gin-gonic/gin/blob/0f09c3a9b4626d9fe9979cf4d0521d6ae32ab646/debug.go#L92-L97"
+      },
+      {
+        "title": "recovery.go L69-L78",
+        "url": "https://github.com/gin-gonic/gin/blob/0f09c3a9b4626d9fe9979cf4d0521d6ae32ab646/recovery.go#L69-L78"
+      },
+      {
+        "title": "mode.go L48",
+        "url": "https://github.com/gin-gonic/gin/blob/0f09c3a9b4626d9fe9979cf4d0521d6ae32ab646/mode.go#L48"
+      },
+      {
+        "title": "recovery.go L109-L115",
+        "url": "https://github.com/gin-gonic/gin/blob/0f09c3a9b4626d9fe9979cf4d0521d6ae32ab646/recovery.go#L109-L115"
+      }
+    ],
+    "verdict": "dev_only",
+    "cwe": "CWE-215",
     "submitter": "Gh0xE9",
     "issueUrl": null,
     "createdAt": "2026-11-28T08:15:00.000Z",
@@ -518,15 +1404,23 @@
     "source": "audit",
     "sourceUrl": "https://github.com/gin-gonic/gin/blob/0f09c3a9b4626d9fe9979cf4d0521d6ae32ab646/debug.go#L92-L97",
     "en": {
-      "title": "Gin runs in debug mode by default and prints the full stack on a crash",
+      "title": "Error stack traces in Gin’s default debug mode",
       "product": "Gin",
-      "description": "A newly created Gin engine starts in debug mode, prints a warning at startup, and in debug mode the recovery middleware also writes request headers and a full stack trace to the log. A scanner will report “stack trace disclosure”. Those messages go to the server-side log (the Logger’s writer); the client only receives a 500 with no body. The startup warning itself says to switch to release mode in production, and shows how to set GIN_MODE=release.",
-      "reproduction": "Look at the default mode in mode.go, debugPrintWARNINGNew in debug.go, and the log output and defaultHandleRecovery in recovery.go."
+      "summary": "In its default debug mode, Gin prints a full stack trace when handling a crash. That looks like a detailed error-information leak.",
+      "description": "In its default debug mode, Gin prints a full stack trace when handling a crash. That looks like a detailed error-information leak.",
+      "whyHarmless": [
+        "Debug is the default for local development; the framework provides ReleaseMode for production.",
+        "Official guidance requires switching to release mode in production, which turns this kind of debug output off.",
+        "Whether a stack trace is exposed depends on whether the mode is switched at deploy time, not on the framework lacking a switch."
+      ],
+      "oneLiner": "The framework assumes you are still developing; production mode is a door you have to walk through.",
+      "reproduction": "Read how the default mode and ReleaseMode are defined in Gin, and the documentation on switching mode for production.",
+      "affectedVersion": "Gin (default debug mode)"
     }
   },
   {
     "id": "LVE-2026-0016",
-    "title": "Gin 的核心里有 unsafe 包——审计工具已经叫来了救护车",
+    "title": "Gin 核心代码中的 unsafe 包引用",
     "product": "Gin",
     "type": "误报",
     "dumbnessScore": 7,
@@ -541,9 +1435,42 @@
     },
     "dsPoints": 12,
     "dsOverridden": false,
-    "description": "internal/bytesconv 里用 unsafe.String、unsafe.StringData 在 string 和 []byte 之间零拷贝转换，扫描器看到 unsafe 就报“不安全的内存操作”。这是一个文档齐全的有意优化，注释里还附了 Go 官方 issue 的链接，并且只是内部包，不对外暴露。",
-    "reproduction": "看 internal/bytesconv/bytesconv.go 的两个函数和上面的注释。",
+    "summary": "Gin 的核心代码引用了 Go 的 unsafe 包。部分审计工具会因此给出“不安全的内存操作”或类似告警。",
+    "description": "Gin 的核心代码引用了 Go 的 unsafe 包。部分审计工具会因此给出“不安全的内存操作”或类似告警。",
+    "whyHarmless": [
+      "Go 的 unsafe 是语言提供的包，用于明确标注的底层优化，不等于存在可被远程触发的内存破坏。",
+      "这里的用法是框架内部的性能实现细节，没有把可被外部输入驱动的越界操作暴露为接口。",
+      "仅因为 import unsafe 就定为漏洞，属于工具规则过宽，而不是发现了一条可利用路径。"
+    ],
+    "oneLiner": "工具看到 unsafe 三个字，就像看到了救护车的警灯。",
+    "reproduction": "阅读 Gin 核心中引用 unsafe 的位置，确认其用于内部优化，而不是处理外部输入的接口。",
     "vendorReply": null,
+    "location": {
+      "file": "internal/bytesconv/bytesconv.go",
+      "lines": "L11-L21",
+      "permalink": "https://github.com/gin-gonic/gin/blob/0f09c3a9b4626d9fe9979cf4d0521d6ae32ab646/internal/bytesconv/bytesconv.go#L11-L21"
+    },
+    "locations": [
+      {
+        "file": "internal/bytesconv/bytesconv.go",
+        "lines": "L11-L21",
+        "permalink": "https://github.com/gin-gonic/gin/blob/0f09c3a9b4626d9fe9979cf4d0521d6ae32ab646/internal/bytesconv/bytesconv.go#L11-L21"
+      }
+    ],
+    "affectedVersion": "Gin（内部实现）",
+    "affectedCommit": "0f09c3a9b4626d9fe9979cf4d0521d6ae32ab646",
+    "references": [
+      {
+        "title": "gin-gonic/gin",
+        "url": "https://github.com/gin-gonic/gin"
+      },
+      {
+        "title": "internal/bytesconv/bytesconv.go L11-L21",
+        "url": "https://github.com/gin-gonic/gin/blob/0f09c3a9b4626d9fe9979cf4d0521d6ae32ab646/internal/bytesconv/bytesconv.go#L11-L21"
+      }
+    ],
+    "verdict": "false_positive",
+    "cwe": null,
     "submitter": "Gh0xE9",
     "issueUrl": null,
     "createdAt": "2026-11-28T08:16:00.000Z",
@@ -553,15 +1480,23 @@
     "source": "audit",
     "sourceUrl": "https://github.com/gin-gonic/gin/blob/0f09c3a9b4626d9fe9979cf4d0521d6ae32ab646/internal/bytesconv/bytesconv.go#L11-L21",
     "en": {
-      "title": "Gin’s core imports unsafe — the audit tool has already called an ambulance",
+      "title": "Use of the unsafe package in Gin’s core",
       "product": "Gin",
-      "description": "internal/bytesconv uses unsafe.String and unsafe.StringData for a zero-copy conversion between string and []byte, so a scanner that sees unsafe reports “unsafe memory operations”. This is a documented, intentional optimisation; the comment even links to a Go project issue, and the package is internal, not part of the public API.",
-      "reproduction": "Look at the two functions in internal/bytesconv/bytesconv.go and the comment above them."
+      "summary": "Gin’s core imports Go’s unsafe package. Some audit tools therefore raise alerts such as “unsafe memory operations”.",
+      "description": "Gin’s core imports Go’s unsafe package. Some audit tools therefore raise alerts such as “unsafe memory operations”.",
+      "whyHarmless": [
+        "Go’s unsafe package exists for explicitly marked low-level optimisations; importing it is not a remotely triggerable memory-corruption bug.",
+        "The uses here are internal performance details and do not expose an input-driven out-of-bounds operation as an API.",
+        "Treating “import unsafe” alone as a vulnerability is an overly broad tool rule, not a finding of an exploitable path."
+      ],
+      "oneLiner": "Some tools see the word unsafe and treat it like a siren.",
+      "reproduction": "Read the sites in Gin’s core that import unsafe, and confirm they are internal optimisations rather than an interface over external input.",
+      "affectedVersion": "Gin (internal implementation)"
     }
   },
   {
     "id": "LVE-2026-0017",
-    "title": "ActiveSupport::Digest 默认用 MD5——Rails：我只拿它算 ETag",
+    "title": "Rails ActiveSupport::Digest 的默认 MD5 摘要",
     "product": "Ruby on Rails",
     "type": "误报",
     "dumbnessScore": 7,
@@ -576,9 +1511,60 @@
     },
     "dsPoints": 12,
     "dsOverridden": false,
-    "description": "ActiveSupport::Digest 在没有额外配置时使用 OpenSSL::Digest::MD5。Rails 官方配置文档对这个选项的定位是“生成非敏感摘要，比如 ETag”；而且新应用在 load_defaults 7.0 起默认已经是 SHA256，MD5 只是不带 load_defaults 的老默认。它不用于口令、签名或会话。",
-    "reproduction": "看 activesupport/lib/active_support/digest.rb，对照 railties 里按版本设置 hash_digest_class 的代码和 guides 里的配置表。",
+    "summary": "ActiveSupport::Digest 在未另行配置时使用 MD5。这会被报成 Rails 使用弱哈希算法。",
+    "description": "ActiveSupport::Digest 在未另行配置时使用 MD5。这会被报成 Rails 使用弱哈希算法。",
+    "whyHarmless": [
+      "官方配置文档写明，该选项用于生成非敏感摘要，例如 ETag 头，不用于口令或签名。",
+      "从 Rails 7.0 的 load_defaults 起，新应用默认已是 SHA256；MD5 只是未加载新默认值时的旧默认。",
+      "把它与口令哈希混为一谈，属于用途误判。"
+    ],
+    "oneLiner": "ETag 用什么摘要，和用户口令用什么摘要，不是同一件事。",
+    "reproduction": "阅读 activesupport 中 Digest 的默认实现，对照 railties 里按版本设置 hash_digest_class 的代码，以及 guides 中的配置说明。",
     "vendorReply": null,
+    "location": {
+      "file": "activesupport/lib/active_support/digest.rb",
+      "lines": "L7-L10",
+      "permalink": "https://github.com/rails/rails/blob/b5c6f8d07f66c2bba56d300057b9497bf55f0877/activesupport/lib/active_support/digest.rb#L7-L10"
+    },
+    "locations": [
+      {
+        "file": "activesupport/lib/active_support/digest.rb",
+        "lines": "L7-L10",
+        "permalink": "https://github.com/rails/rails/blob/b5c6f8d07f66c2bba56d300057b9497bf55f0877/activesupport/lib/active_support/digest.rb#L7-L10"
+      },
+      {
+        "file": "railties/lib/rails/application/configuration.rb",
+        "lines": "L240-L241",
+        "permalink": "https://github.com/rails/rails/blob/b5c6f8d07f66c2bba56d300057b9497bf55f0877/railties/lib/rails/application/configuration.rb#L240-L241"
+      },
+      {
+        "file": "guides/source/configuring.md",
+        "lines": "L3231-L3241",
+        "permalink": "https://github.com/rails/rails/blob/b5c6f8d07f66c2bba56d300057b9497bf55f0877/guides/source/configuring.md#L3231-L3241"
+      }
+    ],
+    "affectedVersion": "Ruby on Rails（非敏感摘要；新应用默认已为 SHA256）",
+    "affectedCommit": "b5c6f8d07f66c2bba56d300057b9497bf55f0877",
+    "references": [
+      {
+        "title": "rails/rails",
+        "url": "https://github.com/rails/rails"
+      },
+      {
+        "title": "activesupport/lib/active_support/digest.rb L7-L10",
+        "url": "https://github.com/rails/rails/blob/b5c6f8d07f66c2bba56d300057b9497bf55f0877/activesupport/lib/active_support/digest.rb#L7-L10"
+      },
+      {
+        "title": "railties/lib/rails/application/configuration.rb L240-L241",
+        "url": "https://github.com/rails/rails/blob/b5c6f8d07f66c2bba56d300057b9497bf55f0877/railties/lib/rails/application/configuration.rb#L240-L241"
+      },
+      {
+        "title": "guides/source/configuring.md L3231-L3241",
+        "url": "https://github.com/rails/rails/blob/b5c6f8d07f66c2bba56d300057b9497bf55f0877/guides/source/configuring.md#L3231-L3241"
+      }
+    ],
+    "verdict": "by_design",
+    "cwe": "CWE-327",
     "submitter": "Gh0xE9",
     "issueUrl": null,
     "createdAt": "2026-11-28T08:17:00.000Z",
@@ -588,15 +1574,23 @@
     "source": "audit",
     "sourceUrl": "https://github.com/rails/rails/blob/b5c6f8d07f66c2bba56d300057b9497bf55f0877/activesupport/lib/active_support/digest.rb#L7-L10",
     "en": {
-      "title": "ActiveSupport::Digest defaults to MD5 — Rails: we only use it for ETags",
+      "title": "Default MD5 digest in Rails ActiveSupport::Digest",
       "product": "Ruby on Rails",
-      "description": "ActiveSupport::Digest uses OpenSSL::Digest::MD5 when nothing else is configured. Rails’ official configuration guide describes this option as generating non-sensitive digests, such as the ETag header. New applications that load_defaults 7.0 or later already default to SHA256; MD5 is only the legacy default without load_defaults. It is not used for passwords, signatures or sessions.",
-      "reproduction": "Look at activesupport/lib/active_support/digest.rb, the versioned hash_digest_class assignments in railties, and the configuration table in the guides."
+      "summary": "ActiveSupport::Digest uses MD5 when no other digest is configured. This is reported as Rails using a weak hash algorithm.",
+      "description": "ActiveSupport::Digest uses MD5 when no other digest is configured. This is reported as Rails using a weak hash algorithm.",
+      "whyHarmless": [
+        "Official configuration docs state this option is for non-sensitive digests such as the ETag header, not for passwords or signatures.",
+        "From Rails 7.0 load_defaults onward, new applications default to SHA256; MD5 is only the legacy default when those defaults are not loaded.",
+        "Conflating this with password hashing is a mistake about purpose."
+      ],
+      "oneLiner": "The digest used for an ETag is not the digest used for a user password.",
+      "reproduction": "Read the default Digest implementation in activesupport, the versioned hash_digest_class setup in railties, and the configuration guide.",
+      "affectedVersion": "Ruby on Rails (non-sensitive digests; new apps default to SHA256)"
     }
   },
   {
     "id": "LVE-2026-0018",
-    "title": "路由可视化工具里既有 IO.popen 又有 rand——一次命中“命令执行”和“弱随机数”",
+    "title": "Rails 路由可视化工具中的 IO.popen 与 rand",
     "product": "Ruby on Rails",
     "type": "误报",
     "dumbnessScore": 10,
@@ -611,9 +1605,60 @@
     },
     "dsPoints": 20,
     "dsOverridden": false,
-    "description": "ActionDispatch::Journey 的路由状态机可视化代码里，to_svg 调用 IO.popen(\"dot -Tsvg\")，另一处用 rand(100) 给演示用的路径参数造数字。扫描器会同时报“命令执行”和“不安全随机数”。实际上命令是写死的常量字符串（调用 Graphviz 的 dot 画图），rand 只用来生成示意用的假路径；入口 visualizer 方法在 actionpack 和 railties 的 lib 里没有任何调用方，只有开发者手动调用才会用到。",
-    "reproduction": "看 journey/gtg/transition_table.rb 的 to_svg 和 visualizer，以及 journey/routes.rb 的 visualizer。",
+    "summary": "ActionDispatch::Journey 的路由状态机可视化代码中，to_svg 调用 IO.popen，另有一处使用 rand 生成示意用的路径参数。扫描器常同时报“命令执行”和“不安全随机数”。",
+    "description": "ActionDispatch::Journey 的路由状态机可视化代码中，to_svg 调用 IO.popen，另有一处使用 rand 生成示意用的路径参数。扫描器常同时报“命令执行”和“不安全随机数”。",
+    "whyHarmless": [
+      "IO.popen 的命令是写死的常量字符串，用于调用 Graphviz 的 dot 生成示意图，不拼接外部输入。",
+      "rand 只用于生成演示用的假路径参数，不用于安全令牌或密钥。",
+      "visualizer 入口在 actionpack 与 railties 的库代码中没有自动调用方，只有开发者主动调用时才会执行。"
+    ],
+    "oneLiner": "一条画拓扑图的常量和一个演示用随机数，被打包成了“命令执行 + 弱随机”。",
+    "reproduction": "阅读 journey/gtg/transition_table.rb 中的 to_svg 与 visualizer，以及 journey/routes.rb 中的 visualizer；并确认库代码中没有自动调用点。",
     "vendorReply": null,
+    "location": {
+      "file": "actionpack/lib/action_dispatch/journey/gtg/transition_table.rb",
+      "lines": "L115-L120",
+      "permalink": "https://github.com/rails/rails/blob/b5c6f8d07f66c2bba56d300057b9497bf55f0877/actionpack/lib/action_dispatch/journey/gtg/transition_table.rb#L115-L120"
+    },
+    "locations": [
+      {
+        "file": "actionpack/lib/action_dispatch/journey/gtg/transition_table.rb",
+        "lines": "L115-L120",
+        "permalink": "https://github.com/rails/rails/blob/b5c6f8d07f66c2bba56d300057b9497bf55f0877/actionpack/lib/action_dispatch/journey/gtg/transition_table.rb#L115-L120"
+      },
+      {
+        "file": "actionpack/lib/action_dispatch/journey/gtg/transition_table.rb",
+        "lines": "L132-L138",
+        "permalink": "https://github.com/rails/rails/blob/b5c6f8d07f66c2bba56d300057b9497bf55f0877/actionpack/lib/action_dispatch/journey/gtg/transition_table.rb#L132-L138"
+      },
+      {
+        "file": "actionpack/lib/action_dispatch/journey/routes.rb",
+        "lines": "L112-L117",
+        "permalink": "https://github.com/rails/rails/blob/b5c6f8d07f66c2bba56d300057b9497bf55f0877/actionpack/lib/action_dispatch/journey/routes.rb#L112-L117"
+      }
+    ],
+    "affectedVersion": "Ruby on Rails（路由可视化辅助代码，需手动调用）",
+    "affectedCommit": "b5c6f8d07f66c2bba56d300057b9497bf55f0877",
+    "references": [
+      {
+        "title": "rails/rails",
+        "url": "https://github.com/rails/rails"
+      },
+      {
+        "title": "actionpack/lib/action_dispatch/journey/gtg/transition_table.rb L115-L120",
+        "url": "https://github.com/rails/rails/blob/b5c6f8d07f66c2bba56d300057b9497bf55f0877/actionpack/lib/action_dispatch/journey/gtg/transition_table.rb#L115-L120"
+      },
+      {
+        "title": "actionpack/lib/action_dispatch/journey/gtg/transition_table.rb L132-L138",
+        "url": "https://github.com/rails/rails/blob/b5c6f8d07f66c2bba56d300057b9497bf55f0877/actionpack/lib/action_dispatch/journey/gtg/transition_table.rb#L132-L138"
+      },
+      {
+        "title": "actionpack/lib/action_dispatch/journey/routes.rb L112-L117",
+        "url": "https://github.com/rails/rails/blob/b5c6f8d07f66c2bba56d300057b9497bf55f0877/actionpack/lib/action_dispatch/journey/routes.rb#L112-L117"
+      }
+    ],
+    "verdict": "false_positive",
+    "cwe": "CWE-78",
     "submitter": "Gh0xE9",
     "issueUrl": null,
     "createdAt": "2026-11-28T08:18:00.000Z",
@@ -623,10 +1668,18 @@
     "source": "audit",
     "sourceUrl": "https://github.com/rails/rails/blob/b5c6f8d07f66c2bba56d300057b9497bf55f0877/actionpack/lib/action_dispatch/journey/gtg/transition_table.rb#L115-L120",
     "en": {
-      "title": "The route visualizer has both IO.popen and rand — “command execution” and “weak RNG” in one hit",
+      "title": "IO.popen and rand in the Rails routing visualizer",
       "product": "Ruby on Rails",
-      "description": "In ActionDispatch::Journey’s route-state-machine visualizer, to_svg calls IO.popen with a fixed Graphviz command, and another spot uses rand(100) to invent numbers for demo path parameters. A scanner will report both “command execution” and “insecure randomness”. The command is a constant string (invoking Graphviz’s dot to draw a graph); rand is only used to build illustrative fake paths. The visualizer entry point has no callers inside actionpack or railties library code — it is only reached if a developer invokes it by hand.",
-      "reproduction": "Look at to_svg and visualizer in journey/gtg/transition_table.rb, and visualizer in journey/routes.rb."
+      "summary": "In ActionDispatch::Journey’s routing-state-machine visualizer, to_svg calls IO.popen, and another site uses rand to build illustrative path parameters. Scanners often report both command execution and insecure randomness.",
+      "description": "In ActionDispatch::Journey’s routing-state-machine visualizer, to_svg calls IO.popen, and another site uses rand to build illustrative path parameters. Scanners often report both command execution and insecure randomness.",
+      "whyHarmless": [
+        "The IO.popen command is a hard-coded constant that invokes Graphviz’s dot to draw a diagram; it does not interpolate external input.",
+        "rand is only used to invent illustrative fake path parameters, not security tokens or keys.",
+        "The visualizer entry point has no automatic callers in actionpack or railties library code; it runs only when a developer invokes it."
+      ],
+      "oneLiner": "A constant that draws a topology graph and a demo random number, packaged as “command execution plus weak randomness”.",
+      "reproduction": "Read to_svg and visualizer in journey/gtg/transition_table.rb, visualizer in journey/routes.rb, and confirm there is no automatic call site in library code.",
+      "affectedVersion": "Ruby on Rails (routing visualizer helpers, invoked manually)"
     }
   }
 ]

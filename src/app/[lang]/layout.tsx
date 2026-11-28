@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 import { Footer } from "@/components/Footer";
 import { SiteHeader } from "@/components/SiteHeader";
+import { ThemeSync } from "@/components/ThemeSync";
 import { HTML_LANG, LOCALES, OG_LOCALE, alternates, getDict, isLocale, lp } from "@/lib/i18n";
 import { siteUrl } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
@@ -52,6 +53,7 @@ export default async function RootLayout({ children, params }: { children: React
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="flex min-h-screen flex-col">
+        <ThemeSync />
         <a href="#main" className="skip-link">{d.a11y.skip}</a>
         <div className="border-b border-amber/25 bg-amber/10">
           <p className="shell py-2 text-center text-[11px] leading-snug text-amber sm:text-xs">

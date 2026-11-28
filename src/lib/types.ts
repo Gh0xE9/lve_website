@@ -29,9 +29,42 @@ export const TYPE_EN: Record<VulnType, string> = {
 export interface VulnTranslation {
   title?: string;
   product?: string;
+  summary?: string;
   description?: string;
+  whyHarmless?: string[];
+  oneLiner?: string;
   reproduction?: string;
   vendorReply?: string;
+  affectedVersion?: string;
+}
+
+/** 结论标签：让人一眼看出“这是个漏洞，但没有实际危害”。 */
+export const VERDICTS = ["not_exploitable", "docs_only", "dev_only", "false_positive", "by_design"] as const;
+export type Verdict = (typeof VERDICTS)[number];
+
+export const VERDICT_ZH: Record<Verdict, string> = {
+  not_exploitable: "无实际危害",
+  docs_only: "仅见于文档",
+  dev_only: "仅开发 / 示例",
+  false_positive: "误报",
+  by_design: "设计如此",
+};
+export const VERDICT_EN: Record<Verdict, string> = {
+  not_exploitable: "Not exploitable in practice",
+  docs_only: "Documentation only",
+  dev_only: "Development / sample only",
+  false_positive: "False positive",
+  by_design: "By design",
+};
+
+export interface VulnLocation {
+  file: string;
+  lines: string | null;
+  permalink: string;
+}
+export interface VulnReference {
+  title: string;
+  url: string;
 }
 
 export interface Vulnerability {
@@ -71,6 +104,26 @@ export interface Vulnerability {
   source: "issue" | "audit";
   /** 源码 permalink（审计条目指向精确到 commit 的 GitHub 文件位置）；Issue 同步条目为 null */
   sourceUrl: string | null;
+  /** 正式概述：看起来像什么问题（不含玩笑） */
+  summary: string;
+  /** 为何不构成实际危害，分条列出 */
+  whyHarmless: string[];
+  /** 主要代码位置 */
+  location: VulnLocation | null;
+  /** 全部相关位置（含主要位置） */
+  locations: VulnLocation[];
+  /** 影响范围的文字说明，例如“官方 Compose 快速上手（文档）” */
+  affectedVersion: string | null;
+  /** 核实时使用的上游 commit（完整 SHA），没有则为 null */
+  affectedCommit: string | null;
+  /** 参考链接（源码 permalink、官方文档等） */
+  references: VulnReference[];
+  /** 一眼可见的结论 */
+  verdict: Verdict;
+  /** 一句玩笑，只出现在详情页标题下，不进入标题和列表 */
+  oneLiner: string;
+  /** 扫描器可能对上的 CWE 编号（不是官方 NVD 映射），没有则为 null */
+  cwe: string | null;
   /** 可选的英文译文，仅用于展示 */
   en?: VulnTranslation;
 }

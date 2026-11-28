@@ -3,7 +3,7 @@ import { getDict } from "./i18n";
 import { dsMeta } from "./ds";
 import type { Level, Metric, MetricKey } from "./scoring";
 import { METRICS } from "./scoring";
-import { TYPE_EN, type VulnType, type Vulnerability } from "./types";
+import { TYPE_EN, VERDICT_EN, VERDICT_ZH, type Verdict, type VulnType, type Vulnerability } from "./types";
 
 export function typeLabel(type: string, lang: Locale): string {
   return lang === "en" ? TYPE_EN[type as VulnType] ?? type : type;
@@ -17,9 +17,13 @@ export function localizeVuln(v: Vulnerability, lang: Locale): Vulnerability {
     ...v,
     title: e.title ?? v.title,
     product: e.product ?? v.product,
-    description: e.description ?? v.description,
+    summary: e.summary ?? v.summary,
+    description: e.description ?? e.summary ?? v.description,
+    whyHarmless: e.whyHarmless ?? v.whyHarmless,
+    oneLiner: e.oneLiner ?? v.oneLiner,
     reproduction: e.reproduction ?? v.reproduction,
     vendorReply: e.vendorReply ?? v.vendorReply,
+    affectedVersion: e.affectedVersion ?? v.affectedVersion,
   };
 }
 
@@ -47,4 +51,9 @@ export function locMetric(m: Metric, lang: Locale): LocMetric {
 
 export function locMetrics(lang: Locale): LocMetric[] {
   return METRICS.map((m) => locMetric(m, lang));
+}
+
+export function verdictLabel(verdict: Verdict | string, lang: Locale): string {
+  const v = verdict as Verdict;
+  return lang === "en" ? (VERDICT_EN[v] ?? verdict) : (VERDICT_ZH[v] ?? verdict);
 }

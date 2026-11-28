@@ -29,11 +29,11 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
   return (
     <div className="space-y-10">
-      <section aria-labelledby="hero-title" className="hero px-6 py-7 sm:px-10 sm:py-9">
+      <section aria-labelledby="hero-title" className="hero hero-with-tiles px-6 py-7 sm:px-10 sm:py-9">
         <div className="hero-shapes" aria-hidden="true"><i /><i /><i /><i /></div>
-        <div className="grid gap-7 lg:grid-cols-[1.35fr_1fr] lg:items-center">
+        <div className="hero-content grid gap-7 lg:grid-cols-[1.35fr_1fr] lg:items-center">
           <div>
-            <p className="eyebrow">{t.eyebrow}</p>
+            <p className="eyebrow" lang="en">{t.eyebrow}</p>
             <h1 id="hero-title" className="mt-2 text-3xl font-extrabold tracking-tight sm:text-[2.6rem] sm:leading-[1.1]">
               LVE <span className="text-[#7ff0d2]">{t.title}</span>
             </h1>
@@ -58,8 +58,9 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               </p>
               <p className="mt-1 text-2xl font-extrabold leading-none sm:text-3xl">{dumb ? `DS ${dumb.dumbnessScore}` : "—"}</p>
               {dumb && (
-                <Link href={lp(lang, `/vulns/${dumb.id}`)} title={dumb.title} className="mt-1.5 block truncate text-xs text-white/75 no-underline hover:text-white">
-                  {dumb.title}
+                <Link href={lp(lang, `/vulns/${dumb.id}`)} title={`${dumb.id} ${dumb.title}`} className="mt-1.5 block text-xs text-white/75 no-underline hover:text-white">
+                  <span className="block font-mono">{dumb.id}</span>
+                  <span className="line-clamp-2 leading-snug">{dumb.title}</span>
                 </Link>
               )}
             </div>
@@ -67,10 +68,10 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,24%)]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(19rem,24%)]">
         <section aria-labelledby="latest-title" className="panel min-w-0 self-start">
           <div className="panel-title">
-            <h2 id="latest-title" className="text-inherit">{t.latest} <small className="ml-1">· {t.latestEn}</small></h2>
+            <h2 id="latest-title" className="text-inherit">{t.latest}{t.latestEn ? <> <small className="ml-1" lang="en">· {t.latestEn}</small></> : null}</h2>
             {stats.total > 0 && <Link href={lp(lang, "/vulns")} className="text-xs font-medium text-neon no-underline hover:underline">{fmt(d.common.viewAll, { n: stats.total })}</Link>}
           </div>
           {latest.length === 0 ? (

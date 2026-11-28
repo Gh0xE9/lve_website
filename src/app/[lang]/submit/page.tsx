@@ -28,6 +28,7 @@ export default async function SubmitPage({ params }: { params: Promise<{ lang: s
     <div className="prose-lve space-y-10">
       <header className="hero px-6 py-8 sm:px-10 sm:py-10">
         <div className="hero-shapes" aria-hidden="true"><i /><i /><i /><i /></div>
+        <div className="hero-content">
         <p className="eyebrow">{t.eyebrow}</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{t.title}</h1>
         <p className="mt-3 max-w-3xl text-sm leading-7 text-white/80 sm:text-base">{t.intro}</p>
@@ -35,6 +36,7 @@ export default async function SubmitPage({ params }: { params: Promise<{ lang: s
           <ExternalLink href={SUBMIT_URL} className="btn-on-hero">{t.open} ↗</ExternalLink>
           <Link href={lp(lang, "/scoring")} className="btn-hero">{t.toScoring} (DS v{DS_VERSION})</Link>
           <Link href={lp(lang, "/about") + "#criteria"} className="btn-hero">{t.criteria}</Link>
+        </div>
         </div>
       </header>
 
@@ -59,7 +61,7 @@ export default async function SubmitPage({ params }: { params: Promise<{ lang: s
       </section>
 
       <section className="panel" aria-labelledby="fields">
-        <h2 id="fields" className="panel-title"><span>{t.fieldsTitle}</span><small>{t.fieldsEn}</small></h2>
+        <h2 id="fields" className="panel-title"><span>{t.fieldsTitle}</span>{t.fieldsEn ? <small>{t.fieldsEn}</small> : null}</h2>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[34rem] border-collapse text-left text-sm">
             <thead>
