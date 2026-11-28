@@ -8,6 +8,7 @@ import { HTML_LANG, LOCALES, OG_LOCALE, alternates, getDict, isLocale, lp } from
 import { siteUrl } from "@/lib/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import Link from "next/link";
+import { LocaleProvider } from "@/components/LocaleProvider";
 
 export const dynamicParams = false;
 
@@ -53,6 +54,7 @@ export default async function RootLayout({ children, params }: { children: React
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="flex min-h-screen flex-col">
+        <LocaleProvider lang={lang}>
         <ThemeSync />
         <a href="#main" className="skip-link">{d.a11y.skip}</a>
         <div className="border-b border-amber/25 bg-amber/10">
@@ -66,6 +68,7 @@ export default async function RootLayout({ children, params }: { children: React
           {children}
         </main>
         <Footer lang={lang} />
+        </LocaleProvider>
       </body>
     </html>
   );
