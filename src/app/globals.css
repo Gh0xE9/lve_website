@@ -10,6 +10,8 @@
   --color-muted: #87988f;
   --color-neon: #3dff8b;
   --color-neon-dim: #1f9a54;
+  --color-neon-hover: #7dffb2;
+  --color-on-neon: #04120a;
   --color-amber: #ffb020;
   --color-ds-gray: #9aa5a0;
   --color-ds-yellow: #f2d13b;
@@ -19,8 +21,63 @@
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
 }
 
-html {
+:root,
+html[data-theme="dark"] {
   color-scheme: dark;
+  --grid-glow: rgba(61, 255, 139, 0.07);
+  --grid-line: rgba(61, 255, 139, 0.025);
+  --selection: rgba(61, 255, 139, 0.3);
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #f5f7f4;
+  --color-panel: #ffffff;
+  --color-panel-2: #eef1ec;
+  --color-line: #d4ddd6;
+  --color-line-2: #bcc8c0;
+  --color-fg: #1a221e;
+  --color-muted: #4e5d56;
+  --color-neon: #0b7a3c;
+  --color-neon-dim: #0a6b35;
+  --color-neon-hover: #0e8d46;
+  --color-on-neon: #ffffff;
+  --color-amber: #8a5300;
+  --color-ds-gray: #4a5550;
+  --color-ds-yellow: #8a6800;
+  --color-ds-orange: #c04e00;
+  --color-ds-red: #c91c30;
+  --grid-glow: rgba(11, 122, 60, 0.05);
+  --grid-line: rgba(11, 122, 60, 0.07);
+  --selection: rgba(11, 122, 60, 0.22);
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-theme="dark"]) {
+    color-scheme: light;
+    --color-bg: #f5f7f4;
+    --color-panel: #ffffff;
+    --color-panel-2: #eef1ec;
+    --color-line: #d4ddd6;
+    --color-line-2: #bcc8c0;
+    --color-fg: #1a221e;
+    --color-muted: #4e5d56;
+    --color-neon: #0b7a3c;
+    --color-neon-dim: #0a6b35;
+    --color-neon-hover: #0e8d46;
+    --color-on-neon: #ffffff;
+    --color-amber: #8a5300;
+    --color-ds-gray: #4a5550;
+    --color-ds-yellow: #8a6800;
+    --color-ds-orange: #c04e00;
+    --color-ds-red: #c91c30;
+    --grid-glow: rgba(11, 122, 60, 0.05);
+    --grid-line: rgba(11, 122, 60, 0.07);
+    --selection: rgba(11, 122, 60, 0.22);
+  }
+}
+
+html {
   scroll-behavior: smooth;
 }
 
@@ -31,15 +88,15 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   background-image:
-    radial-gradient(1200px 500px at 85% -10%, rgba(61, 255, 139, 0.07), transparent 60%),
-    linear-gradient(rgba(61, 255, 139, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(61, 255, 139, 0.025) 1px, transparent 1px);
+    radial-gradient(1200px 500px at 85% -10%, var(--grid-glow), transparent 60%),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: auto, 40px 40px, 40px 40px;
   background-attachment: fixed;
 }
 
 ::selection {
-  background: rgba(61, 255, 139, 0.3);
+  background: var(--selection);
 }
 
 a {
@@ -58,13 +115,30 @@ a {
   top: 0;
   z-index: 100;
   background: var(--color-neon);
-  color: #04120a;
+  color: var(--color-on-neon);
   padding: 0.5rem 1rem;
   font-family: var(--font-mono);
 }
 .skip-link:focus {
   left: 0.5rem;
   top: 0.5rem;
+}
+
+.brand-mark {
+  box-shadow: 0 0 14px var(--grid-glow);
+}
+html[data-theme="light"] .brand-mark {
+  box-shadow: none;
+}
+
+.theme-icon-moon {
+  display: none;
+}
+html[data-theme="light"] .theme-icon-sun {
+  display: none;
+}
+html[data-theme="light"] .theme-icon-moon {
+  display: block;
 }
 
 @layer components {
@@ -78,10 +152,10 @@ a {
     @apply font-mono text-[11px] uppercase tracking-widest text-muted;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 border px-4 py-2 font-mono text-sm font-semibold no-underline transition-colors border-neon bg-neon text-[#04120a] hover:bg-[#7dffb2];
+    @apply inline-flex items-center justify-center gap-2 border border-neon bg-neon px-4 py-2 font-mono text-sm font-semibold text-on-neon no-underline transition-colors hover:bg-neon-hover;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 border px-4 py-2 font-mono text-sm font-semibold no-underline transition-colors border-line-2 bg-transparent text-fg hover:border-neon hover:text-neon;
+    @apply inline-flex items-center justify-center gap-2 border border-line-2 bg-transparent px-4 py-2 font-mono text-sm font-semibold text-fg no-underline transition-colors hover:border-neon hover:text-neon;
   }
   .prose-lve p {
     @apply mb-3 text-[15px] leading-7 text-fg/90;

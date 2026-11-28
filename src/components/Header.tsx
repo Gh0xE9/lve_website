@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SITE_NAME, SITE_SUBTITLE, SUBMIT_URL } from "@/lib/site";
 import { ExternalLink } from "./ExternalLink";
 import { NavLinks } from "./NavLinks";
+import { ThemeToggle } from "./ThemeToggle";
 
 
 export function Header() {
@@ -17,7 +18,7 @@ export function Header() {
         <Link href="/" className="flex items-center gap-3 no-underline" aria-label="LVE 弱智洞收录中心 首页">
           <span
             aria-hidden="true"
-            className="grid h-10 w-10 place-items-center border-2 border-neon font-mono text-base font-black tracking-tighter text-neon shadow-[0_0_14px_rgba(61,255,139,0.35)]"
+            className="brand-mark grid h-10 w-10 place-items-center border-2 border-neon font-mono text-base font-black tracking-tighter text-neon"
           >
             LVE
           </span>
@@ -36,14 +37,17 @@ export function Header() {
             placeholder="搜索编号 / 产品 / 关键词"
             className="min-w-0 flex-1 border border-line-2 bg-panel px-3 py-2 font-mono text-sm text-fg placeholder:text-muted/70 focus:border-neon focus:outline-none"
           />
-          <button type="submit" className="border border-l-0 border-line-2 bg-panel-2 px-3 font-mono text-sm text-neon hover:bg-neon hover:text-[#04120a]">
+          <button type="submit" className="border border-l-0 border-line-2 bg-panel-2 px-3 font-mono text-sm text-neon hover:bg-neon hover:text-on-neon">
             搜索
           </button>
         </form>
 
-        <ExternalLink href={SUBMIT_URL} className="btn-primary ml-auto px-3! py-1.5! text-xs! sm:px-4! sm:py-2! sm:text-sm!">
-          + 提交漏洞
-        </ExternalLink>
+        <div className="ml-auto flex items-center gap-2">
+          <ThemeToggle />
+          <ExternalLink href={SUBMIT_URL} className="btn-primary px-3! py-1.5! text-xs! sm:px-4! sm:py-2! sm:text-sm!">
+            + 提交漏洞
+          </ExternalLink>
+        </div>
       </div>
       <nav aria-label="主导航" className="border-t border-line bg-panel/60">
         <NavLinks />
