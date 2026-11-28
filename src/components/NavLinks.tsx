@@ -4,11 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const NAV = [
-  { href: "/", label: "首页" },
-  { href: "/vulns", label: "漏洞库" },
-  { href: "/hall-of-fame", label: "名人堂" },
-  { href: "/submit", label: "提交指南" },
-  { href: "/about", label: "关于" },
+  { href: "/", label: "首页", short: "首页" },
+  { href: "/vulns", label: "漏洞库", short: "漏洞库" },
+  { href: "/hall-of-fame", label: "名人堂", short: "名人堂" },
+  { href: "/scoring", label: "评分标准", short: "评分" },
+  { href: "/submit", label: "提交规范", short: "提交" },
+  { href: "/about", label: "关于", short: "关于" },
 ];
 
 export function NavLinks() {
@@ -26,7 +27,8 @@ export function NavLinks() {
                 active ? "border-neon text-neon" : "border-transparent text-muted"
               }`}
             >
-              {n.label}
+              <span className="sm:hidden">{n.short}</span>
+              <span className="hidden sm:inline">{n.label}</span>
             </Link>
           </li>
         );

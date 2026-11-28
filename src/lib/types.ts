@@ -1,3 +1,5 @@
+import type { DsMetrics } from "./scoring";
+
 export const VULN_TYPES = [
   "默认密码",
   "弱口令",
@@ -17,8 +19,16 @@ export interface Vulnerability {
   title: string;
   product: string;
   type: VulnType;
-  /** Dumbness Score, 1-10 */
+  /** Dumbness Score, 1-10（由六项指标按公式计算；维护者可用 ds:N 标签人工覆盖） */
   dumbnessScore: number;
+  /** DS 向量，如 DS:1.0/PR:A/IM:N/EX:D/PB:F/VB:W/FP:R；旧格式条目为 null */
+  dsVector: string | null;
+  /** 六项指标的等级代码；旧格式条目为 null */
+  metrics: DsMetrics | null;
+  /** 六项指标的弱智分合计 S；旧格式条目为 null */
+  dsPoints: number | null;
+  /** 最终 DS 是否被维护者人工覆盖 */
+  dsOverridden: boolean;
   description: string;
   reproduction: string | null;
   vendorReply: string | null;

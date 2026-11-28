@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DsBadge, DsMeter } from "@/components/DsBadge";
+import { DsBreakdown } from "@/components/DsBreakdown";
 import { ExternalLink } from "@/components/ExternalLink";
 import { ExampleTag, TypeTag } from "@/components/TypeTag";
 import { dsMeta } from "@/lib/ds";
+import { MAX_POINTS } from "@/lib/scoring";
 import { SUBMIT_URL } from "@/lib/site";
 import { formatDate, getAllVulns, getVuln } from "@/lib/vulns";
 
@@ -73,6 +75,12 @@ export default async function VulnPage({ params }: { params: Promise<{ id: strin
         </div>
         <h1 className="mt-3 text-xl font-bold leading-snug text-fg sm:text-2xl">{v.title}</h1>
         <p className="mt-1 text-sm text-muted">{v.product}</p>
+        {v.dsVector && (
+          <p className="mt-3 font-mono text-xs text-muted">
+            <span className="mr-2 uppercase tracking-widest">DS Vector</span>
+            <code className="break-all border border-line-2 bg-panel-2 px-2 py-1 text-fg">{v.dsVector}</code>
+          </p>
+        )}
       </header>
 
       {v.example && (
@@ -87,6 +95,8 @@ export default async function VulnPage({ params }: { params: Promise<{ id: strin
             <h2 id="d-desc" className="panel-title">描述 · Description</h2>
             <p className="measure whitespace-pre-wrap break-words px-4 py-4 text-[15px] leading-7">{v.description}</p>
           </section>
+
+          <DsBreakdown v={v} />
 
           <section className="panel" aria-labelledby="d-repro">
             <h2 id="d-repro" className="panel-title">复现思路 · Reproduction</h2>
@@ -128,6 +138,12 @@ export default async function VulnPage({ params }: { params: Promise<{ id: strin
                 </div>
                 <div className="mt-2"><DsMeter score={v.dumbnessScore} /></div>
               </Meta>
+              {v.dsVector && (
+                <Meta k="DS 向量">
+                  <code className="break-all font-mono text-xs">{v.dsVector}</code>
+                  <div className="mt-1 font-mono text-xs text-muted">S = {v.dsPoints} / {MAX_POINTS}{v.dsOverridden ? " · 人工调整" : ""}</div>
+                </Meta>
+              )}
               <Meta k="提交者">
                 {v.example ? (
                   <span className="font-mono">{v.submitter}</span>

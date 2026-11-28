@@ -50,12 +50,12 @@ export default function AboutPage() {
             <li>真实凭据、密钥、个人信息、内部地址、未公开资产，或任何敏感数据。</li>
             <li>人身攻击、编造的指控，或与技术行为无关的内容。</li>
           </ol>
-          <p className="mt-4 font-semibold text-fg">DS（Dumbness Score，弱智指数）参考：</p>
+          <p className="mt-4 font-semibold text-fg">DS（Dumbness Score，弱智指数）：</p>
+          <p>
+            DS 由六项指标按固定公式计算，范围 1–10，越高越没价值。详见 <Link href="/scoring">评分标准</Link>；提交要求见 <Link href="/submit">提交规范</Link>。
+          </p>
           <ul>
-            <li><span className="font-mono text-ds-gray">1–3 轻度</span>：有点弱智，但可以理解。</li>
-            <li><span className="font-mono text-ds-yellow">4–6 中度</span>：让人皱眉。</li>
-            <li><span className="font-mono text-ds-orange">7–8 重度</span>：需要认真解释为什么是“洞”。</li>
-            <li><span className="font-mono text-ds-red">9–10 离谱</span>：已经不是洞，是行为艺术。</li>
+            <li><span className="font-mono text-ds-gray">1–3 轻度</span> · <span className="font-mono text-ds-yellow">4–6 中度</span> · <span className="font-mono text-ds-orange">7–8 重度</span> · <span className="font-mono text-ds-red">9–10 离谱</span></li>
           </ul>
           <p className="mt-4 font-semibold text-fg">编号规则：</p>
           <p>
@@ -63,7 +63,7 @@ export default function AboutPage() {
           </p>
           <div className="mt-4 flex gap-3">
             <ExternalLink href={SUBMIT_URL} className="btn-primary">去提交 ↗</ExternalLink>
-            <Link href="/submit" className="btn-ghost">提交指南</Link>
+            <Link href="/submit" className="btn-ghost">提交规范</Link>
           </div>
         </div>
       </section>

@@ -21,6 +21,7 @@ npm run dev   # http://localhost:3000
 
 1. 在 GitHub 用「提交 LVE 条目」模板新建 Issue，勾选全部声明。
 2. 维护者审核后关闭 Issue，即自动收录、分配 `LVE-YYYY-NNNN` 编号并更新网站。
+3. 评分规则（六项指标 → DS 1–10）见网站 `/scoring` 页，源码在 `src/lib/scoring.ts`。
 
 ## 许可
 

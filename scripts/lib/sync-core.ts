@@ -3,6 +3,15 @@
  * 纯函数，无网络/文件副作用，方便测试。
  */
 import { VULN_TYPES, type Vulnerability, type VulnType } from "../../src/lib/types";
+import {
+  METRIC_KEYS,
+  computeDs,
+  findLevel,
+  formatVector,
+  parseOptionCode,
+  type DsMetrics,
+  type MetricKey,
+} from "../../src/lib/scoring";
 
 export const LABEL_SUBMISSION = "lve";
 /** 带有这些标签的 Issue 一律不收录（即便已关闭） */
@@ -29,6 +38,9 @@ export interface SkipReason {
   number: number;
   reason: string;
 }
+
+/** 维护者用 `ds:7` 这样的标签人工覆盖最终 DS（1–10）；只有有写权限的人能打标签。 */
+export const DS_OVERRIDE_RE = /^ds:(\d{1,2})$/;
 
 const LIMITS = { title: 120, product: 120, short: 4000, reply: 2000 } as const;
 
@@ -83,7 +95,9 @@ function matchField(heading: string): Field | null {
 export interface ParsedForm {
   product?: string;
   type?: string;
+  /** 旧版表单的自评 DS（新版表单由六项指标计算） */
   ds?: string;
+  metrics?: Partial<Record<MetricKey, string>>;
   description?: string;
   reproduction?: string;
   vendorReply?: string;
@@ -93,6 +107,11 @@ export interface ParsedForm {
 export function parseForm(body: string): ParsedForm {
   const out: ParsedForm = {};
   for (const { heading, content } of splitSections(body)) {
+    const mk = heading.match(/^(PR|IM|EX|PB|VB|FP)\b/);
+    if (mk) {
+      out.metrics = { ...(out.metrics ?? {}), [mk[1]]: content };
+      continue;
+    }
     const f = matchField(heading);
     if (f && out[f] === undefined) out[f] = content;
   }
@@ -133,9 +152,43 @@ export function evaluateIssue(issue: GhIssue): Evaluation {
   const typeRaw = (form.type ?? "").trim();
   const type: VulnType = (VULN_TYPES as readonly string[]).includes(typeRaw) ? (typeRaw as VulnType) : "其他";
 
-  const dsMatch = (form.ds ?? "").match(/\d+/);
-  const dsNum = dsMatch ? parseInt(dsMatch[0], 10) : NaN;
-  if (!Number.isFinite(dsNum) || dsNum < 1 || dsNum > 10) return { ok: false, reason: "DS 不在 1-10 范围" };
+  // —— 评分：六项指标 → 公式；没有指标时回退到旧版自评 DS ——
+  const rawMetrics = form.metrics ?? {};
+  const given = METRIC_KEYS.filter((k) => rawMetrics[k] !== undefined);
+  let metrics: DsMetrics | null = null;
+  let dsPoints: number | null = null;
+  let dsVector: string | null = null;
+  let ds: number;
+  if (given.length > 0) {
+    const codes: Partial<DsMetrics> = {};
+    for (const k of METRIC_KEYS) {
+      const code = parseOptionCode(rawMetrics[k] ?? "");
+      if (!code || !findLevel(k, code)) return { ok: false, reason: `评分指标 ${k} 缺失或无效` };
+      codes[k] = code;
+    }
+    metrics = codes as DsMetrics;
+    const r = computeDs(metrics);
+    ds = r.ds;
+    dsPoints = r.points;
+    dsVector = formatVector(metrics);
+  } else {
+    const dsMatch = (form.ds ?? "").match(/\d+/);
+    const dsNum = dsMatch ? parseInt(dsMatch[0], 10) : NaN;
+    if (!Number.isFinite(dsNum) || dsNum < 1 || dsNum > 10) return { ok: false, reason: "缺少评分指标，且 DS 不在 1-10 范围" };
+    ds = dsNum;
+  }
+
+  let dsOverridden = false;
+  for (const l of labels) {
+    const m = l.match(DS_OVERRIDE_RE);
+    if (!m) continue;
+    const n = parseInt(m[1], 10);
+    if (n >= 1 && n <= 10) {
+      if (n !== ds) dsOverridden = true;
+      ds = n;
+      break;
+    }
+  }
 
   const title = clean(issue.title.replace(/^\s*\[\s*LVE\s*\]\s*/i, ""), LIMITS.title);
   if (!title) return { ok: false, reason: "标题为空" };
@@ -149,7 +202,11 @@ export function evaluateIssue(issue: GhIssue): Evaluation {
       title,
       product,
       type,
-      dumbnessScore: dsNum,
+      dumbnessScore: ds,
+      dsVector,
+      metrics,
+      dsPoints,
+      dsOverridden,
       description,
       reproduction: optional(form.reproduction, LIMITS.short),
       vendorReply: optional(form.vendorReply, LIMITS.reply),

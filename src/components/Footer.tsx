@@ -22,7 +22,8 @@ export function Footer() {
           <ul className="space-y-2 text-sm">
             <li><Link href="/vulns" className="text-fg/90 no-underline hover:text-neon">漏洞库</Link></li>
             <li><Link href="/hall-of-fame" className="text-fg/90 no-underline hover:text-neon">名人堂</Link></li>
-            <li><Link href="/submit" className="text-fg/90 no-underline hover:text-neon">提交指南</Link></li>
+            <li><Link href="/scoring" className="text-fg/90 no-underline hover:text-neon">评分标准</Link></li>
+            <li><Link href="/submit" className="text-fg/90 no-underline hover:text-neon">提交规范</Link></li>
             <li><Link href="/about" className="text-fg/90 no-underline hover:text-neon">关于与收录标准</Link></li>
           </ul>
         </nav>
