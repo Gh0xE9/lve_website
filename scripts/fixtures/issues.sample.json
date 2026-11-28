@@ -1,0 +1,204 @@
+[
+  {
+    "number": 3,
+    "title": "[LVE] 虚构框架 A 的 admin/admin",
+    "body": "### 产品 / 框架 (Product)\n\nFixtureFrameworkA（虚构）\n\n### 漏洞类型 (Type)\n\n默认密码\n\n### 弱智指数 (DS)\n\n6 - 中度\n\n### 描述 (Description)\n\n虚构测试数据：出厂默认口令 admin/admin。\n\n### 复现思路（可选，禁止包含利用代码）\n\n_No response_\n\n### 厂商 / 维护者回复（可选）\n\n_No response_\n\n### 声明与同意\n\n- [x] 我确认这不是真实可被利用的高危漏洞，且不包含任何利用代码 / PoC / payload\n- [x] 我确认内容不含敏感数据\n- [x] 我理解提交内容将被公开，被利用的后果由提交者自负\n- [x] 我知晓只有维护者关闭工单后才会收录\n",
+    "state": "closed",
+    "state_reason": "completed",
+    "html_url": "https://github.com/example/lve-fixture/issues/3",
+    "created_at": "2025-12-30T23:59:00Z",
+    "closed_at": "2025-12-30T23:59:00Z",
+    "labels": [
+      {
+        "name": "lve"
+      }
+    ],
+    "user": {
+      "login": "fixture-user-3"
+    }
+  },
+  {
+    "number": 1,
+    "title": "[LVE] 虚构框架 B 隐藏按钮式修复",
+    "body": "### 产品 / 框架 (Product)\n\nFixtureFrameworkB（虚构）\n\n### 漏洞类型 (Type)\n\n自欺欺人修复\n\n### 弱智指数 (DS)\n\n9\n\n### 描述 (Description)\n\n虚构测试数据：只是把按钮隐藏。\n\n### 复现思路（可选，禁止包含利用代码）\n\n_No response_\n\n### 厂商 / 维护者回复（可选）\n\n已经看不到按钮了，问题解决。\n\n### 声明与同意\n\n- [x] 我确认这不是真实可被利用的高危漏洞，且不包含任何利用代码 / PoC / payload\n- [x] 我确认内容不含敏感数据\n- [x] 我理解提交内容将被公开，被利用的后果由提交者自负\n- [x] 我知晓只有维护者关闭工单后才会收录\n",
+    "state": "closed",
+    "state_reason": "completed",
+    "html_url": "https://github.com/example/lve-fixture/issues/1",
+    "created_at": "2025-02-01T10:00:00Z",
+    "closed_at": "2025-02-01T10:00:00Z",
+    "labels": [
+      {
+        "name": "lve"
+      }
+    ],
+    "user": {
+      "login": "fixture-user-1"
+    }
+  },
+  {
+    "number": 2,
+    "title": "虚构框架 C 需要管理员才能提权",
+    "body": "### 产品 / 框架 (Product)\n\nFixtureFrameworkC（虚构）\n\n### 漏洞类型 (Type)\n\n逻辑洞\n\n### 弱智指数 (DS)\n\n8 - 重度\n\n### 描述 (Description)\n\n虚构测试数据：要先是管理员。\n\n### 复现思路（可选，禁止包含利用代码）\n\n以管理员登录后在角色页保存。\n\n### 厂商 / 维护者回复（可选）\n\n_No response_\n\n### 声明与同意\n\n- [x] 我确认这不是真实可被利用的高危漏洞，且不包含任何利用代码 / PoC / payload\n- [x] 我确认内容不含敏感数据\n- [x] 我理解提交内容将被公开，被利用的后果由提交者自负\n- [x] 我知晓只有维护者关闭工单后才会收录\n",
+    "state": "closed",
+    "state_reason": "completed",
+    "html_url": "https://github.com/example/lve-fixture/issues/2",
+    "created_at": "2025-03-01T10:00:00Z",
+    "closed_at": "2025-03-01T10:00:00Z",
+    "labels": [
+      {
+        "name": "lve"
+      }
+    ],
+    "user": {
+      "login": "fixture-user-2"
+    }
+  },
+  {
+    "number": 5,
+    "title": "[LVE] 虚构未知类型",
+    "body": "### 产品 / 框架 (Product)\n\nFixtureFrameworkD（虚构）\n\n### 漏洞类型 (Type)\n\n不存在的类型\n\n### 弱智指数 (DS)\n\n3\n\n### 描述 (Description)\n\n类型不在列表中，应归入“其他”。\n\n### 复现思路（可选，禁止包含利用代码）\n\n_No response_\n\n### 厂商 / 维护者回复（可选）\n\n_No response_\n\n### 声明与同意\n\n- [x] 我确认这不是真实可被利用的高危漏洞，且不包含任何利用代码 / PoC / payload\n- [x] 我确认内容不含敏感数据\n- [x] 我理解提交内容将被公开，被利用的后果由提交者自负\n- [x] 我知晓只有维护者关闭工单后才会收录\n",
+    "state": "closed",
+    "state_reason": "completed",
+    "html_url": "https://github.com/example/lve-fixture/issues/5",
+    "created_at": "2026-01-05T10:00:00Z",
+    "closed_at": "2026-01-05T10:00:00Z",
+    "labels": [
+      {
+        "name": "lve"
+      }
+    ],
+    "user": {
+      "login": "fixture-user-5"
+    }
+  },
+  {
+    "number": 4,
+    "title": "[LVE] 仍未关闭的工单",
+    "body": "### 产品 / 框架 (Product)\n\nX\n\n### 漏洞类型 (Type)\n\n其他\n\n### 弱智指数 (DS)\n\n5\n\n### 描述 (Description)\n\nopen\n\n### 复现思路（可选，禁止包含利用代码）\n\n_No response_\n\n### 厂商 / 维护者回复（可选）\n\n_No response_\n\n### 声明与同意\n\n- [x] 我确认这不是真实可被利用的高危漏洞，且不包含任何利用代码 / PoC / payload\n- [x] 我确认内容不含敏感数据\n- [x] 我理解提交内容将被公开，被利用的后果由提交者自负\n- [x] 我知晓只有维护者关闭工单后才会收录\n",
+    "state": "open",
+    "state_reason": null,
+    "html_url": "https://github.com/example/lve-fixture/issues/4",
+    "created_at": "2026-01-04T10:00:00Z",
+    "closed_at": null,
+    "labels": [
+      {
+        "name": "lve"
+      }
+    ],
+    "user": {
+      "login": "fixture-user-4"
+    }
+  },
+  {
+    "number": 6,
+    "title": "[LVE] 被拒收（not planned）",
+    "body": "### 产品 / 框架 (Product)\n\nX\n\n### 漏洞类型 (Type)\n\n其他\n\n### 弱智指数 (DS)\n\n5\n\n### 描述 (Description)\n\nrejected\n\n### 复现思路（可选，禁止包含利用代码）\n\n_No response_\n\n### 厂商 / 维护者回复（可选）\n\n_No response_\n\n### 声明与同意\n\n- [x] 我确认这不是真实可被利用的高危漏洞，且不包含任何利用代码 / PoC / payload\n- [x] 我确认内容不含敏感数据\n- [x] 我理解提交内容将被公开，被利用的后果由提交者自负\n- [x] 我知晓只有维护者关闭工单后才会收录\n",
+    "state": "closed",
+    "state_reason": "not_planned",
+    "html_url": "https://github.com/example/lve-fixture/issues/6",
+    "created_at": "2026-01-06T10:00:00Z",
+    "closed_at": "2026-01-06T10:00:00Z",
+    "labels": [
+      {
+        "name": "lve"
+      }
+    ],
+    "user": {
+      "login": "fixture-user-6"
+    }
+  },
+  {
+    "number": 7,
+    "title": "[LVE] 未勾选声明",
+    "body": "### 产品 / 框架 (Product)\n\nX\n\n### 漏洞类型 (Type)\n\n其他\n\n### 弱智指数 (DS)\n\n5\n\n### 描述 (Description)\n\nno consent\n\n### 复现思路（可选，禁止包含利用代码）\n\n_No response_\n\n### 厂商 / 维护者回复（可选）\n\n_No response_\n\n### 声明与同意\n\n- [x] 我确认这不是真实可被利用的高危漏洞，且不包含任何利用代码 / PoC / payload\n- [ ] 我确认内容不含敏感数据\n- [x] 我理解提交内容将被公开，被利用的后果由提交者自负\n- [x] 我知晓只有维护者关闭工单后才会收录\n",
+    "state": "closed",
+    "state_reason": "completed",
+    "html_url": "https://github.com/example/lve-fixture/issues/7",
+    "created_at": "2026-01-07T10:00:00Z",
+    "closed_at": "2026-01-07T10:00:00Z",
+    "labels": [
+      {
+        "name": "lve"
+      }
+    ],
+    "user": {
+      "login": "fixture-user-7"
+    }
+  },
+  {
+    "number": 8,
+    "title": "[LVE] 拒收标签",
+    "body": "### 产品 / 框架 (Product)\n\nX\n\n### 漏洞类型 (Type)\n\n其他\n\n### 弱智指数 (DS)\n\n5\n\n### 描述 (Description)\n\nlabel\n\n### 复现思路（可选，禁止包含利用代码）\n\n_No response_\n\n### 厂商 / 维护者回复（可选）\n\n_No response_\n\n### 声明与同意\n\n- [x] 我确认这不是真实可被利用的高危漏洞，且不包含任何利用代码 / PoC / payload\n- [x] 我确认内容不含敏感数据\n- [x] 我理解提交内容将被公开，被利用的后果由提交者自负\n- [x] 我知晓只有维护者关闭工单后才会收录\n",
+    "state": "closed",
+    "state_reason": "completed",
+    "html_url": "https://github.com/example/lve-fixture/issues/8",
+    "created_at": "2026-01-08T10:00:00Z",
+    "closed_at": "2026-01-08T10:00:00Z",
+    "labels": [
+      {
+        "name": "lve"
+      },
+      {
+        "name": "rejected"
+      }
+    ],
+    "user": {
+      "login": "fixture-user-8"
+    }
+  },
+  {
+    "number": 9,
+    "title": "[LVE] DS 越界",
+    "body": "### 产品 / 框架 (Product)\n\nX\n\n### 漏洞类型 (Type)\n\n其他\n\n### 弱智指数 (DS)\n\n11\n\n### 描述 (Description)\n\nbad ds\n\n### 复现思路（可选，禁止包含利用代码）\n\n_No response_\n\n### 厂商 / 维护者回复（可选）\n\n_No response_\n\n### 声明与同意\n\n- [x] 我确认这不是真实可被利用的高危漏洞，且不包含任何利用代码 / PoC / payload\n- [x] 我确认内容不含敏感数据\n- [x] 我理解提交内容将被公开，被利用的后果由提交者自负\n- [x] 我知晓只有维护者关闭工单后才会收录\n",
+    "state": "closed",
+    "state_reason": "completed",
+    "html_url": "https://github.com/example/lve-fixture/issues/9",
+    "created_at": "2026-01-09T10:00:00Z",
+    "closed_at": "2026-01-09T10:00:00Z",
+    "labels": [
+      {
+        "name": "lve"
+      }
+    ],
+    "user": {
+      "login": "fixture-user-9"
+    }
+  },
+  {
+    "number": 10,
+    "title": "不是 LVE 提交",
+    "body": "### 产品 / 框架 (Product)\n\nX\n\n### 漏洞类型 (Type)\n\n其他\n\n### 弱智指数 (DS)\n\n5\n\n### 描述 (Description)\n\nnolabel\n\n### 复现思路（可选，禁止包含利用代码）\n\n_No response_\n\n### 厂商 / 维护者回复（可选）\n\n_No response_\n\n### 声明与同意\n\n- [x] 我确认这不是真实可被利用的高危漏洞，且不包含任何利用代码 / PoC / payload\n- [x] 我确认内容不含敏感数据\n- [x] 我理解提交内容将被公开，被利用的后果由提交者自负\n- [x] 我知晓只有维护者关闭工单后才会收录\n",
+    "state": "closed",
+    "state_reason": "completed",
+    "html_url": "https://github.com/example/lve-fixture/issues/10",
+    "created_at": "2026-01-10T10:00:00Z",
+    "closed_at": "2026-01-10T10:00:00Z",
+    "labels": [
+      {
+        "name": "bug"
+      }
+    ],
+    "user": {
+      "login": "fixture-user-10"
+    }
+  },
+  {
+    "number": 11,
+    "title": "[LVE] 这是 PR",
+    "body": "### 产品 / 框架 (Product)\n\nX\n\n### 漏洞类型 (Type)\n\n其他\n\n### 弱智指数 (DS)\n\n5\n\n### 描述 (Description)\n\npr\n\n### 复现思路（可选，禁止包含利用代码）\n\n_No response_\n\n### 厂商 / 维护者回复（可选）\n\n_No response_\n\n### 声明与同意\n\n- [x] 我确认这不是真实可被利用的高危漏洞，且不包含任何利用代码 / PoC / payload\n- [x] 我确认内容不含敏感数据\n- [x] 我理解提交内容将被公开，被利用的后果由提交者自负\n- [x] 我知晓只有维护者关闭工单后才会收录\n",
+    "state": "closed",
+    "state_reason": "completed",
+    "html_url": "https://github.com/example/lve-fixture/issues/11",
+    "created_at": "2026-01-11T10:00:00Z",
+    "closed_at": "2026-01-11T10:00:00Z",
+    "labels": [
+      {
+        "name": "lve"
+      }
+    ],
+    "user": {
+      "login": "fixture-user-11"
+    },
+    "pull_request": {}
+  }
+]

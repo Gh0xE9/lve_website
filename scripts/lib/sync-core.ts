@@ -1,0 +1,212 @@
+/**
+ * LVE 同步核心：解析 Issue Form、判定是否收录、分配稳定编号。
+ * 纯函数，无网络/文件副作用，方便测试。
+ */
+import { VULN_TYPES, type Vulnerability, type VulnType } from "../../src/lib/types";
+
+export const LABEL_SUBMISSION = "lve";
+/** 带有这些标签的 Issue 一律不收录（即便已关闭） */
+export const LABELS_REJECT = ["rejected", "invalid", "duplicate", "wontfix"];
+
+export interface GhLabel {
+  name: string;
+}
+export interface GhIssue {
+  number: number;
+  title: string;
+  body: string | null;
+  state: "open" | "closed";
+  state_reason?: string | null;
+  html_url: string;
+  created_at: string;
+  closed_at?: string | null;
+  labels: Array<GhLabel | string>;
+  user: { login: string } | null;
+  pull_request?: unknown;
+}
+
+export interface SkipReason {
+  number: number;
+  reason: string;
+}
+
+const LIMITS = { title: 120, product: 120, short: 4000, reply: 2000 } as const;
+
+function labelNames(issue: GhIssue): string[] {
+  return issue.labels.map((l) => (typeof l === "string" ? l : l.name).toLowerCase());
+}
+
+/** 把 `### 标题\n\n内容` 形式的 Issue Form 正文拆成 [标题, 内容] */
+export function splitSections(body: string): Array<{ heading: string; content: string }> {
+  const text = body.replace(/\r\n/g, "\n");
+  const parts = text.split(/^###[ \t]+/m).slice(1);
+  return parts.map((p) => {
+    const nl = p.indexOf("\n");
+    const heading = (nl === -1 ? p : p.slice(0, nl)).trim();
+    const content = (nl === -1 ? "" : p.slice(nl + 1)).trim();
+    return { heading, content };
+  });
+}
+
+function clean(s: string, max: number): string {
+  return s
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .slice(0, max);
+}
+
+function optional(s: string | undefined, max: number): string | null {
+  if (s === undefined) return null;
+  const t = s.trim();
+  if (!t || /^_?no response_?$/i.test(t) || t === "无" || t === "N/A") return null;
+  return clean(t, max);
+}
+
+type Field = "product" | "type" | "ds" | "description" | "reproduction" | "vendorReply" | "consent";
+
+const FIELD_PATTERNS: Array<[Field, RegExp]> = [
+  ["consent", /声明|同意|consent|agree/i],
+  ["reproduction", /复现|reproduc/i],
+  ["vendorReply", /回复|reply|response/i],
+  ["ds", /\bDS\b|弱智指数|dumbness|score/i],
+  ["type", /类型|type/i],
+  ["product", /产品|框架|product|project/i],
+  ["description", /描述|description/i],
+];
+
+function matchField(heading: string): Field | null {
+  for (const [f, re] of FIELD_PATTERNS) if (re.test(heading)) return f;
+  return null;
+}
+
+export interface ParsedForm {
+  product?: string;
+  type?: string;
+  ds?: string;
+  description?: string;
+  reproduction?: string;
+  vendorReply?: string;
+  consent?: string;
+}
+
+export function parseForm(body: string): ParsedForm {
+  const out: ParsedForm = {};
+  for (const { heading, content } of splitSections(body)) {
+    const f = matchField(heading);
+    if (f && out[f] === undefined) out[f] = content;
+  }
+  return out;
+}
+
+/** 所有勾选框都被勾选，且至少存在一个 */
+export function allConsentsChecked(consent: string | undefined): boolean {
+  if (!consent) return false;
+  const boxes = consent.match(/^\s*-\s*\[[ xX]\]/gm) ?? [];
+  if (boxes.length === 0) return false;
+  return boxes.every((b) => /\[[xX]\]/.test(b));
+}
+
+export type Evaluation =
+  | { ok: true; record: Omit<Vulnerability, "id" | "year"> }
+  | { ok: false; reason: string };
+
+/** 判断一个 Issue 是否应被收录，并解析为记录（尚无编号）。 */
+export function evaluateIssue(issue: GhIssue): Evaluation {
+  if (issue.pull_request) return { ok: false, reason: "是 Pull Request" };
+  const labels = labelNames(issue);
+  if (!labels.includes(LABEL_SUBMISSION)) return { ok: false, reason: `缺少 ${LABEL_SUBMISSION} 标签` };
+  if (issue.state !== "closed") return { ok: false, reason: "工单未关闭（维护者关闭后才收录）" };
+  if (issue.state_reason === "not_planned") return { ok: false, reason: "以 not planned 关闭（视为拒收）" };
+  const rejected = labels.find((l) => LABELS_REJECT.includes(l));
+  if (rejected) return { ok: false, reason: `带有拒收标签 ${rejected}` };
+  if (!issue.body) return { ok: false, reason: "正文为空" };
+
+  const form = parseForm(issue.body);
+  if (!allConsentsChecked(form.consent)) return { ok: false, reason: "声明未全部勾选" };
+
+  const product = optional(form.product, LIMITS.product);
+  if (!product) return { ok: false, reason: "缺少产品/框架" };
+  const description = optional(form.description, LIMITS.short);
+  if (!description) return { ok: false, reason: "缺少描述" };
+
+  const typeRaw = (form.type ?? "").trim();
+  const type: VulnType = (VULN_TYPES as readonly string[]).includes(typeRaw) ? (typeRaw as VulnType) : "其他";
+
+  const dsMatch = (form.ds ?? "").match(/\d+/);
+  const dsNum = dsMatch ? parseInt(dsMatch[0], 10) : NaN;
+  if (!Number.isFinite(dsNum) || dsNum < 1 || dsNum > 10) return { ok: false, reason: "DS 不在 1-10 范围" };
+
+  const title = clean(issue.title.replace(/^\s*\[\s*LVE\s*\]\s*/i, ""), LIMITS.title);
+  if (!title) return { ok: false, reason: "标题为空" };
+
+  const created = new Date(issue.created_at);
+  if (Number.isNaN(created.getTime())) return { ok: false, reason: "created_at 无效" };
+
+  return {
+    ok: true,
+    record: {
+      title,
+      product,
+      type,
+      dumbnessScore: dsNum,
+      description,
+      reproduction: optional(form.reproduction, LIMITS.short),
+      vendorReply: optional(form.vendorReply, LIMITS.reply),
+      submitter: issue.user?.login ?? "ghost",
+      issueUrl: issue.html_url,
+      createdAt: created.toISOString(),
+      issueNumber: issue.number,
+      example: false,
+    },
+  };
+}
+
+export interface BuildResult {
+  vulns: Vulnerability[];
+  skipped: SkipReason[];
+}
+
+/**
+ * 编号规则：
+ *  - 已在 existing 中出现过的 Issue 沿用原编号（稳定）。
+ *  - 新收录的 Issue 按创建时间（再按 Issue 编号）排序，接在其所属年份已有最大序号之后依次编号。
+ *  - 示例条目（example: true）不占用序号；一旦存在真实条目，示例条目即被丢弃。
+ */
+export function buildVulns(issues: GhIssue[], existing: Vulnerability[]): BuildResult {
+  const skipped: SkipReason[] = [];
+  const accepted: Array<Omit<Vulnerability, "id" | "year">> = [];
+  for (const issue of issues) {
+    const ev = evaluateIssue(issue);
+    if (ev.ok) accepted.push(ev.record);
+    else if (issue.labels && labelNames(issue).includes(LABEL_SUBMISSION)) skipped.push({ number: issue.number, reason: ev.reason });
+  }
+
+  const real = existing.filter((v) => !v.example && v.issueNumber !== null);
+  const idByIssue = new Map<number, string>();
+  const maxSeq = new Map<number, number>();
+  const seqOf = (id: string) => parseInt(id.split("-")[2] ?? "0", 10) || 0;
+  for (const v of real) {
+    idByIssue.set(v.issueNumber as number, v.id);
+    const y = parseInt(v.id.split("-")[1] ?? "0", 10);
+    maxSeq.set(y, Math.max(maxSeq.get(y) ?? 0, seqOf(v.id)));
+  }
+
+  const ordered = accepted
+    .slice()
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || (a.issueNumber ?? 0) - (b.issueNumber ?? 0));
+
+  const vulns: Vulnerability[] = [];
+  for (const rec of ordered) {
+    const year = new Date(rec.createdAt).getUTCFullYear();
+    let id = rec.issueNumber !== null ? idByIssue.get(rec.issueNumber) : undefined;
+    if (!id) {
+      const next = (maxSeq.get(year) ?? 0) + 1;
+      maxSeq.set(year, next);
+      id = `LVE-${year}-${String(next).padStart(4, "0")}`;
+    }
+    vulns.push({ id, year: parseInt(id.split("-")[1], 10), ...rec });
+  }
+  vulns.sort((a, b) => a.id.localeCompare(b.id));
+  return { vulns, skipped };
+}
