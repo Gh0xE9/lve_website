@@ -76,17 +76,17 @@ GITHUB_REPOSITORY=owner/name GITHUB_TOKEN=*** npm run sync     # 真实同步并
 
 ## 部署（Vercel + GitHub Actions）
 
-1. **把代码放到 GitHub 仓库**（Issue 必须在 GitHub 上收，Gitea 的 Issue 不参与）。本项目的源码默认仓库名为 `Gh0xE9/novuln_website`。
+1. **把代码放到 GitHub 仓库**（Issue 必须在 GitHub 上收，Gitea 的 Issue 不参与）。本项目的源码默认仓库名为 `Gh0xE9/lve_website`。
 2. 在该 GitHub 仓库：
    - **Settings → Issues**：确保 Issues 已开启。
    - **Settings → Actions → General → Workflow permissions**：选 **Read and write permissions**（同步工作流需要提交 `data/vulns.json` 和创建标签）。
-   - 如果仓库名不是 `Gh0xE9/novuln_website`，同时修改 `.github/ISSUE_TEMPLATE/config.yml` 里的链接。
+   - 如果仓库名不是 `Gh0xE9/lve_website`，同时修改 `.github/ISSUE_TEMPLATE/config.yml` 里的链接。
 3. 在 [Vercel](https://vercel.com/new) 导入该 GitHub 仓库（Framework Preset: **Next.js**，其余默认；`vercel.json` 已就绪）。
 4. 在 Vercel **Project → Settings → Environment Variables** 添加：
 
    | 变量 | 值 | 说明 |
    | --- | --- | --- |
-   | `NEXT_PUBLIC_LVE_REPO` | `owner/name` | 收录 Issue 所在仓库；决定“提交”按钮和详情页的 Issue 链接。未设置时默认 `Gh0xE9/novuln_website`。 |
+   | `NEXT_PUBLIC_LVE_REPO` | `owner/name` | 收录 Issue 所在仓库；决定“提交”按钮和详情页的 Issue 链接。未设置时默认 `Gh0xE9/lve_website`。 |
    | `NEXT_PUBLIC_SITE_URL` | `https://你的域名` | 可选；用于 canonical / Open Graph / sitemap。不设置则自动用 Vercel 生产域名。 |
 
 5. 之后维护者关闭 Issue → Actions 提交 `data/vulns.json` → Vercel 自动部署。也可在 Actions 页手动运行 **Sync LVE records**。

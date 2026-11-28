@@ -6,7 +6,7 @@ export const SITE_TAGLINE =
 export const TEMPLATE_FILE = "lve-submission.yml";
 
 /** owner/name of the GitHub repo that hosts the submission Issues. */
-export const REPO = (process.env.NEXT_PUBLIC_LVE_REPO || "Gh0xE9/novuln_website").trim();
+export const REPO = (process.env.NEXT_PUBLIC_LVE_REPO || "Gh0xE9/lve_website").trim();
 
 export const REPO_URL = `https://github.com/${REPO}`;
 export const ISSUES_URL = `${REPO_URL}/issues`;
