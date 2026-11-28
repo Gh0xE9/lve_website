@@ -130,6 +130,9 @@ export const zh = {
     topSub: "最弱智",
     contributors: "贡献者",
     contributorsAll: "名人堂 →",
+    becomeContributor: "成为贡献者",
+    becomeContributorBody: "提交一条收录，你的 GitHub 用户名就会出现在这里。",
+    becomeContributorCta: "去提交",
   },
   vulns: {
     metaTitle: "漏洞库",

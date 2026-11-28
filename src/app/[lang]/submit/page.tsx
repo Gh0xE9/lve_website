@@ -43,9 +43,9 @@ export default async function SubmitPage({ params }: { params: Promise<{ lang: s
 
       <section aria-labelledby="rec-h">
         <h2 id="rec-h" className="h-section">{t.recognitionTitle}</h2>
-        <ul className="mt-4 grid list-none gap-4 pl-0! md:grid-cols-3">
+        <ul className="mt-4 grid list-none items-stretch gap-4 pl-0! md:grid-cols-3">
           {t.recognition.map((r) => (
-            <li key={r.title} className="panel card-link mt-0! p-5">
+            <li key={r.title} className="panel card-link mt-0! flex h-full flex-col p-5">
               <p className="text-base font-semibold text-fg">{r.title}</p>
               <p className="mt-1 mb-0! text-sm leading-6 text-muted">{r.body}</p>
             </li>
@@ -111,17 +111,17 @@ export default async function SubmitPage({ params }: { params: Promise<{ lang: s
         </div>
       </section>
 
-      <section className="grid gap-6 md:grid-cols-2" aria-label={t.rulesTitle}>
-        <div className="panel">
+      <section className="grid items-stretch gap-6 md:grid-cols-2" aria-label={t.rulesTitle}>
+        <div className="panel flex h-full flex-col">
           <h2 className="panel-title">{t.rulesTitle}</h2>
-          <ol className="measure mb-0! px-5 py-5 pl-10">{t.rules.map((r) => (<li key={r}>{r}</li>))}</ol>
+          <ol className="measure mb-0! flex-1 px-5 py-5 pl-10">{t.rules.map((r) => (<li key={r}>{r}</li>))}</ol>
         </div>
-        <div className="space-y-6">
-          <div className="panel">
+        <div className="flex h-full flex-col gap-6">
+          <div className="panel flex flex-1 flex-col">
             <h2 className="panel-title text-neon!">✔ {t.evidenceOkTitle}</h2>
             <ul className="measure mb-0! px-5 py-5 pl-10">{t.evidenceOk.map((r) => (<li key={r}>{r}</li>))}</ul>
           </div>
-          <div className="panel">
+          <div className="panel flex flex-1 flex-col">
             <h2 className="panel-title text-ds-red!">✘ {t.evidenceNoTitle}</h2>
             <ul className="measure mb-0! px-5 py-5 pl-10">{t.evidenceNo.map((r) => (<li key={r}>{r}</li>))}</ul>
           </div>

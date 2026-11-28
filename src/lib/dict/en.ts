@@ -134,6 +134,9 @@ export const en: Dict = {
     topSub: "Lamest",
     contributors: "Contributors",
     contributorsAll: "Hall of Fame →",
+    becomeContributor: "Become a contributor",
+    becomeContributorBody: "Submit a listing and your GitHub handle will show up here.",
+    becomeContributorCta: "Submit an entry",
   },
   vulns: {
     metaTitle: "Registry",

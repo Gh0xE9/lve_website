@@ -47,12 +47,12 @@ export function HofSections({
             lang={lang}
             pageSize={12}
             render={(pagePeople, start) => (
-              <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label={t.contributorsAria}>
+              <ol className="grid items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label={t.contributorsAria}>
                 {pagePeople.map((p, i) => {
                   const rank = start + i;
                   const top = localizeVuln(p.top, lang);
                   return (
-                    <li key={p.submitter} className="panel card-link relative p-5">
+                    <li key={p.submitter} className="panel card-link relative flex h-full flex-col p-5">
                       {rank < 3 && (
                         <span className={`absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br text-xs font-extrabold ring-1 ${MEDAL[rank]}`}>{rank + 1}</span>
                       )}

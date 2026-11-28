@@ -147,12 +147,12 @@ export default async function ScoringPage({ params }: { params: Promise<{ lang: 
 
       <section id="examples" className="scroll-mt-24" aria-labelledby="ex-h">
         <h2 id="ex-h" className="h-section mb-4">{t.examplesTitle}</h2>
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-2">
           {WORKED_EXAMPLES.map((ex) => {
             const r = computeDs(ex.metrics);
             const title = lang === "en" ? ex.titleEn : ex.title;
             return (
-              <article key={ex.title} className="panel min-w-0">
+              <article key={ex.title} className="panel flex h-full min-w-0 flex-col">
                 <h3 className="panel-title">
                   <span className="min-w-0 leading-snug">{title}</span>
                   <DsBadge score={r.ds} lang={lang} />

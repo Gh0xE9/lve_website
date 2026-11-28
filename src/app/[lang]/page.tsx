@@ -68,79 +68,85 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         </div>
       </section>
 
-      <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <section aria-labelledby="latest-title" className="panel min-w-0 self-start">
+      <section aria-labelledby="latest-title" className="panel min-w-0">
+        <div className="panel-title">
+          <h2 id="latest-title" className="text-inherit">{t.latest}{t.latestEn ? <> <small className="ml-1" lang="en">· {t.latestEn}</small></> : null}</h2>
+          {stats.total > 0 && <Link href={lp(lang, "/vulns")} className="text-xs font-medium text-neon no-underline hover:underline">{fmt(d.common.viewAll, { n: stats.total })}</Link>}
+        </div>
+        {latest.length === 0 ? (
+          <div className="p-4"><SubmitCta lang={lang} empty compact /></div>
+        ) : (
+          <Suspense fallback={<p className="px-5 py-4 text-sm text-muted">{d.common.loading}</p>}>
+            <PagedRecordTable rows={latest} lang={lang} caption={t.latestCaption} pageSize={10} param="page" />
+          </Suspense>
+        )}
+      </section>
+
+      <div className="grid items-stretch gap-6 lg:grid-cols-3" aria-label={d.a11y.sidebar}>
+        <section aria-labelledby="top-title" className="panel flex h-full min-w-0 flex-col">
           <div className="panel-title">
-            <h2 id="latest-title" className="text-inherit">{t.latest}{t.latestEn ? <> <small className="ml-1" lang="en">· {t.latestEn}</small></> : null}</h2>
-            {stats.total > 0 && <Link href={lp(lang, "/vulns")} className="text-xs font-medium text-neon no-underline hover:underline">{fmt(d.common.viewAll, { n: stats.total })}</Link>}
+            <h2 id="top-title" className="text-inherit">{t.topTitle}</h2>
+            <small>{t.topSub}</small>
           </div>
-          {latest.length === 0 ? (
-            <div className="p-4"><SubmitCta lang={lang} empty compact /></div>
-          ) : (
-            <Suspense fallback={<p className="px-5 py-4 text-sm text-muted">{d.common.loading}</p>}>
-              <PagedRecordTable rows={latest} lang={lang} caption={t.latestCaption} pageSize={10} param="page" />
-            </Suspense>
-          )}
+          <ol className="flex-1">
+            {top.map((v, i) => (
+              <li key={v.id} className="row-hover flex items-center gap-2 border-b border-line/70 px-3 py-1.5 last:border-b-0 sm:px-4">
+                <span className="w-4 shrink-0 text-right font-mono text-[11px] text-muted tabular-nums">{i + 1}</span>
+                <Link href={lp(lang, `/vulns/${v.id}`)} title={`${v.id} ${v.title}`} className="min-w-0 flex-1 truncate text-[13px] font-medium text-fg no-underline hover:text-neon">{v.title}</Link>
+                <DsBadge score={v.dumbnessScore} lang={lang} showLabel={false} />
+              </li>
+            ))}
+            {top.length === 0 && <li className="px-5 py-6 text-center text-sm text-muted">—</li>}
+          </ol>
         </section>
 
-        <aside className="grid items-start gap-6 md:grid-cols-2 2xl:grid-cols-1" aria-label={d.a11y.sidebar}>
-          <section aria-labelledby="top-title" className="panel md:row-span-3 2xl:row-span-1">
-            <div className="panel-title">
-              <h2 id="top-title" className="text-inherit">{t.topTitle}</h2>
-              <small>{t.topSub}</small>
-            </div>
-            <ol>
-              {top.map((v, i) => (
-                <li key={v.id} className="row-hover flex items-start gap-3 border-b border-line/70 px-5 py-3 last:border-b-0">
-                  <span className="w-5 pt-0.5 text-right font-mono text-xs text-muted tabular-nums">{i + 1}</span>
-                  <div className="min-w-0 flex-1">
-                    <Link href={lp(lang, `/vulns/${v.id}`)} title={v.title} className="line-clamp-2 text-sm font-medium leading-snug text-fg no-underline hover:text-neon">{v.title}</Link>
-                    <span className="whitespace-nowrap font-mono text-[11px] text-muted">{v.id}</span>
-                  </div>
-                  <DsBadge score={v.dumbnessScore} lang={lang} showLabel={false} />
-                </li>
-              ))}
-              {top.length === 0 && <li className="px-5 py-6 text-center text-sm text-muted">—</li>}
-            </ol>
-          </section>
-
-          {people.length > 0 && (
-            <section aria-labelledby="ppl-title" className="panel">
-              <div className="panel-title">
-                <h2 id="ppl-title" className="text-inherit">{t.contributors}</h2>
-                <Link href={lp(lang, "/hall-of-fame")} className="text-xs font-medium text-neon no-underline hover:underline">{t.contributorsAll}</Link>
-              </div>
-              <ul className="flex flex-wrap gap-3 p-5">
+        <section aria-labelledby="ppl-title" className="panel flex h-full min-w-0 flex-col">
+          <div className="panel-title">
+            <h2 id="ppl-title" className="text-inherit">{t.contributors}</h2>
+            <Link href={lp(lang, "/hall-of-fame")} className="text-xs font-medium text-neon no-underline hover:underline">{t.contributorsAll}</Link>
+          </div>
+          <div className="flex flex-1 flex-col">
+            {people.length > 0 && (
+              <ul className="space-y-2 px-4 py-4">
                 {people.map((p) => (
                   <li key={p.submitter}>
                     <ExternalLink
                       href={`https://github.com/${encodeURIComponent(p.submitter)}`}
                       title={`${p.submitter} · ${fmt(d.hof.entries, { n: p.count })}`}
-                      className="flex items-center gap-2 rounded-full border border-line bg-panel-2/50 py-1 pl-1 pr-3 text-xs text-fg no-underline transition-colors hover:border-neon hover:text-neon"
+                      className="flex items-center gap-3 rounded-lg border border-line bg-panel-2/50 px-3 py-2 text-sm text-fg no-underline transition-colors hover:border-neon hover:text-neon"
                     >
-                      <Avatar handle={p.submitter} example={p.example} size={26} />
-                      <span className="max-w-[8rem] truncate font-mono">{p.submitter}</span>
+                      <Avatar handle={p.submitter} example={p.example} size={32} />
+                      <span className="min-w-0 flex-1 truncate font-mono text-[13px]">{p.submitter}</span>
+                      <span className="shrink-0 font-mono text-xs text-muted">{fmt(d.hof.entries, { n: p.count })}</span>
                     </ExternalLink>
                   </li>
                 ))}
               </ul>
-            </section>
-          )}
+            )}
+            <div className="mt-auto border-t border-line px-4 py-4">
+              <p className="text-sm font-semibold text-fg">{t.becomeContributor}</p>
+              <p className="mt-1 text-xs leading-5 text-muted">{t.becomeContributorBody}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <ExternalLink href={SUBMIT_URL} className="btn-primary px-3 py-1.5 text-xs">{t.becomeContributorCta} ↗</ExternalLink>
+                <Link href={lp(lang, "/hall-of-fame")} className="btn-ghost px-3 py-1.5 text-xs">{t.contributorsAll}</Link>
+              </div>
+            </div>
+          </div>
+        </section>
 
-          <section aria-labelledby="types-title" className="panel">
-            <div className="panel-title"><h2 id="types-title" className="text-inherit">{d.common.byType}</h2></div>
-            <ul className="p-3">
-              {types.map((x) => (
-                <li key={x.type}>
-                  <Link href={`${lp(lang, "/vulns")}?type=${encodeURIComponent(x.type)}`} className="row-hover flex items-center justify-between rounded-lg px-3 py-2 text-sm text-fg no-underline hover:text-neon">
-                    <span>{typeLabel(x.type, lang)}</span>
-                    <span className="rounded-full bg-panel-2 px-2 py-0.5 font-mono text-xs text-muted">{x.count}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </aside>
+        <section aria-labelledby="types-title" className="panel flex h-full min-w-0 flex-col">
+          <div className="panel-title"><h2 id="types-title" className="text-inherit">{d.common.byType}</h2></div>
+          <ul className="flex flex-1 flex-col justify-evenly p-3">
+            {types.map((x) => (
+              <li key={x.type}>
+                <Link href={`${lp(lang, "/vulns")}?type=${encodeURIComponent(x.type)}`} className="row-hover flex items-center justify-between rounded-lg px-3 py-1.5 text-sm text-fg no-underline hover:text-neon">
+                  <span>{typeLabel(x.type, lang)}</span>
+                  <span className="rounded-full bg-panel-2 px-2 py-0.5 font-mono text-xs text-muted">{x.count}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
 
       <HowItWorks lang={lang} />

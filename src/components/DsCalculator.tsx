@@ -60,7 +60,7 @@ export function DsCalculator({ metrics, t, tierNames, optionTexts, submitUrl, su
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)] lg:items-start" role="group" aria-label={t.aria}>
+    <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)]" role="group" aria-label={t.aria}>
       <div className="space-y-4">
         {metrics.map((m) => {
           const chosen = m.levels.find((l) => l.code === sel[m.key])!;
@@ -98,7 +98,7 @@ export function DsCalculator({ metrics, t, tierNames, optionTexts, submitUrl, su
         })}
       </div>
 
-      <aside className="panel lg:sticky lg:top-24" aria-labelledby="calc-h">
+      <aside className="panel flex h-full flex-col lg:sticky lg:top-24" aria-labelledby="calc-h">
         <h3 id="calc-h" className="panel-title">
           <span>{t.heading}</span>
           <button type="button" onClick={() => setSel(initial)} className="text-xs font-medium text-neon hover:underline">{t.reset}</button>

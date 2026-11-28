@@ -179,8 +179,8 @@ export default async function VulnPage({ params }: { params: Promise<{ lang: str
         <p role="note" className="rounded-xl border border-amber/40 bg-amber/10 px-4 py-3 text-sm leading-6 text-amber">{t.exampleNote}</p>
       )}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="panel min-w-0">
+      <div className="grid items-stretch gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,26rem)]">
+        <div className="panel flex h-full min-w-0 flex-col">
           <section aria-labelledby="d-summary" className="px-5 py-5">
             <h2 id="d-summary" className="border-l-4 border-neon pl-3 text-base font-bold text-fg">{t.summary}</h2>
             <p className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-7 text-fg/90">{summary}</p>
@@ -239,7 +239,7 @@ export default async function VulnPage({ params }: { params: Promise<{ lang: str
           )}
         </div>
 
-        <aside className="min-w-0 space-y-5" aria-label={t.record}>
+        <aside className="flex h-full min-w-0 flex-col gap-5" aria-label={t.record}>
           <section className="panel" aria-labelledby="d-ds">
             <div className="px-5 pt-5">
               <h2 id="d-ds" className="text-sm font-semibold text-fg">{t.dsCard}</h2>
@@ -301,7 +301,7 @@ export default async function VulnPage({ params }: { params: Promise<{ lang: str
             </table>
           </section>
 
-          <section className="panel px-5 py-4" aria-labelledby="d-sub">
+          <section className="panel flex flex-1 flex-col px-5 py-4" aria-labelledby="d-sub">
             <h2 id="d-sub" className="text-sm font-semibold text-fg">{t.submitCard}</h2>
             <div className="mt-2"><Submitter handle={v.submitter} example={v.example} size={28} /></div>
             <Link href={lp(lang, "/scoring")} className="mt-3 inline-block text-xs font-medium text-neon no-underline hover:underline">{t.viewScoring}</Link>
