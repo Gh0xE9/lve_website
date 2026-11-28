@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DsBadge } from "@/components/DsBadge";
+import { LevelBadge } from "@/components/LevelBadge";
 import { DsBreakdown } from "@/components/DsBreakdown";
 import { ExternalLink } from "@/components/ExternalLink";
 import { Submitter } from "@/components/Submitter";
 import { SubmitCta } from "@/components/SubmitCta";
-import { ExampleTag, TypeTag } from "@/components/TypeTag";
+import { ExampleTag } from "@/components/TypeTag";
 import { VerdictChip } from "@/components/VerdictChip";
 import { dsMeta } from "@/lib/ds";
 import { LOCALES, alternates, fmt, getDict, langOf, lp } from "@/lib/i18n";
-import { localizeVuln } from "@/lib/localize";
-import { MAX_POINTS } from "@/lib/scoring";
+import { localizeVuln, locMetrics, typeLabel } from "@/lib/localize";
+import { MAX_POINTS, type DsMetrics } from "@/lib/scoring";
 import type { VulnLocation } from "@/lib/types";
 import { formatDate, getAllVulns, getVuln } from "@/lib/vulns";
 
@@ -79,6 +79,23 @@ function locationLabel(loc: VulnLocation): string {
   return loc.lines ? `${loc.file} ${loc.lines}` : loc.file;
 }
 
+function InfoIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" className="shrink-0 text-muted">
+      <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.3" />
+      <path d="M8 7.2v4M8 4.6v.1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function LinkIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" className="mt-1 shrink-0 text-muted">
+      <path d="M6.5 9.5l3-3M7 4.5l.9-.9a2.5 2.5 0 013.5 3.5l-.9.9M9 11.5l-.9.9a2.5 2.5 0 01-3.5-3.5l.9-.9" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export default async function VulnPage({ params }: { params: Promise<{ lang: string; id: string }> }) {
   const { id } = await params;
   const lang = await langOf(params);
@@ -100,9 +117,13 @@ export default async function VulnPage({ params }: { params: Promise<{ lang: str
   const shaLink = commitUrl(v.location?.permalink ?? v.sourceUrl, v.affectedCommit);
   const summary = v.summary || v.description;
   const why = v.whyHarmless?.length ? v.whyHarmless : [];
+  const metrics = v.metrics as DsMetrics | null;
+  const metricList = locMetrics(lang);
+  const sourceLabel = v.source === "audit" ? t.sourceAudit : t.sourceIssue;
+  const dsText = v.dsPoints != null ? `S = ${v.dsPoints} / ${MAX_POINTS}` : null;
 
   return (
-    <article className="space-y-6">
+    <article className="space-y-5">
       <nav aria-label="breadcrumb" className="text-xs text-muted">
         <Link href={lp(lang)} className="text-muted no-underline hover:text-neon">{t.home}</Link>
         <span className="mx-2">/</span>
@@ -111,161 +132,187 @@ export default async function VulnPage({ params }: { params: Promise<{ lang: str
         <span className="font-mono text-fg">{v.id}</span>
       </nav>
 
-      <header className="hero px-6 py-7 sm:px-10 sm:py-9">
-        <div className="hero-shapes" aria-hidden="true"><i /><i /><i /><i /></div>
-        <div className="hero-content">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="font-mono text-2xl font-bold tracking-tight sm:text-3xl">{v.id}</span>
-            <VerdictChip verdict={v.verdict} lang={lang} onDark />
-            <DsBadge score={v.dumbnessScore} lang={lang} onDark />
-            <TypeTag type={v.type} lang={lang} onDark />
-            {v.example && <ExampleTag lang={lang} onDark />}
+      <header>
+        <ul aria-label={t.tagsAria} className="m-0 flex list-none flex-wrap gap-2 p-0">
+          <li className="chip">{sourceLabel}</li>
+          <li className="chip">{typeLabel(v.type, lang)}</li>
+          <li className="chip font-mono">{v.id}</li>
+          {v.example && <li><ExampleTag lang={lang} /></li>}
+        </ul>
+        <h1 className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xl font-bold leading-snug tracking-tight sm:text-2xl">
+          <LevelBadge score={v.dumbnessScore} lang={lang} />
+          <span className="min-w-0 break-words">{v.title}</span>
+          <span className="font-mono text-base font-medium text-muted">({v.id})</span>
+        </h1>
+        {v.oneLiner ? <p className="mt-2 text-xs italic text-muted">{v.oneLiner}</p> : null}
+
+        <dl className="mt-5 grid gap-px overflow-hidden rounded-[10px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          <div className="bg-panel px-4 py-3">
+            <dt className="label-mono">{t.metaId}</dt>
+            <dd className="mt-1 font-mono text-sm font-semibold text-neon">{v.id}</dd>
           </div>
-          <h1 className="mt-3 max-w-4xl text-2xl font-bold leading-snug tracking-tight sm:text-3xl">{v.title}</h1>
-          {v.oneLiner ? <p className="mt-2 max-w-3xl text-sm italic leading-6 text-white/70">{v.oneLiner}</p> : null}
-          <p className="mt-3 text-sm text-white/75">{t.published} <span className="font-mono">{formatDate(v.createdAt)}</span></p>
-        </div>
+          <div className="bg-panel px-4 py-3">
+            <dt className="label-mono">{t.metaVerdict}</dt>
+            <dd className="mt-1"><VerdictChip verdict={v.verdict} lang={lang} /></dd>
+          </div>
+          <div className="bg-panel px-4 py-3">
+            <dt className="label-mono">{t.metaAffected}</dt>
+            <dd className="mt-1 break-words text-sm text-fg">
+              {v.product}
+              {v.affectedVersion ? <span className="text-muted"> · {v.affectedVersion}</span> : null}
+              {v.affectedCommit && (
+                <>
+                  {" · "}
+                  {shaLink ? <ExternalLink href={shaLink} className="font-mono text-neon">{shortSha(v.affectedCommit)}</ExternalLink> : <span className="font-mono">{shortSha(v.affectedCommit)}</span>}
+                </>
+              )}
+            </dd>
+          </div>
+          <div className="bg-panel px-4 py-3">
+            <dt className="label-mono">{t.metaPublished}</dt>
+            <dd className="mt-1 font-mono text-sm text-fg">{formatDate(v.createdAt)}</dd>
+          </div>
+        </dl>
       </header>
 
       {v.example && (
         <p role="note" className="rounded-xl border border-amber/40 bg-amber/10 px-4 py-3 text-sm leading-6 text-amber">{t.exampleNote}</p>
       )}
 
-      <section className="panel" aria-labelledby="d-info">
-        <h2 id="d-info" className="panel-title">{t.record}</h2>
-        <dl className="info-table">
-          <div>
-            <dt>{t.labels.product}</dt>
-            <dd>{v.product}</dd>
-          </div>
-          <div>
-            <dt>{t.labels.affected}</dt>
-            <dd>
-              {v.affectedVersion ?? "—"}
-              {v.affectedCommit && (
-                <>
-                  {" · "}
-                  {shaLink ? (
-                    <ExternalLink href={shaLink} className="font-mono text-neon">{shortSha(v.affectedCommit)}</ExternalLink>
-                  ) : (
-                    <span className="font-mono">{shortSha(v.affectedCommit)}</span>
-                  )}
-                </>
-              )}
-            </dd>
-          </div>
-          <div>
-            <dt>{t.labels.type}</dt>
-            <dd className="flex flex-wrap items-center gap-2">
-              <TypeTag type={v.type} lang={lang} />
-              {v.cwe && (
-                cweHref ? (
-                  <ExternalLink href={cweHref} className="font-mono text-sm text-neon" title={t.cweHint}>{v.cwe}</ExternalLink>
-                ) : (
-                  <span className="font-mono text-sm" title={t.cweHint}>{v.cwe}</span>
-                )
-              )}
-            </dd>
-          </div>
-          <div>
-            <dt>{t.labels.location}</dt>
-            <dd>
-              {locations.length === 0 ? (
-                <span className="text-muted">—</span>
-              ) : (
-                <ul className="m-0 flex list-none flex-col items-start gap-1 p-0">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="panel min-w-0">
+          <section aria-labelledby="d-summary" className="px-5 py-5">
+            <h2 id="d-summary" className="border-l-4 border-neon pl-3 text-base font-bold text-fg">{t.summary}</h2>
+            <p className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-7 text-fg/90">{summary}</p>
+          </section>
+
+          {why.length > 0 && (
+            <section aria-labelledby="d-why-h" className="border-t border-line px-5 py-5">
+              <h2 id="d-why-h" className="border-l-4 border-neon pl-3 text-base font-bold text-fg">{t.whyHarmless}</h2>
+              <ol className="mt-3 list-decimal space-y-2 pl-6 text-[15px] leading-7 text-fg/90 marker:font-mono marker:text-muted">
+                {why.map((item) => (<li key={item} className="pl-1">{item}</li>))}
+              </ol>
+            </section>
+          )}
+
+          {(v.reproduction || locations.length > 0) && (
+            <section aria-labelledby="d-loc" className="border-t border-line px-5 py-5">
+              <h2 id="d-loc" className="border-l-4 border-neon pl-3 text-base font-bold text-fg">{t.locationTitle}</h2>
+              {v.reproduction && <p className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-7 text-fg/90">{v.reproduction}</p>}
+              {locations.length > 0 && (
+                <ul className="mt-3 m-0 list-none space-y-1.5 p-0">
                   {locations.map((loc) => (
-                    <li key={loc.permalink}>
+                    <li key={loc.permalink} className="break-all">
                       <ExternalLink href={loc.permalink} className="font-mono text-[13px] text-neon">{locationLabel(loc)}</ExternalLink>
                     </li>
                   ))}
                 </ul>
               )}
-            </dd>
-          </div>
-          <div>
-            <dt>{t.labels.submitter}</dt>
-            <dd><Submitter handle={v.submitter} example={v.example} size={28} /></dd>
-          </div>
-          <div>
-            <dt>{t.labels.source}</dt>
-            <dd>
-              {v.source === "audit" ? t.sourceAudit : t.sourceIssue}
-              {issue && (
-                <>
-                  {" · "}
-                  <ExternalLink href={issue} className="text-neon">{t.sourceLink}</ExternalLink>
-                </>
-              )}
-            </dd>
-          </div>
-        </dl>
-      </section>
-
-      <section className="panel" aria-labelledby="d-summary">
-        <h2 id="d-summary" className="panel-title">{t.summary}</h2>
-        <p className="measure whitespace-pre-wrap break-words px-5 py-4 text-[15px] leading-7 text-fg/90">{summary}</p>
-      </section>
-
-      {why.length > 0 && (
-        <section className="panel" aria-labelledby="d-why-h">
-          <h2 id="d-why-h" className="panel-title">{t.whyHarmless}</h2>
-          <ul className="measure m-0 list-disc px-5 py-4 pl-10 text-[15px] leading-7 text-fg/90">
-            {why.map((item) => (
-              <li key={item} className="mb-2 last:mb-0">{item}</li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {(v.reproduction || locations.length > 0) && (
-        <section className="panel" aria-labelledby="d-look">
-          <h2 id="d-look" className="panel-title">{t.look}</h2>
-          {v.reproduction && (
-            <p className="measure whitespace-pre-wrap break-words px-5 pt-4 text-[15px] leading-7 text-fg/90">{v.reproduction}</p>
+            </section>
           )}
-          {locations.length > 0 && (
-            <ul className="m-0 list-none px-5 py-4">
-              {locations.map((loc) => (
-                <li key={`look-${loc.permalink}`} className="mb-1">
-                  <ExternalLink href={loc.permalink} className="font-mono text-sm text-neon">{locationLabel(loc)}</ExternalLink>
-                </li>
-              ))}
-            </ul>
+
+          {v.vendorReply && (
+            <section aria-labelledby="d-vendor" className="border-t border-line px-5 py-5">
+              <h2 id="d-vendor" className="border-l-4 border-neon pl-3 text-base font-bold text-fg">{t.vendorReply}</h2>
+              <blockquote className="m-0 mt-3 whitespace-pre-wrap break-words rounded-r-xl border-l-4 border-amber bg-amber/5 px-4 py-3 text-[15px] leading-7 text-fg/90">{v.vendorReply}</blockquote>
+            </section>
           )}
-        </section>
-      )}
 
-      {v.vendorReply && (
-        <section className="panel" aria-labelledby="d-vendor">
-          <h2 id="d-vendor" className="panel-title">{t.vendorReply}</h2>
-          <blockquote className="measure m-5 whitespace-pre-wrap break-words rounded-r-xl border-l-4 border-amber bg-amber/5 px-4 py-3 text-[15px] leading-7 text-fg/90">
-            {v.vendorReply}
-          </blockquote>
-        </section>
-      )}
+          {refs.length > 0 && (
+            <section aria-labelledby="d-refs" className="border-t border-line px-5 py-5">
+              <h2 id="d-refs" className="border-l-4 border-neon pl-3 text-base font-bold text-fg">{t.references}</h2>
+              <ul className="mt-3 m-0 list-none space-y-2 p-0">
+                {refs.map((r) => (
+                  <li key={r.url} className="flex items-start gap-2 break-all text-sm">
+                    <LinkIcon />
+                    <ExternalLink href={r.url} className="text-neon">{r.title || r.url}</ExternalLink>
+                  </li>
+                ))}
+                {issue && (
+                  <li className="flex items-start gap-2 break-all text-sm">
+                    <LinkIcon />
+                    <ExternalLink href={issue} className="text-neon">{t.sourceLink}</ExternalLink>
+                  </li>
+                )}
+              </ul>
+            </section>
+          )}
+        </div>
 
-      <DsBreakdown v={v} lang={lang} />
-      {v.dsVector && (
-        <p className="-mt-4 px-1 text-xs text-muted">
-          <span className="mr-2 font-semibold uppercase tracking-wider">{t.vectorHeading}</span>
-          <code className="break-all font-mono">{v.dsVector}</code>
-          {v.dsPoints != null && <span className="ml-2 font-mono">S = {v.dsPoints} / {MAX_POINTS}</span>}
-          <span className="ml-2">{fmt(t.dsOf, { n: 10 })} · {d.ds.tiers[m.tier]}{v.dsOverridden ? ` · ${t.adjusted}` : ""}</span>
-        </p>
-      )}
-      {refs.length > 0 && (
-        <section className="panel" aria-labelledby="d-refs">
-          <h2 id="d-refs" className="panel-title">{t.references}</h2>
-          <ul className="m-0 list-none px-5 py-4">
-            {refs.map((r) => (
-              <li key={r.url} className="mb-2 last:mb-0">
-                <ExternalLink href={r.url} className="text-sm text-neon">{r.title || r.url}</ExternalLink>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+        <aside className="min-w-0 space-y-5" aria-label={t.record}>
+          <section className="panel" aria-labelledby="d-ds">
+            <div className="px-5 pt-5">
+              <h2 id="d-ds" className="text-sm font-semibold text-fg">{t.dsCard}</h2>
+              <p className="mt-2 flex items-baseline gap-2">
+                <span className={`text-5xl font-extrabold leading-none tabular-nums ${m.text}`}>{v.dumbnessScore}</span>
+                <span className="text-sm text-muted">/ 10 · {d.ds.tiers[m.tier]}{v.dsOverridden ? ` · ${t.adjusted}` : ""}</span>
+              </p>
+              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-line" role="img" aria-label={fmt(d.ds.meterLabel, { score: v.dumbnessScore })}>
+                <div className={`h-full rounded-full ${m.bar}`} style={{ width: `${v.dumbnessScore * 10}%` }} />
+              </div>
+              <p className="mt-2 text-xs text-muted">{t.dsCardNote}</p>
+            </div>
+            {metrics ? (
+              <ul className="m-0 mt-4 grid list-none grid-cols-2 gap-2 px-5 pb-4">
+                {metricList.map((metric) => {
+                  const level = metric.levels.find((l) => l.code === metrics[metric.key]);
+                  if (!level) return null;
+                  return (
+                    <li key={metric.key} className="metric-box" title={level.why}>
+                      <p className="flex items-center gap-1 text-xs text-muted">
+                        <span className="truncate">{t.metricNames[metric.key]}</span>
+                        <InfoIcon />
+                      </p>
+                      <p className="mt-1 break-words text-sm font-semibold leading-snug text-fg">{level.label}</p>
+                      <p className="sr-only">{level.why}</p>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="px-5 py-4 text-xs text-muted">{t.legacyMetrics}</p>
+            )}
+            {v.dsVector && (
+              <p className="border-t border-line px-5 py-3 text-[11px] leading-5 text-muted">
+                <span className="mr-1 font-semibold">{t.vectorHeading}</span>
+                <code className="break-all font-mono">{v.dsVector}</code>
+                {dsText && <span className="ml-1 font-mono">{dsText}</span>}
+              </p>
+            )}
+          </section>
+
+          <section className="panel" aria-labelledby="d-cwe">
+            <h2 id="d-cwe" className="sr-only">{t.cweTable}</h2>
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-line bg-panel-2/60">
+                  <th scope="col" className="th">{t.cweId}</th>
+                  <th scope="col" className="th">{t.cweName}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="px-4 py-3 font-mono text-[13px]">
+                    {v.cwe ? (cweHref ? <ExternalLink href={cweHref} className="text-neon" title={t.cweHint}>{v.cwe}</ExternalLink> : v.cwe) : "—"}
+                  </td>
+                  <td className="px-4 py-3">{typeLabel(v.type, lang)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section className="panel px-5 py-4" aria-labelledby="d-sub">
+            <h2 id="d-sub" className="text-sm font-semibold text-fg">{t.submitCard}</h2>
+            <div className="mt-2"><Submitter handle={v.submitter} example={v.example} size={28} /></div>
+            <Link href={lp(lang, "/scoring")} className="mt-3 inline-block text-xs font-medium text-neon no-underline hover:underline">{t.viewScoring}</Link>
+          </section>
+        </aside>
+      </div>
+
+      <details className="group">
+        <summary className="cursor-pointer select-none text-sm font-medium text-neon">{t.detailsToggle}</summary>
+        <div className="mt-3"><DsBreakdown v={v} lang={lang} /></div>
+      </details>
 
       <nav aria-label="prev next" className="grid gap-3 sm:grid-cols-2">
         {prev ? (

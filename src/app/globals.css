@@ -405,3 +405,28 @@ html[data-theme="dark"] .verdict-chip,
   color: var(--color-fg);
   overflow-wrap: anywhere;
 }
+
+/* 详情页等级徽章：实心底色，文字对比度按主题调整 */
+.level-solid {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  border-radius: 6px;
+  padding: 0.18rem 0.6rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #0b1117;
+}
+html[data-theme="light"] .level-solid[data-tier="mild"],
+html[data-theme="light"] .level-solid[data-tier="absurd"] { color: #fff; }
+@media (prefers-color-scheme: light) {
+  html:not([data-theme]) .level-solid[data-tier="mild"],
+  html:not([data-theme]) .level-solid[data-tier="absurd"] { color: #fff; }
+}
+.metric-box {
+  border-radius: 8px;
+  background: var(--color-panel-2);
+  padding: 0.65rem 0.8rem;
+  min-width: 0;
+}

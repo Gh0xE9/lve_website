@@ -30,7 +30,7 @@ export function RecordTable({
               <th scope="col" className="th">{c.title}</th>
               <th scope="col" className="th w-36">{c.product}</th>
               <th scope="col" className="th w-32">{c.type}</th>
-              <th scope="col" className="th w-32">DS</th>
+              <th scope="col" className="th w-40">DS</th>
               <th scope="col" className="th w-40">{c.verdict}</th>
               <th scope="col" className="th w-28">{c.date}</th>
             </tr>
@@ -48,7 +48,7 @@ export function RecordTable({
                 </td>
                 <td className="px-4 py-3.5 text-sm text-fg/90">{v.product}</td>
                 <td className="px-4 py-3.5"><TypeTag type={v.type} lang={lang} /></td>
-                <td className="px-4 py-3.5"><DsBadge score={v.dumbnessScore} lang={lang} showLabel={false} /></td>
+                <td className="px-4 py-3.5"><DsBadge score={v.dumbnessScore} lang={lang} /></td>
                 <td className="px-4 py-3.5"><VerdictChip verdict={v.verdict} lang={lang} /></td>
                 <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-muted">{formatDate(v.createdAt)}</td>
               </tr>
