@@ -6,7 +6,7 @@ export function ThemeToggle({ label }: { label: string }) {
   return (
     <button
       type="button"
-      onClick={() => applyTheme(readStoredTheme() === "light" ? "dark" : "light")}
+      onClick={() => applyTheme(readStoredTheme() === "light" ? "dark" : "light", true)}
       aria-label={label}
       title={label}
       className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-line-2 bg-panel text-fg transition-colors hover:border-neon hover:text-neon"

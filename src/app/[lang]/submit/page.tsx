@@ -27,7 +27,6 @@ export default async function SubmitPage({ params }: { params: Promise<{ lang: s
   return (
     <div className="prose-lve space-y-10">
       <header className="hero px-6 py-8 sm:px-10 sm:py-10">
-        <div className="hero-shapes" aria-hidden="true"><i /><i /><i /><i /></div>
         <div className="hero-content">
         <p className="eyebrow">{t.eyebrow}</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{t.title}</h1>

@@ -6,11 +6,13 @@ export function DsBadge({
   lang,
   showLabel = true,
   onDark = false,
+  responsiveLabel = false,
 }: {
   score: number;
   lang: Locale;
   showLabel?: boolean;
   onDark?: boolean;
+  responsiveLabel?: boolean;
 }) {
   const m = dsMeta(score);
   const d = getDict(lang).ds;
@@ -26,7 +28,7 @@ export function DsBadge({
     >
       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${m.dot}`} aria-hidden="true" />
       <span className="font-mono tabular-nums">DS {score}</span>
-      {showLabel && <span className="text-[11px] font-semibold opacity-90">{label}</span>}
+      {showLabel && <span className={`text-[11px] font-semibold opacity-90 ${responsiveLabel ? "hidden xl:inline" : ""}`}>{label}</span>}
       <span className="sr-only">{fmt(d.a11y, { score, label })}</span>
     </span>
   );

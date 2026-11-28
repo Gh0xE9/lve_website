@@ -30,12 +30,11 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   return (
     <div className="space-y-10">
       <section aria-labelledby="hero-title" className="hero hero-with-tiles px-6 py-7 sm:px-10 sm:py-9">
-        <div className="hero-shapes" aria-hidden="true"><i /><i /><i /><i /></div>
         <div className="hero-content grid gap-7 lg:grid-cols-[1.35fr_1fr] lg:items-center">
           <div>
             <p className="eyebrow" lang="en">{t.eyebrow}</p>
             <h1 id="hero-title" className="mt-2 text-3xl font-extrabold tracking-tight sm:text-[2.6rem] sm:leading-[1.1]">
-              LVE <span className="text-[#7ff0d2]">{t.title}</span>
+              LVE <span className="text-[#9cc9ff]">{t.title}</span>
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-white/80 sm:text-base sm:leading-7">{t.heroBody}</p>
             <div className="mt-5 flex flex-wrap gap-3">
@@ -68,7 +67,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         </div>
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(19rem,24%)]">
+      <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_22rem]">
         <section aria-labelledby="latest-title" className="panel min-w-0 self-start">
           <div className="panel-title">
             <h2 id="latest-title" className="text-inherit">{t.latest}{t.latestEn ? <> <small className="ml-1" lang="en">· {t.latestEn}</small></> : null}</h2>
@@ -81,8 +80,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           )}
         </section>
 
-        <aside className="space-y-6" aria-label={d.a11y.sidebar}>
-          <section aria-labelledby="top-title" className="panel">
+        <aside className="grid items-start gap-6 md:grid-cols-2 2xl:grid-cols-1" aria-label={d.a11y.sidebar}>
+          <section aria-labelledby="top-title" className="panel md:row-span-3 2xl:row-span-1">
             <div className="panel-title">
               <h2 id="top-title" className="text-inherit">{t.topTitle}</h2>
               <small>{t.topSub}</small>
@@ -92,8 +91,8 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
                 <li key={v.id} className="row-hover flex items-start gap-3 border-b border-line/70 px-5 py-3 last:border-b-0">
                   <span className="w-5 pt-0.5 text-right font-mono text-xs text-muted tabular-nums">{i + 1}</span>
                   <div className="min-w-0 flex-1">
-                    <Link href={lp(lang, `/vulns/${v.id}`)} className="block text-sm font-medium leading-snug text-fg no-underline hover:text-neon">{v.title}</Link>
-                    <span className="font-mono text-[11px] text-muted">{v.id}</span>
+                    <Link href={lp(lang, `/vulns/${v.id}`)} title={v.title} className="line-clamp-2 text-sm font-medium leading-snug text-fg no-underline hover:text-neon">{v.title}</Link>
+                    <span className="whitespace-nowrap font-mono text-[11px] text-muted">{v.id}</span>
                   </div>
                   <DsBadge score={v.dumbnessScore} lang={lang} showLabel={false} />
                 </li>
