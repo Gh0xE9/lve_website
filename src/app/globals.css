@@ -141,9 +141,9 @@ a {
 
 .shell {
   width: 100%;
-  max-width: 1600px;
-  margin-inline: auto;
-  padding-inline: clamp(1rem, 0.5rem + 2vw, 2.5rem);
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: clamp(16px, 3vw, 48px);
 }
 .measure {
   max-width: 72ch;
@@ -435,3 +435,76 @@ html.theme-anim *::after {
 .vtable td.cell-title { white-space: normal; max-width: 0; width: 100%; }
 .vtable .title-clip { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .line-clamp-1 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
+
+
+/* ===== 分页 ===== */
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding: 0.75rem 1rem;
+}
+.pager-meta {
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+.pager-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.pager-btn {
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.55rem;
+  border: 1px solid var(--color-line-2);
+  border-radius: 6px;
+  background: var(--color-panel);
+  color: var(--color-fg);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.pager-btn:hover:not(:disabled):not([aria-current="page"]) {
+  border-color: var(--color-neon);
+  color: var(--color-neon);
+}
+.pager-btn[aria-current="page"] {
+  background: var(--color-neon);
+  border-color: var(--color-neon);
+  color: var(--color-on-neon);
+  cursor: default;
+}
+.pager-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.pager-ellipsis {
+  min-width: 1.5rem;
+  text-align: center;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+.pager-size {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+.pager-size select {
+  height: 2rem;
+  border: 1px solid var(--color-line-2);
+  border-radius: 6px;
+  background: var(--color-panel);
+  color: var(--color-fg);
+  padding: 0 0.4rem;
+  font-size: 0.8125rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pager-btn { transition: none; }
+}

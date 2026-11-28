@@ -3,13 +3,14 @@ import Link from "next/link";
 import { DsBadge } from "@/components/DsBadge";
 import { ExternalLink } from "@/components/ExternalLink";
 import { HowItWorks } from "@/components/HowItWorks";
-import { RecordTable } from "@/components/RecordTable";
+import { Suspense } from "react";
+import { PagedRecordTable } from "@/components/PagedRecordTable";
 import { Avatar } from "@/components/Submitter";
 import { SubmitCta } from "@/components/SubmitCta";
 import { alternates, fmt, getDict, langOf, lp } from "@/lib/i18n";
 import { localizeVuln, typeLabel } from "@/lib/localize";
 import { SUBMIT_URL } from "@/lib/site";
-import { countByType, getContributors, getLatest, getStats, getTopDs } from "@/lib/vulns";
+import { countByType, getAllVulns, getContributors, getStats, getTopDs } from "@/lib/vulns";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const lang = await langOf(params);
@@ -21,7 +22,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const d = getDict(lang);
   const t = d.home;
   const stats = getStats();
-  const latest = getLatest(10).map((v) => localizeVuln(v, lang));
+  const latest = getAllVulns().map((v) => localizeVuln(v, lang));
   const top = getTopDs(10).map((v) => localizeVuln(v, lang));
   const types = countByType();
   const people = getContributors(5);
@@ -76,7 +77,9 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           {latest.length === 0 ? (
             <div className="p-4"><SubmitCta lang={lang} empty compact /></div>
           ) : (
-            <RecordTable rows={latest} lang={lang} caption={t.latestCaption} />
+            <Suspense fallback={<p className="px-5 py-4 text-sm text-muted">{d.common.loading}</p>}>
+              <PagedRecordTable rows={latest} lang={lang} caption={t.latestCaption} pageSize={10} param="page" />
+            </Suspense>
           )}
         </section>
 

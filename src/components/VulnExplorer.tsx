@@ -1,10 +1,11 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { fmt, getDict, type Locale } from "@/lib/i18n";
 import { typeLabel } from "@/lib/localize";
 import { VULN_TYPES, type Vulnerability } from "@/lib/types";
+import { clampPage, PAGE_SIZES, Pager } from "./Pager";
 import { RecordTable } from "./RecordTable";
 import { SubmitCta } from "./SubmitCta";
 
@@ -18,15 +19,53 @@ function inTier(score: number, t: Tier) {
   return score >= lo && score <= hi;
 }
 
+function isTier(v: string | null): v is Tier {
+  return v !== null && (TIER_KEYS as string[]).includes(v);
+}
+
+function isSort(v: string | null): v is Sort {
+  return v === "new" || v === "ds";
+}
+
+function parseSize(v: string | null): number {
+  const n = parseInt(v ?? "", 10);
+  return (PAGE_SIZES as readonly number[]).includes(n) ? n : 20;
+}
+
 export function VulnExplorer({ items, years, lang }: { items: Vulnerability[]; years: number[]; lang: Locale }) {
   const t = getDict(lang).vulns;
+  const router = useRouter();
+  const pathname = usePathname();
   const sp = useSearchParams();
+
+  const q = sp.get("q") ?? "";
   const initialType = sp.get("type") ?? "all";
-  const [q, setQ] = useState(sp.get("q") ?? "");
-  const [type, setType] = useState<string>((VULN_TYPES as readonly string[]).includes(initialType) ? initialType : "all");
-  const [year, setYear] = useState<string>("all");
-  const [tier, setTier] = useState<Tier>("all");
-  const [sort, setSort] = useState<Sort>("new");
+  const type = (VULN_TYPES as readonly string[]).includes(initialType) ? initialType : "all";
+  const year = years.some((y) => String(y) === sp.get("year")) ? (sp.get("year") as string) : "all";
+  const tier: Tier = isTier(sp.get("tier")) ? (sp.get("tier") as Tier) : "all";
+  const sort: Sort = isSort(sp.get("sort")) ? (sp.get("sort") as Sort) : "new";
+  const pageSize = parseSize(sp.get("size"));
+
+  const replace = useCallback(
+    (patch: Record<string, string | undefined>, resetPage: boolean) => {
+      const next = new URLSearchParams(sp.toString());
+      for (const [k, v] of Object.entries(patch)) {
+        const omit =
+          v === undefined ||
+          v === "" ||
+          (k !== "q" && v === "all") ||
+          (k === "sort" && v === "new") ||
+          (k === "size" && v === "20") ||
+          (k === "page" && v === "1");
+        if (omit) next.delete(k);
+        else next.set(k, v);
+      }
+      if (resetPage) next.delete("page");
+      const qs = next.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [sp, pathname, router],
+  );
 
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -47,14 +86,11 @@ export function VulnExplorer({ items, years, lang }: { items: Vulnerability[]; y
     );
   }, [items, q, type, year, tier, sort, lang]);
 
+  const page = clampPage(parseInt(sp.get("page") ?? "1", 10), results.length, pageSize);
+  const pageRows = results.slice((page - 1) * pageSize, page * pageSize);
+
   const dirty = q !== "" || type !== "all" || year !== "all" || tier !== "all" || sort !== "new";
-  const reset = () => {
-    setQ("");
-    setType("all");
-    setYear("all");
-    setTier("all");
-    setSort("new");
-  };
+  const reset = () => replace({ q: "", type: "all", year: "all", tier: "all", sort: "new", page: "1" }, true);
 
   const tierLabel = (k: Tier) => (k === "all" ? t.allDs : t.tiers[k]);
 
@@ -63,26 +99,26 @@ export function VulnExplorer({ items, years, lang }: { items: Vulnerability[]; y
       <form role="search" aria-label={t.filterAria} onSubmit={(e) => e.preventDefault()} className="panel space-y-4 p-4 sm:p-5">
         <div>
           <label htmlFor="f-q" className="label-mono mb-1.5 block">{t.keyword}</label>
-          <input id="f-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.keywordPh} className="field" />
+          <input id="f-q" type="search" value={q} onChange={(e) => replace({ q: e.target.value }, true)} placeholder={t.keywordPh} className="field" />
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
             <label htmlFor="f-type" className="label-mono mb-1.5 block">{t.typeLabel}</label>
-            <select id="f-type" value={type} onChange={(e) => setType(e.target.value)} className="field">
+            <select id="f-type" value={type} onChange={(e) => replace({ type: e.target.value }, true)} className="field">
               <option value="all">{t.all}</option>
               {VULN_TYPES.map((x) => (<option key={x} value={x}>{typeLabel(x, lang)}</option>))}
             </select>
           </div>
           <div>
             <label htmlFor="f-year" className="label-mono mb-1.5 block">{t.yearLabel}</label>
-            <select id="f-year" value={year} onChange={(e) => setYear(e.target.value)} className="field">
+            <select id="f-year" value={year} onChange={(e) => replace({ year: e.target.value }, true)} className="field">
               <option value="all">{t.all}</option>
               {years.map((y) => (<option key={y} value={y}>{y}</option>))}
             </select>
           </div>
           <div>
             <label htmlFor="f-sort" className="label-mono mb-1.5 block">{t.sortLabel}</label>
-            <select id="f-sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="field">
+            <select id="f-sort" value={sort} onChange={(e) => replace({ sort: e.target.value }, true)} className="field">
               <option value="new">{t.sortNew}</option>
               <option value="ds">{t.sortDs}</option>
             </select>
@@ -96,7 +132,7 @@ export function VulnExplorer({ items, years, lang }: { items: Vulnerability[]; y
                 key={k}
                 type="button"
                 aria-pressed={tier === k}
-                onClick={() => setTier(k)}
+                onClick={() => replace({ tier: k }, true)}
                 className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                   tier === k ? "border-neon bg-neon/12 text-neon" : "border-line-2 bg-panel text-fg/80 hover:border-neon/60 hover:text-neon"
                 }`}
@@ -118,7 +154,18 @@ export function VulnExplorer({ items, years, lang }: { items: Vulnerability[]; y
         <SubmitCta lang={lang} title={t.noResultsTitle} body={t.noResultsBody} />
       ) : (
         <div className="panel">
-          <RecordTable rows={results} lang={lang} caption={t.tableAria} />
+          <RecordTable rows={pageRows} lang={lang} caption={t.tableAria} />
+          <div className="border-t border-line">
+            <Pager
+              lang={lang}
+              page={page}
+              pageSize={pageSize}
+              total={results.length}
+              onPage={(n) => replace({ page: String(n) }, false)}
+              onPageSize={(n) => replace({ size: String(n), page: "1" }, true)}
+              showSize
+            />
+          </div>
         </div>
       )}
     </div>

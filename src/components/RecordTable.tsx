@@ -11,11 +11,13 @@ export function RecordTable({
   lang,
   caption,
   showRank = false,
+  startRank = 0,
 }: {
   rows: Vulnerability[];
   lang: Locale;
   caption: string;
   showRank?: boolean;
+  startRank?: number;
 }) {
   const c = getDict(lang).common;
   return (
@@ -40,7 +42,7 @@ export function RecordTable({
               const href = lp(lang, `/vulns/${v.id}`);
               return (
                 <tr key={v.id} className="row-hover relative border-b border-line/70 last:border-b-0">
-                  {showRank && <td className="px-4 py-3 font-mono text-xs text-muted tabular-nums">{i + 1}</td>}
+                  {showRank && <td className="px-4 py-3 font-mono text-xs text-muted tabular-nums">{startRank + i + 1}</td>}
                   <td className="px-4 py-3">
                     <Link
                       href={href}
@@ -72,7 +74,7 @@ export function RecordTable({
             <Link href={lp(lang, `/vulns/${v.id}`)} className="absolute inset-0 z-10" aria-label={`${v.id} ${v.title}`} />
             <div className="flex items-center justify-between gap-2">
               <span className="whitespace-nowrap font-mono text-[13px] font-semibold text-neon">
-                {showRank && <span className="mr-2 text-muted">#{i + 1}</span>}
+                {showRank && <span className="mr-2 text-muted">#{startRank + i + 1}</span>}
                 {v.id}
               </span>
               <DsBadge score={v.dumbnessScore} lang={lang} />

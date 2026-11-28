@@ -51,6 +51,7 @@ assert.deepEqual(ids, [
   "LVE-2025-0002#2",
   "LVE-2025-0003#3",
   `${nextAuditId}#5`, // 0001–AUDIT_COUNT 已由审计条目占用
+  `LVE-2026-${String(AUDIT_COUNT + 2).padStart(4, "0")}#13`, // 指标缺项，默认低分后收录
 ]);
 assert.ok(first.vulns.every((v) => !v.example));
 assert.ok(issued.every((v) => v.source === "issue" && v.sourceUrl === null && typeof v.issueUrl === "string"));
@@ -62,7 +63,9 @@ assert.equal(first.vulns.find((v) => v.issueNumber === 2)?.dumbnessScore, 9);
 assert.ok(first.vulns.every((v) => (VULN_TYPES as readonly string[]).includes(v.type)));
 assert.ok(first.vulns.every((v) => v.dumbnessScore >= 1 && v.dumbnessScore <= 10));
 const skippedNums = first.skipped.map((s) => s.number).sort((a, b) => a - b);
-assert.deepEqual(skippedNums, [4, 6, 7, 8, 9, 11, 12, 13]); // 开放中 / not planned / 未勾选 / 拒收标签 / DS 越界 / PR / 指标无效 / 指标缺项
+assert.deepEqual(skippedNums, [4, 6, 7, 8, 9, 11, 12]); // 开放中 / not planned / 未勾选 / 拒收标签 / DS 越界 / PR / 指标无效
+assert.equal(first.vulns.find((v) => v.issueNumber === 13)?.dumbnessScore, 1); // 指标缺项：默认低分
+assert.equal(first.vulns.find((v) => v.issueNumber === 13)?.metrics, null);
 
 // 2) 幂等：用上次结果再同步一次，输出完全一致
 const second = buildVulns(issues, first.vulns);
@@ -151,13 +154,19 @@ for (const ex of WORKED_EXAMPLES) {
   assert.ok(ds >= 1 && ds <= 10);
 }
 
-// 7) Issue 模板与 scoring.ts 同步：每个指标一个必填下拉，选项逐字一致
+// 7) Issue 模板与 scoring.ts 同步：每个指标一个可选下拉（含“不确定”），选项逐字一致
 const tpl = fs.readFileSync(path.join(__dirname, "..", ".github", "ISSUE_TEMPLATE", "lve-submission.yml"), "utf8");
+assert.ok(tpl.includes("不确定 / Not sure"));
+assert.ok(tpl.includes("仅公开信息、无利用代码、责任自负"));
+assert.ok(!tpl.includes("我已阅读提交规范与评分标准，并如实选择了评分指标"));
 for (const m of METRICS) {
   assert.ok(tpl.includes(`id: ${m.key.toLowerCase()}\n`), `模板缺少 ${m.key} 下拉`);
   for (const l of m.levels) assert.ok(tpl.includes(JSON.stringify(optionText(l))), `模板缺少选项 ${optionText(l)}`);
+  const block = tpl.split(`id: ${m.key.toLowerCase()}`)[1]?.slice(0, 800) ?? "";
+  assert.ok(block.includes("required: false"), `${m.key} 应为可选`);
 }
 assert.ok(tpl.includes("required: true"));
+assert.equal((tpl.match(/- label: 仅公开信息/g) ?? []).length, 1);
 
 // 8) 双语表单：英文/中英标题 + 双语下拉选项也能解析
 {
@@ -200,6 +209,48 @@ for (const m of METRICS) {
 }
 for (const e of WORKED_EXAMPLES) assert.ok(e.titleEn && e.noteEn);
 for (const v of seed) assert.ok(v.en?.title && v.en?.description, `${v.id} 缺少英文译文`);
+
+
+// 10) 简化表单：新标题、可选指标、单条声明；缺指标默认 DS 1，维护者可用 ds:N 覆盖
+{
+  const unsureBlock = METRIC_KEYS.map((k) => `### ${k} · metric\n\n不确定 / Not sure\n`).join("\n");
+  const simpleBody = [
+    "### 影响产品 / Product\n\nDjango\n",
+    "### 漏洞位置 / Location\n\nhttps://github.com/django/django/blob/abc/foo.py#L1\n",
+    "### 看起来像什么 / What it looks like\n\nLooks like a default password in the docs.\n",
+    "### 为何无害 / Why it's harmless\n\n- Only in the docs\n",
+    "### 漏洞类型 / Type（可选 / optional）\n\n不确定 / Not sure\n",
+    unsureBlock,
+    "### 声明 / Declaration\n\n- [x] 仅公开信息、无利用代码、责任自负 / Public info only, no exploit code, I take responsibility\n",
+  ].join("\n");
+  const base = {
+    title: "[LVE] Django docs default password",
+    body: simpleBody,
+    state: "closed" as const,
+    state_reason: "completed",
+    created_at: "2026-06-01T00:00:00Z",
+    closed_at: "2026-06-02T00:00:00Z",
+    user: { login: "bob" },
+  };
+  const a = buildVulns([{ ...base, number: 201, html_url: "https://github.com/example/lve-fixture/issues/201", labels: ["lve"] }], seed);
+  const ra = a.vulns.find((v) => v.issueNumber === 201);
+  assert.ok(ra, "简化表单应被收录");
+  assert.equal(ra?.product, "Django");
+  assert.equal(ra?.type, "其他");
+  assert.equal(ra?.summary, "Looks like a default password in the docs.");
+  assert.deepEqual(ra?.whyHarmless, ["Only in the docs"]);
+  assert.equal(ra?.dumbnessScore, 1);
+  assert.equal(ra?.metrics, null);
+  assert.equal(ra?.dsOverridden, false);
+  assert.equal(allConsentsChecked("- [x] 仅公开信息、无利用代码、责任自负 / Public info only, no exploit code, I take responsibility"), true);
+
+  const b = buildVulns([{ ...base, number: 202, html_url: "https://github.com/example/lve-fixture/issues/202", labels: ["lve", "ds:7"] }], seed);
+  const rb = b.vulns.find((v) => v.issueNumber === 202);
+  assert.ok(rb);
+  assert.equal(rb?.dumbnessScore, 7);
+  assert.equal(rb?.dsOverridden, true);
+}
+
 
 console.log("sync tests passed");
 

@@ -1,42 +1,53 @@
 # 本文件由 scripts/gen-template.ts 根据 src/lib/scoring.ts 生成，请改 scoring.ts 后重新生成。
 name: 提交 LVE 条目 / Submit an LVE entry
-description: 提交一条“看起来像漏洞、实际没有危害”的娱乐向发现。 / Submit an entertainment-grade finding that looks like a vulnerability but is not harmful in practice.
+description: 看起来像漏洞、其实没危害？一分钟填完。 / Looks like a vuln but isn’t harmful? Takes a minute.
 title: "[LVE] "
 labels: ["lve"]
 body:
   - type: markdown
     attributes:
-      value: |
-        LVE 收录开源 / 公开项目里**看起来像漏洞、实际上没有危害**的发现（默认口令示例、文档中的密钥、只在开发环境出现的调试开关、扫描器误报等）。
-
-        标题请写平实的描述，例如 `Flask 文档示例中的硬编码 SECRET_KEY`，不要写段子。提交前请阅读站点 `/submit` 与 `/scoring`（DS v1.0）。六个评分指标请如实选择，DS 由公式计算。
-
-        **请勿提交：** 真实可利用的高危漏洞、利用代码 / PoC / payload、真实凭据与个人信息、未公开或闭源商业产品。真正的漏洞请走 CVE / CNVD / 项目安全公告。
-
-        **English:** LVE lists findings that *look like* vulnerabilities but are not harmful in practice. Use a plain descriptive title. Read `/submit` and `/scoring`. Never include exploit code or sensitive data. A maintainer closing the issue as *Completed* lists it and assigns an ID.
-
-        ⚠️ 本 Issue 的全部内容都会公开。维护者关闭工单（Completed）后分配 LVE 编号并上站。若有人拿公开内容去利用并造成后果，责任由利用者与提交者自行承担，与本站及维护者无关。 / Everything in this issue is public; abuse of public content is the submitter’s and the abuser’s responsibility, not the site’s.
+      value: 看起来像漏洞、其实没有危害？填下面几项即可。勿提交真实高危漏洞、利用代码或敏感数据。 / Looks like a vuln but isn’t harmful? Fill in the fields below. No real high-severity bugs, exploit code, or sensitive data.
   - type: input
     id: product
     attributes:
       label: 影响产品 / Product
-      description: 开源或公开项目的名称。 / Name of the open-source or public project.
-      placeholder: "Flask"
+      placeholder: "Flask  v3.0.0（版本可选 / version optional）"
     validations:
       required: true
   - type: input
     id: affectedVersion
     attributes:
-      label: 影响版本 / Affected version
-      description: 版本号、标签或 commit，能写就写。 / Version, tag, or commit if you have it.
+      label: 影响版本 / Version（可选 / optional）
       placeholder: "v3.0.0 / commit abc1234"
     validations:
       required: false
+  - type: textarea
+    id: location
+    attributes:
+      label: 漏洞位置 / Location
+      placeholder: "docs/config.rst L114\nhttps://github.com/org/repo/blob/<commit>/docs/config.rst#L114"
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: 看起来像什么 / What it looks like
+      placeholder: "文档示例里有一段很像真实密钥的字符串，扫描器经常报硬编码凭据。"
+    validations:
+      required: true
+  - type: textarea
+    id: whyHarmless
+    attributes:
+      label: 为何无害 / Why it's harmless
+      placeholder: "- 只出现在文档示例里\n- 运行时不会读取这个值"
+    validations:
+      required: true
   - type: dropdown
     id: type
     attributes:
-      label: 漏洞类型 / Type
+      label: 漏洞类型 / Type（可选 / optional）
       options:
+        - "不确定 / Not sure"
         - "默认密码 / Default credentials"
         - "弱口令 / Weak password"
         - "信息泄露 / Information disclosure"
@@ -47,132 +58,108 @@ body:
         - "其他 / Other"
       default: 0
     validations:
-      required: true
-  - type: textarea
-    id: location
-    attributes:
-      label: 漏洞位置 / Location
-      description: 文件路径、行号，以及指向具体提交的源码链接。不要写利用步骤。 / File, line numbers, and a permalink to a specific commit. No exploit steps.
-      placeholder: "docs/config.rst L114-L124\nhttps://github.com/org/repo/blob/<commit>/docs/config.rst#L114-L124"
-    validations:
-      required: true
-  - type: textarea
-    id: summary
-    attributes:
-      label: 漏洞概述 / Summary
-      description: 看起来像什么问题。只写现象和事实，不写玩笑，不写攻击步骤。 / What this looks like. Facts only — no jokes, no attack steps.
-      placeholder: "官方文档的示例配置里出现了一段看起来像真实密钥的字符串，扫描器常把它报成硬编码凭据。"
-    validations:
-      required: true
-  - type: textarea
-    id: whyHarmless
-    attributes:
-      label: 为何不构成危害 / Why it's not a real vulnerability
-      description: 分条说明为什么这不是可被实际利用的漏洞。一行一条。 / One reason per line.
-      placeholder: "- 该字符串只出现在文档示例中。\n- 运行时代码不会读取这个示例值。"
-    validations:
-      required: true
+      required: false
   - type: textarea
     id: vendorReply
     attributes:
-      label: 厂商反馈 / Vendor reply
-      description: 可选。项目方的公开原话。若 VB 选了 W / B / H，请贴出来。 / Optional. Public wording from the project. Quote it if VB is W / B / H.
+      label: 厂商反馈 / Vendor reply（可选 / optional）
+      placeholder: "项目方的公开原话 / Public wording from the project"
     validations:
       required: false
   - type: textarea
     id: references
     attributes:
-      label: 参考链接 / References
-      description: 可选。文档、Issue、提交页等公开链接，每行一条。 / Optional. Public links, one per line.
+      label: 参考链接 / References（可选 / optional）
+      placeholder: "https://…"
     validations:
       required: false
+  - type: markdown
+    attributes:
+      value: 下面六项评分可留空（选“不确定”），由维护者打分。 / The six DS metrics are optional — pick “Not sure” and a maintainer will score it.
   - type: dropdown
     id: pr
     attributes:
       label: "PR · 前置条件 / 所需权限 / Precondition / Required privilege"
-      description: "利用这个洞之前，攻击者得先拥有什么？ What must an attacker already have before using this?（N=0 U=1 A=3 L=3 S=5）"
       options:
+        - "不确定 / Not sure"
         - "N - 无需任何前置条件 / No precondition"
         - "U - 需要普通账号 / Ordinary account required"
         - "A - 需要已是管理员 / 最高权限 / Already admin / highest privilege"
         - "L - 需要本机或物理接触 / Local or physical access"
         - "S - 需要受害者自己攻击自己 / Victim attacks themselves"
+      default: 0
     validations:
-      required: true
+      required: false
   - type: dropdown
     id: im
     attributes:
       label: "IM · 实际影响 / Real impact"
-      description: "就算触发成功，现实里到底会发生什么？ If it works, what actually happens in the real world?（M=0 T=2 D=3 S=4 N=5）"
       options:
+        - "不确定 / Not sure"
         - "M - 真实但轻微的影响 / Real but minor impact"
         - "T - 仅理论上可能 / Theoretical only"
         - "D - 仅影响测试 / 调试数据 / Test / debug data only"
         - "S - 仅影响自己 / Affects only yourself"
         - "N - 没有任何安全影响 / No security impact at all"
+      default: 0
     validations:
-      required: true
+      required: false
   - type: dropdown
     id: ex
     attributes:
       label: "EX · 默认生产配置下的可达性 / Reachability in default production config"
-      description: "在项目的默认生产配置里，这条路走得通吗？ In the project’s default production config, does this path even work?（D=0 C=1 G=3 L=3 X=5）"
       options:
+        - "不确定 / Not sure"
         - "D - 默认生产配置即可触发 / Triggers in default production config"
         - "C - 需要非默认配置 / Needs a non-default config"
         - "G - 仅在 DEBUG / 开发模式 / DEBUG / dev mode only"
         - "L - 仅监听本机 / 仅示例配置 / Localhost / sample config only"
         - "X - 根本不可达（测试代码 / 死代码） / Unreachable (test code / dead code)"
+      default: 0
     validations:
-      required: true
+      required: false
   - type: dropdown
     id: pb
     attributes:
       label: "PB · 公开程度 / 设计如此 / Publicity / by design"
-      description: "这件事是不是本来就摆在明面上？ Was this already out in the open?（N=0 D=2 F=3 P=4）"
       options:
+        - "不确定 / Not sure"
         - "N - 非公开、无文档 / Not public, undocumented"
         - "D - 文档里写着 / Written in the docs"
         - "F - 设计如此（官方当 feature） / By design (official “feature”)"
         - "P - 本来就公开摆在明面 / Openly public all along"
+      default: 0
     validations:
-      required: true
+      required: false
   - type: dropdown
     id: vb
     attributes:
       label: "VB · 厂商 / 维护者行为 / Vendor / maintainer behavior"
-      description: "项目方是怎么回应的？ How did the project respond?（N=0 W=1 B=3 H=4）"
       options:
+        - "不确定 / Not sure"
         - "N - 正常 / 无回复 / 不适用 / Normal / no reply / n.a."
         - "W - 回复“符合预期 / 不修” / Replied “works as intended / won’t fix”"
         - "B - 迷惑回复 / Baffling reply"
         - "H - 自欺欺人式“修复” / Self-deceiving “fix”"
+      default: 0
     validations:
-      required: true
+      required: false
   - type: dropdown
     id: fp
     attributes:
       label: "FP · 误报因子 / False-positive factor"
-      description: "这条“发现”本身是真的吗？ Is the “finding” itself even true?（R=0 P=1 F=4）"
       options:
+        - "不确定 / Not sure"
         - "R - 真实发现 / Real finding"
         - "P - 确有其事但被严重夸大 / Real but wildly exaggerated"
         - "F - 彻头彻尾的误报 / Outright false positive"
+      default: 0
     validations:
-      required: true
+      required: false
   - type: checkboxes
     id: consent
     attributes:
-      label: 声明与同意 / Declarations
-      description: 必须全部勾选，否则不会被收录。 / All items are required or the entry will not be listed.
+      label: 声明 / Declaration
       options:
-        - label: 我已阅读提交规范与评分标准，并如实选择了评分指标。 / I have read the guide and scoring rubric and chose the metrics honestly.
-          required: true
-        - label: 这不是真实可利用的高危漏洞，且不含利用代码 / PoC / payload。 / This is not a real exploitable high-severity bug, and contains no exploit code, PoC or payload.
-          required: true
-        - label: 不含敏感数据（真实凭据、密钥、个人信息、内部地址、未公开资产），且涉及的是开源或公开项目。 / No sensitive data, and the project is open-source or public.
-          required: true
-        - label: 我理解全部内容都会公开；若有人拿去利用并造成后果，责任由利用者和我（提交者）承担，与 LVE 及维护者无关。 / I understand everything here is public; abuse is the abuser’s and my responsibility, not LVE’s.
-          required: true
-        - label: 我知晓只有维护者关闭工单（Completed）后才会被收录并分配 LVE 编号。 / Listed and given an LVE ID only after a maintainer closes the issue as Completed.
+        - label: 仅公开信息、无利用代码、责任自负 / Public info only, no exploit code, I take responsibility
           required: true

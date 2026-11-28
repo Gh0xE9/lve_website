@@ -93,10 +93,10 @@ const FIELD_PATTERNS: Array<[Field, RegExp]> = [
   ["consent", /声明|同意|consent|agree|declarations/i],
   ["vendorReply", /厂商反馈|厂商|维护者回复|vendor reply|vendor feedback|vendor\/|reply|response/i],
   ["references", /参考链接|参考|references/i],
-  ["whyHarmless", /为何不构成|不构成危害|why.{0,40}harmless|why.{0,40}not.{0,20}(real|a) vuln/i],
+  ["whyHarmless", /为何无害|为何不构成|不构成危害|why.{0,40}harmless|why.{0,40}not.{0,20}(real|a) vuln/i],
   ["affectedVersion", /影响版本|affected version|affectedVersion/i],
   ["location", /漏洞位置|^location\b|location \//i],
-  ["summary", /漏洞概述|概述|^summary\b/i],
+  ["summary", /看起来像|what it looks like|looks like|漏洞概述|概述|^summary\b/i],
   ["reproduction", /定位|复现|where to look|reproduc/i],
   ["ds", /\bDS\b|弱智指数|dumbness|score/i],
   ["type", /漏洞类型|^type\b|类型/i],
@@ -124,6 +124,15 @@ export interface ParsedForm {
   reproduction?: string;
   vendorReply?: string;
   consent?: string;
+}
+
+
+/** 新版表单的“不确定 / Not sure”，以及空值、GitHub 的 _No response_，都视为未评分。 */
+export function isUnsureMetric(text: string | undefined): boolean {
+  if (text === undefined) return true;
+  const t = text.trim();
+  if (!t || /^_?no response_?$/i.test(t) || t === "无" || t === "N/A") return true;
+  return /不确定|not sure/i.test(t);
 }
 
 export function parseForm(body: string): ParsedForm {
@@ -250,30 +259,45 @@ export function evaluateIssue(issue: GhIssue): Evaluation {
   // 下拉选项是“中文 / English”双语文本，取前面的中文键
   const type: VulnType = (VULN_TYPES.find((t) => typeRaw === t || typeRaw.startsWith(`${t} /`) || typeRaw.startsWith(`${t}/`)) ?? "其他") as VulnType;
 
-  // —— 评分：六项指标 → 公式；没有指标时回退到旧版自评 DS ——
+  // —— 评分：六项齐全则按公式；“不确定”或缺失则等维护者 ds:N，否则默认低分 1 ——
   const rawMetrics = form.metrics ?? {};
-  const given = METRIC_KEYS.filter((k) => rawMetrics[k] !== undefined);
+  const codes: Partial<DsMetrics> = {};
+  let anyMetric = false;
+  let incomplete = false;
+  for (const k of METRIC_KEYS) {
+    const raw = rawMetrics[k];
+    if (isUnsureMetric(raw)) {
+      incomplete = true;
+      continue;
+    }
+    anyMetric = true;
+    const code = parseOptionCode(raw ?? "");
+    if (!code || !findLevel(k, code)) return { ok: false, reason: `评分指标 ${k} 缺失或无效` };
+    codes[k] = code;
+  }
+
   let metrics: DsMetrics | null = null;
   let dsPoints: number | null = null;
   let dsVector: string | null = null;
   let ds: number;
-  if (given.length > 0) {
-    const codes: Partial<DsMetrics> = {};
-    for (const k of METRIC_KEYS) {
-      const code = parseOptionCode(rawMetrics[k] ?? "");
-      if (!code || !findLevel(k, code)) return { ok: false, reason: `评分指标 ${k} 缺失或无效` };
-      codes[k] = code;
-    }
+  if (!incomplete && METRIC_KEYS.every((k) => codes[k])) {
     metrics = codes as DsMetrics;
     const r = computeDs(metrics);
     ds = r.ds;
     dsPoints = r.points;
     dsVector = formatVector(metrics);
-  } else {
+  } else if (!anyMetric) {
     const dsMatch = (form.ds ?? "").match(/\d+/);
     const dsNum = dsMatch ? parseInt(dsMatch[0], 10) : NaN;
-    if (!Number.isFinite(dsNum) || dsNum < 1 || dsNum > 10) return { ok: false, reason: "缺少评分指标，且 DS 不在 1-10 范围" };
-    ds = dsNum;
+    if (Number.isFinite(dsNum) && dsNum >= 1 && dsNum <= 10) {
+      ds = dsNum;
+    } else if (!dsMatch) {
+      ds = 1;
+    } else {
+      return { ok: false, reason: "缺少评分指标，且 DS 不在 1-10 范围" };
+    }
+  } else {
+    ds = 1;
   }
 
   let dsOverridden = false;
