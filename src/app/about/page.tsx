@@ -18,7 +18,7 @@ export default function AboutPage() {
 
       <section id="positioning" className="panel mb-8 scroll-mt-4" aria-labelledby="pos-h">
         <h2 id="pos-h" className="panel-title">定位声明</h2>
-        <div className="px-4 py-4">
+        <div className="measure px-4 py-4">
           <p>
             <strong>LVE（{SITE_FULL_NAME}）· 弱智洞收录中心</strong>，是 CVE 的反向幽默版：CVE 收录高质量漏洞，LVE 专门收录“弱智洞、垃圾洞、厂商迷惑行为”。
           </p>
@@ -35,7 +35,7 @@ export default function AboutPage() {
 
       <section id="criteria" className="panel mb-8 scroll-mt-4" aria-labelledby="crit-h">
         <h2 id="crit-h" className="panel-title">收录标准</h2>
-        <div className="px-4 py-4">
+        <div className="measure px-4 py-4">
           <p className="font-semibold text-fg">会收录：</p>
           <ol>
             <li>开源（或公开可审阅）框架 / 项目的<strong>出厂默认口令、弱口令</strong>。</li>
@@ -70,7 +70,7 @@ export default function AboutPage() {
 
       <section id="disclaimer" className="panel scroll-mt-4" aria-labelledby="disc-h">
         <h2 id="disc-h" className="panel-title text-amber!">免责声明 · Disclaimer</h2>
-        <ol className="px-4 py-4 pl-10">
+        <ol className="measure px-4 py-4 pl-10">
           {DISCLAIMER_ITEMS.map((d) => (
             <li key={d.title} className="mb-3">
               <strong>{d.title}。</strong>
@@ -78,7 +78,7 @@ export default function AboutPage() {
             </li>
           ))}
         </ol>
-        <p className="border-t border-line px-4 py-3 text-xs text-muted">
+        <p className="measure border-t border-line px-4 py-3 text-xs text-muted">
           English summary: LVE is a parody, entertainment-only community project and is not affiliated with CVE, NVD or CNVD. Every accepted entry is public and contains no exploit code.
           If anyone abuses public information, the consequences rest with that person (and the submitter, where applicable) — not the site or its maintainers.
         </p>

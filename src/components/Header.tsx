@@ -9,26 +9,18 @@ export function Header() {
   return (
     <header className="border-b border-line bg-bg/95">
       <div className="border-b border-amber/30 bg-amber/10">
-        <p className="mx-auto max-w-6xl px-4 py-1.5 text-center font-mono text-[11px] leading-snug text-amber sm:text-xs">
+        <p className="shell py-1.5 text-center font-mono text-[11px] leading-snug text-amber sm:text-xs">
           ⚠ 娱乐性社区项目 · 非官方漏洞库，与 CVE / CNVD / NVD 无任何关联 · 所有收录内容均为公开信息 ·{" "}
           <Link href="/about#disclaimer" className="font-semibold text-amber underline">免责声明</Link>
         </p>
       </div>
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
-        <Link href="/" className="flex items-center gap-3 no-underline" aria-label="LVE 弱智洞收录中心 首页">
-          <span
-            aria-hidden="true"
-            className="brand-mark grid h-10 w-10 place-items-center border-2 border-neon font-mono text-base font-black tracking-tighter text-neon"
-          >
-            LVE
-          </span>
-          <span className="leading-tight">
-            <span className="block font-mono text-lg font-bold tracking-wide text-fg">{SITE_NAME}</span>
-            <span className="block text-xs text-muted">{SITE_SUBTITLE}</span>
-          </span>
+      <div className="shell flex flex-wrap items-center gap-x-6 gap-y-3 py-3">
+        <Link href="/" className="min-w-0 no-underline" aria-label="LVE 弱智洞收录中心 首页">
+          <span className="block font-mono text-xl font-black tracking-wide text-fg leading-none sm:text-2xl">{SITE_NAME}</span>
+          <span className="mt-1 block text-xs text-muted">{SITE_SUBTITLE}</span>
         </Link>
 
-        <form action="/vulns" method="get" role="search" className="order-3 flex basis-full min-w-0 sm:order-none sm:flex-1 sm:basis-auto sm:max-w-md">
+        <form action="/vulns" method="get" role="search" className="order-3 flex min-w-0 basis-full sm:order-none sm:flex-1 sm:basis-auto">
           <label htmlFor="site-search" className="sr-only">搜索漏洞库</label>
           <input
             id="site-search"

@@ -44,7 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-screen flex-col">
         <a href="#main" className="skip-link">跳到主要内容</a>
         <Header />
-        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+        <main id="main" className="shell w-full flex-1 py-8">
           {children}
         </main>
         <Footer />

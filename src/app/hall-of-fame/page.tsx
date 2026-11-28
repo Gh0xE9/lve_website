@@ -21,7 +21,7 @@ export default function HallOfFamePage() {
       <header>
         <p className="label-mono text-neon">HALL OF FAME</p>
         <h1 className="mt-1 font-mono text-3xl font-black text-fg">名人堂</h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">三个榜单，记录这个平台上最值得被铭记的瞬间。榜单随数据同步自动更新。</p>
+        <p className="measure mt-2 text-sm leading-6 text-muted">三个榜单，记录这个平台上最值得被铭记的瞬间。榜单随数据同步自动更新。</p>
       </header>
 
       <section className="panel" aria-labelledby="h1">

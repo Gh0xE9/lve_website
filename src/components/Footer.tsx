@@ -5,7 +5,7 @@ import { ExternalLink } from "./ExternalLink";
 export function Footer() {
   return (
     <footer className="mt-16 border-t border-line bg-panel/70">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="shell grid gap-8 py-10 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <p className="font-mono text-base font-bold text-fg">
             LVE <span className="text-muted">·</span> <span className="text-neon">{SITE_SUBTITLE}</span>
@@ -35,7 +35,7 @@ export function Footer() {
           </ul>
         </nav>
       </div>
-      <div className="border-t border-line px-4 py-4 text-center font-mono text-[11px] text-muted">
+      <div className="shell border-t border-line py-4 text-center font-mono text-[11px] text-muted">
         LVE · 数据来自 GitHub Issues · 仅供娱乐，请勿当真，更请勿当真去攻击任何人
       </div>
     </footer>

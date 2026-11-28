@@ -76,22 +76,22 @@ export default async function VulnPage({ params }: { params: Promise<{ id: strin
       </header>
 
       {v.example && (
-        <p role="note" className="mt-4 border border-amber/50 bg-amber/10 px-4 py-3 text-sm text-amber">
+        <p role="note" className="measure mt-4 border border-amber/50 bg-amber/10 px-4 py-3 text-sm text-amber">
           这是随站点附带的<strong>虚构示例条目</strong>，产品、人物、回复均为编造，仅用于展示站点效果；真实条目收录后，示例会被自动替换。
         </p>
       )}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22%)]">
         <div className="space-y-6">
           <section className="panel" aria-labelledby="d-desc">
             <h2 id="d-desc" className="panel-title">描述 · Description</h2>
-            <p className="whitespace-pre-wrap break-words px-4 py-4 text-[15px] leading-7">{v.description}</p>
+            <p className="measure whitespace-pre-wrap break-words px-4 py-4 text-[15px] leading-7">{v.description}</p>
           </section>
 
           <section className="panel" aria-labelledby="d-repro">
             <h2 id="d-repro" className="panel-title">复现思路 · Reproduction</h2>
             {v.reproduction ? (
-              <p className="whitespace-pre-wrap break-words px-4 py-4 font-mono text-sm leading-7 text-fg/90">{v.reproduction}</p>
+              <p className="measure whitespace-pre-wrap break-words px-4 py-4 font-mono text-sm leading-7 text-fg/90">{v.reproduction}</p>
             ) : (
               <p className="px-4 py-4 font-mono text-sm text-muted">提交者未提供。</p>
             )}
@@ -100,7 +100,7 @@ export default async function VulnPage({ params }: { params: Promise<{ id: strin
           <section className="panel" aria-labelledby="d-vendor">
             <h2 id="d-vendor" className="panel-title">厂商 / 维护者回复 · Vendor Reply</h2>
             {v.vendorReply ? (
-              <blockquote className="m-4 whitespace-pre-wrap break-words border-l-4 border-amber bg-amber/5 px-4 py-3 text-[15px] leading-7 text-fg/90">
+              <blockquote className="measure m-4 whitespace-pre-wrap break-words border-l-4 border-amber bg-amber/5 px-4 py-3 text-[15px] leading-7 text-fg/90">
                 {v.vendorReply}
               </blockquote>
             ) : (
@@ -108,7 +108,7 @@ export default async function VulnPage({ params }: { params: Promise<{ id: strin
             )}
           </section>
 
-          <p className="border border-line bg-panel-2 px-4 py-3 text-xs leading-6 text-muted">
+          <p className="measure border border-line bg-panel-2 px-4 py-3 text-xs leading-6 text-muted">
             本条目为公开信息，仅供娱乐。若有人拿其去做违法利用，后果由其本人及提交者承担，与本站及维护者无关。详见{" "}
             <Link href="/about#disclaimer" className="text-neon">免责声明</Link>。
           </p>

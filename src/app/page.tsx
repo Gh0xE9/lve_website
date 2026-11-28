@@ -40,7 +40,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22%)]">
         <section aria-labelledby="latest-title" className="panel min-w-0">
           <div className="panel-title">
             <h2 id="latest-title" className="text-inherit">最新收录 · Latest Records</h2>

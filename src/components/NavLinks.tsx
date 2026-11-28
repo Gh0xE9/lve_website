@@ -14,7 +14,7 @@ const NAV = [
 export function NavLinks() {
   const path = usePathname();
   return (
-    <ul className="mx-auto flex max-w-6xl flex-wrap gap-x-1 px-2 font-mono text-sm">
+    <ul className="shell flex flex-wrap gap-x-1 font-mono text-sm">
       {NAV.map((n) => {
         const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
         return (

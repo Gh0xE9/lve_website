@@ -26,7 +26,7 @@ export default function SubmitPage() {
     <div className="prose-lve">
       <p className="label-mono text-neon">SUBMISSION GUIDE</p>
       <h1 className="mt-1 mb-2 font-mono text-3xl font-black text-fg">提交指南</h1>
-      <p className="mb-6 max-w-3xl text-fg/85">
+      <p className="measure mb-6 text-fg/85">
         LVE 收的是<strong>娱乐向</strong>的弱智洞：比如开源框架的<strong>默认口令</strong>，或者白盒审计挖出来、安全人员一看就觉得“然并卵”的洞。
         不需要注册本站账号，只需要一个 GitHub 账号。
       </p>
@@ -91,7 +91,7 @@ export default function SubmitPage() {
         </div>
       </section>
 
-      <p className="mt-8 border border-amber/50 bg-amber/10 px-4 py-3 text-sm text-amber">
+      <p className="measure mt-8 border border-amber/50 bg-amber/10 px-4 py-3 text-sm text-amber">
         提交即表示你同意：所有内容将被<strong>公开</strong>；如果有人拿公开内容去实施利用并造成后果，责任在利用者与提交者，与本站无关。详见 <Link href="/about#disclaimer" className="text-amber!">免责声明</Link>。
       </p>
     </div>
