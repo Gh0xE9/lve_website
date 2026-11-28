@@ -19,7 +19,7 @@ npm run dev   # http://localhost:3000
 
 ## 提交漏洞
 
-1. 在 GitHub 用「LVE 弱智洞提交」模板新建 Issue，勾选全部声明。
+1. 在 GitHub 用「提交 LVE 条目」模板新建 Issue，勾选全部声明。
 2. 维护者审核后关闭 Issue，即自动收录、分配 `LVE-YYYY-NNNN` 编号并更新网站。
 
 ## 许可
