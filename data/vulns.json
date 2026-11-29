@@ -3400,5 +3400,60 @@
       "affectedVersion": "CPython legacy email API (email.utils.parseaddr)",
       "vendorReply": "CPython core developers (issue #103800): a RecursionError when the (modifiable) recursion limit is reached is not a bug; an exception on pathological input is not unexpected. Closed as not planned."
     }
+  },
+  {
+    "id": "LVE-2026-0038",
+    "year": 2026,
+    "title": "用 128 GB 流量换一个 shell：NGINX2Root 的贵族式 RCE",
+    "product": "NGINX Open Source（1.9.5 – 1.31.8）、NGINX Plus R33+；社区版 ingress-nginx 全版本[reference:0][reference:1]",
+    "type": "自欺欺人修复",
+    "dumbnessScore": 4,
+    "dsVector": "DS:1.0/PR:N/IM:D/EX:D/PB:P/VB:N/FP:R",
+    "metrics": {
+      "PR": "N",
+      "IM": "D",
+      "EX": "D",
+      "PB": "P",
+      "VB": "N",
+      "FP": "R"
+    },
+    "dsPoints": 7,
+    "dsOverridden": false,
+    "description": "CVSS 4.0 **9.2**，未认证远程代码执行，POC 已公开，自 2015 年起就潜伏在代码里。任何资产清单上出现“NGINX + HTTP/2”，安全团队都会把它标红。**看起来像是一颗随时会炸的核弹**[reference:4]。",
+    "reproduction": "`src/http/ngx_http_v2.c` — HTTP/2 连接级流控窗口记账",
+    "vendorReply": "真实高危 RCE / 但利用成本极端不匹配 / Theoretically severe RCE with absurdly mismatched exploitation cost\nF5 已于 2026-11-18 发布修复；Rapid7 公开了崩溃触发器和完整 RCE 链，但同时也公开了“128 GB”这个门槛本身[reference:10]。",
+    "submitter": "icecliffs",
+    "issueUrl": "https://github.com/Gh0xE9/lve_website/issues/1",
+    "createdAt": "2026-11-29T06:37:26.000Z",
+    "issueNumber": 1,
+    "example": false,
+    "source": "issue",
+    "sourceUrl": null,
+    "summary": "CVSS 4.0 **9.2**，未认证远程代码执行，POC 已公开，自 2015 年起就潜伏在代码里。任何资产清单上出现“NGINX + HTTP/2”，安全团队都会把它标红。**看起来像是一颗随时会炸的核弹**[reference:4]。",
+    "whyHarmless": [
+      "不是“无害”，而是“贵到荒谬”，并且贵本身就是最好的防御。**",
+      "**崩溃一个 worker 需要 ~60 GB 单连接流量**；**实现 RCE 需要 ~128 GB 单连接流量**。华为云的预警同样给出“至少 100G+ 流量触发 RCE”的门槛[reference:5][reference:6]。",
+      "**攻击流量本身就是最强的检测信号**。任何在真实业务场景下突然出现持续 60–128 GB 的单连接 HTTP/2 流量，在到达漏洞触发点之前，就已经被流量监控、带宽成本或上游限速拦下了[reference:7]。",
+      "在绝大多数生产环境中，**攻击者消耗的带宽成本和被抓到的概率，远高于成功利用后的收益**。这是一个“你打得动的时候，全互联网都知道你在打；你打不动的时候，它也炸不了”的闭环[reference:8]。",
+      "关闭 HTTP/2 或升级到 1.30.7 / 1.31.9 即可阻断，stopgap 成本极低[reference:9]。",
+      "> **LVE 视角**：它确实是一个“真漏洞”，但它的利用门槛已经高到让“RCE”这个词失去了日常威胁意义。适合收录为 **“理论上严重、实操上贵族”** 的类型。"
+    ],
+    "location": null,
+    "locations": [],
+    "affectedVersion": "NGINX 1.9.5 至 1.31.8（CVE-2026-123007）[reference:2]",
+    "affectedCommit": null,
+    "references": [
+      {
+        "title": "华为云预警（中文，含 100G+/50G+ 流量门槛）：]",
+        "url": "https://www.huaweicloud.com/intl/zh-cn/notice/20261119184416423.html[reference:11"
+      },
+      {
+        "title": "Upwind 分析（英文，含 60GB/128GB 具体数据）：]",
+        "url": "https://www.upwind.io/blog/nginx-cve-2026-123007-and-cve-2026-123633-four-web-facing-rces-one-patch-and-where-kubernetes-is-exposed[reference:12"
+      }
+    ],
+    "verdict": "not_exploitable",
+    "oneLiner": "",
+    "cwe": null
   }
 ]
