@@ -3408,7 +3408,7 @@
     "product": "NGINX Open Source（1.9.5 – 1.31.8）、NGINX Plus R33+；社区版 ingress-nginx 全版本[reference:0][reference:1]",
     "type": "自欺欺人修复",
     "dumbnessScore": 4,
-    "dsVector": "DS:1.0/PR:N/IM:D/EX:D/PB:P/VB:N/FP:R",
+    "dsVector": "DS:1.1/PR:N/IM:D/EX:D/PB:P/VB:N/FP:R",
     "metrics": {
       "PR": "N",
       "IM": "D",
