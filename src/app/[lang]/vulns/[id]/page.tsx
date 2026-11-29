@@ -7,12 +7,14 @@ import { ExternalLink } from "@/components/ExternalLink";
 import { Submitter } from "@/components/Submitter";
 import { SubmitCta } from "@/components/SubmitCta";
 import { ExampleTag } from "@/components/TypeTag";
+import { Markdown } from "@/components/Markdown";
 import { VerdictChip } from "@/components/VerdictChip";
 import { dsMeta } from "@/lib/ds";
 import { LOCALES, alternates, fmt, getDict, langOf, lp } from "@/lib/i18n";
 import { localizeVuln, locMetrics, typeLabel } from "@/lib/localize";
 import { MAX_POINTS, type DsMetrics } from "@/lib/scoring";
 import type { VulnLocation } from "@/lib/types";
+import { markdownPlainText, sanitizeHref } from "@/lib/markdown";
 import { formatDate, getAllVulns, getVuln } from "@/lib/vulns";
 
 export const dynamicParams = false;
@@ -27,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const raw = getVuln(id);
   if (!raw) return { title: "404" };
   const v = localizeVuln(raw, lang);
-  const desc = (v.summary || v.description).replace(/\s+/g, " ").slice(0, 150);
+  const desc = markdownPlainText(v.summary || v.description).slice(0, 150);
   const img = lp(lang, "/opengraph-image");
   return {
     title: `${v.id} ${v.title}`,
@@ -39,13 +41,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 }
 
 function safeHttpsUrl(u: string | null | undefined): string | null {
-  if (!u) return null;
-  try {
-    const url = new URL(u);
-    return url.protocol === "https:" ? url.toString() : null;
-  } catch {
-    return null;
-  }
+  const url = sanitizeHref(u);
+  return url && url.startsWith("https:") ? url : null;
 }
 
 function safeGithubUrl(u: string | null | undefined): string | null {
@@ -144,7 +141,7 @@ export default async function VulnPage({ params }: { params: Promise<{ lang: str
           <span className="min-w-0 break-words">{v.title}</span>
           <span className="font-mono text-base font-medium text-muted">({v.id})</span>
         </h1>
-        {v.oneLiner ? <p className="mt-2 text-xs italic text-muted">{v.oneLiner}</p> : null}
+        {v.oneLiner ? <p className="mt-2 text-xs italic text-muted"><Markdown text={v.oneLiner} inline /></p> : null}
 
         <dl className="mt-5 grid gap-px overflow-hidden rounded-[10px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
           <div className="bg-panel px-4 py-3">
@@ -158,8 +155,8 @@ export default async function VulnPage({ params }: { params: Promise<{ lang: str
           <div className="bg-panel px-4 py-3">
             <dt className="label-mono">{t.metaAffected}</dt>
             <dd className="mt-1 break-words text-sm text-fg">
-              {v.product}
-              {v.affectedVersion ? <span className="text-muted"> · {v.affectedVersion}</span> : null}
+              {markdownPlainText(v.product) || v.product}
+              {v.affectedVersion ? <span className="text-muted"> · {markdownPlainText(v.affectedVersion) || v.affectedVersion}</span> : null}
               {v.affectedCommit && (
                 <>
                   {" · "}
@@ -183,14 +180,18 @@ export default async function VulnPage({ params }: { params: Promise<{ lang: str
         <div className="panel flex h-full min-w-0 flex-col">
           <section aria-labelledby="d-summary" className="px-5 py-5">
             <h2 id="d-summary" className="border-l-4 border-neon pl-3 text-base font-bold text-fg">{t.summary}</h2>
-            <p className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-7 text-fg/90">{summary}</p>
+            <Markdown className="mt-3" text={summary} />
           </section>
 
           {why.length > 0 && (
             <section aria-labelledby="d-why-h" className="border-t border-line px-5 py-5">
               <h2 id="d-why-h" className="border-l-4 border-neon pl-3 text-base font-bold text-fg">{t.whyHarmless}</h2>
               <ol className="mt-3 list-decimal space-y-2 pl-6 text-[15px] leading-7 text-fg/90 marker:font-mono marker:text-muted">
-                {why.map((item) => (<li key={item} className="pl-1">{item}</li>))}
+                {why.map((item, i) => (
+                  <li key={i} className="pl-1">
+                    <Markdown className="prose-lve-tight" text={item} />
+                  </li>
+                ))}
               </ol>
             </section>
           )}
@@ -198,7 +199,7 @@ export default async function VulnPage({ params }: { params: Promise<{ lang: str
           {(v.reproduction || locations.length > 0) && (
             <section aria-labelledby="d-loc" className="border-t border-line px-5 py-5">
               <h2 id="d-loc" className="border-l-4 border-neon pl-3 text-base font-bold text-fg">{t.locationTitle}</h2>
-              {v.reproduction && <p className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-7 text-fg/90">{v.reproduction}</p>}
+              {v.reproduction && <Markdown className="mt-3" text={v.reproduction} />}
               {locations.length > 0 && (
                 <ul className="mt-3 m-0 list-none space-y-1.5 p-0">
                   {locations.map((loc) => (
@@ -214,7 +215,7 @@ export default async function VulnPage({ params }: { params: Promise<{ lang: str
           {v.vendorReply && (
             <section aria-labelledby="d-vendor" className="border-t border-line px-5 py-5">
               <h2 id="d-vendor" className="border-l-4 border-neon pl-3 text-base font-bold text-fg">{t.vendorReply}</h2>
-              <blockquote className="notice-quote m-0 mt-3 whitespace-pre-wrap break-words rounded-r-xl px-4 py-3 text-[15px] leading-7 text-fg/90">{v.vendorReply}</blockquote>
+              <div className="notice-quote m-0 mt-3 rounded-r-xl px-4 py-3"><Markdown className="prose-lve-tight" text={v.vendorReply} /></div>
             </section>
           )}
 

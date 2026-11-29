@@ -27,7 +27,7 @@ export default function RootNotFound() {
         <a href="#main" className="skip-link">{d.a11y.skip}</a>
         <div className="notice-band">
           <p className="shell py-2 text-center text-[11px] leading-snug sm:text-xs">
-            ⚠ {d.banner.text}{" "}
+            {d.banner.text}{" "}
             <Link href={lp(lang, "/about") + "#disclaimer"} className="font-semibold underline">{d.banner.link}</Link>
           </p>
         </div>

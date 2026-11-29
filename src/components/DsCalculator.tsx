@@ -61,7 +61,7 @@ export function DsCalculator({ metrics, t, tierNames, optionTexts, submitUrl, su
 
   return (
     <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)]" role="group" aria-label={t.aria}>
-      <div className="space-y-4">
+      <div className="grid gap-4 xl:grid-cols-2">
         {metrics.map((m) => {
           const chosen = m.levels.find((l) => l.code === sel[m.key])!;
           return (
@@ -136,9 +136,9 @@ export function DsCalculator({ metrics, t, tierNames, optionTexts, submitUrl, su
           </div>
           <p role="status" aria-live="polite" className="h-4 text-xs font-medium text-neon">{status}</p>
 
-          <a href={href} target="_blank" rel="noopener noreferrer" className="btn-primary w-full">{submitLabel} ↗</a>
+          <a href={href} target="_blank" rel="noopener noreferrer" className="btn-primary w-full">{submitLabel}</a>
           <p className="text-xs leading-5 text-muted">{t.openNote}</p>
-          <p className="text-xs leading-5 text-muted">🔒 {t.local}</p>
+          <p className="text-xs leading-5 text-muted">{t.local}</p>
         </div>
       </aside>
     </div>

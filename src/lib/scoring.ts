@@ -1,16 +1,23 @@
 /**
- * LVE Dumbness Scoring System (DS v1.0)
+ * LVE Dumbness Scoring System (DS v1.1)
  *
  * 反向严重度：CVSS 衡量“这个洞有多危险”，DS 衡量“这个洞有多没价值”。
- * 六项指标各有若干离散等级和“弱智分”，相加得到总分 S，再按公式映射为 1–10 的 DS（越高越弱智）。
+ * 核心六项（PR/IM/EX/PB/VB/FP）加上 v1.1 的触发方式与生命周期三项（TG/DT/LC）。
+ * 各项有离散等级和“弱智分”，相加得到总分 S，再按公式映射为 1–10 的 DS（越高越弱智）。
+ * 旧记录若缺少新指标，按 0 分计，已公布的 DS 保持不变。
  * 纯函数、无依赖：网站页面和同步脚本共用同一份定义。
  */
 
-export const DS_VERSION = "1.0";
+export const DS_VERSION = "1.1";
 
-export const METRIC_KEYS = ["PR", "IM", "EX", "PB", "VB", "FP"] as const;
+export const CORE_METRIC_KEYS = ["PR", "IM", "EX", "PB", "VB", "FP"] as const;
+export const EXTRA_METRIC_KEYS = ["TG", "DT", "LC"] as const;
+export const METRIC_KEYS = [...CORE_METRIC_KEYS, ...EXTRA_METRIC_KEYS] as const;
+export type CoreMetricKey = (typeof CORE_METRIC_KEYS)[number];
+export type ExtraMetricKey = (typeof EXTRA_METRIC_KEYS)[number];
 export type MetricKey = (typeof METRIC_KEYS)[number];
-export type DsMetrics = Record<MetricKey, string>;
+/** 核心六项必填；v1.1 增补项可缺省（缺省不计分）。 */
+export type DsMetrics = Record<CoreMetricKey, string> & Partial<Record<ExtraMetricKey, string>>;
 
 export interface Level {
   code: string;
@@ -120,6 +127,54 @@ export const METRICS: Metric[] = [
       { code: "F", label: "彻头彻尾的误报", points: 4, why: "扫描器或审计工具看走了眼，所谓的“发现”根本不成立。", labelEn: "Outright false positive", whyEn: "The scanner or audit tool got it wrong; the “finding” doesn’t hold up at all." },
     ],
   },
+
+  {
+    key: "TG",
+    name: "触发方式",
+    en: "Trigger method",
+    question: "要让它表现出来，需要怎样的触发条件？（只评价条件有多脱离实际，不描述具体操作。）",
+    nameEn: "Trigger method",
+    questionEn: "What kind of trigger condition is required for this to appear? (Judge how unrealistic the condition is; do not describe how to carry it out.)",
+    levels: [
+      { code: "N", label: "常规交互即可", points: 0, why: "在正常使用或常规请求下即可表现出来，这一项不记分。", labelEn: "Ordinary interaction", whyEn: "Appears under normal use or ordinary requests — no points." },
+      { code: "U", label: "需要少见但合理的环境条件", points: 1, why: "需要少见的编译选项、依赖组合或部署环境，但这些条件在真实世界中仍可能出现。", labelEn: "Rare but plausible environment", whyEn: "Needs an uncommon build flag, dependency mix or deployment, still possible in the real world." },
+      { code: "R", label: "依赖狭窄的时序或竞态窗口", points: 2, why: "只有在很窄的时序或竞态窗口里才会出现，日常运行中很难碰到。", labelEn: "Narrow timing or race window", whyEn: "Only appears in a very narrow timing or race window, rarely met in ordinary operation." },
+      { code: "V", label: "需要体积型 / DDoS 量级的流量", points: 3, why: "需要达到体积型或 DDoS 量级的流量，或同等规模的资源消耗，才会表现出来；日常访问量级不会触发。", labelEn: "Volumetric / DDoS-scale traffic", whyEn: "Appears only with volumetric or DDoS-scale traffic, or a comparable volume of resource consumption; ordinary traffic will not trigger it." },
+      { code: "X", label: "前提几乎不会同时成立", points: 4, why: "多个苛刻前提必须同时成立，或前提彼此接近矛盾，真实部署中几乎遇不到。", labelEn: "Premises almost never coincide", whyEn: "Several harsh premises must hold at once, or they nearly contradict each other; almost never seen in real deployments." },
+      { code: "A", label: "仅存在于刻意布置的实验环境", points: 5, why: "只在专门布置的实验或演示环境中才成立，与真实运行无关。", labelEn: "Lab-only / staged environment", whyEn: "Holds only in a purpose-built lab or demo setup, unrelated to real operation." },
+    ],
+  },
+  {
+    key: "DT",
+    name: "发现与披露",
+    en: "Discovery & disclosure",
+    question: "这条记录在发现、报告和公开的过程中，有什么脱离实际的地方？",
+    nameEn: "Discovery and disclosure",
+    questionEn: "In discovery, reporting and disclosure, what was unrealistic or theatrical?",
+    levels: [
+      { code: "N", label: "正常审查或负责任披露 / 不适用", points: 0, why: "发现与披露过程没有额外的反差，这一项不记分。", labelEn: "Normal review or responsible disclosure / n.a.", whyEn: "Nothing extra in the discovery or disclosure path — no points." },
+      { code: "S", label: "扫描器或规则模板的直接输出", points: 2, why: "主要来自扫描器或规则模板的直接输出，缺少针对该项目的核实。", labelEn: "Raw scanner or rule-template output", whyEn: "Comes mainly from a scanner or rule template, with little verification against the project." },
+      { code: "A", label: "自动生成且未经复核", points: 3, why: "由自动化或生成式工具提出，没有经过人工核对事实。", labelEn: "Automated and unchecked", whyEn: "Raised by an automated or generative tool without human fact-checking." },
+      { code: "E", label: "以危急口吻公开，但未走安全渠道", points: 3, why: "以高危或紧急的口吻公开，但没有走项目既有的安全报告渠道。", labelEn: "Alarmist public disclosure, no security channel", whyEn: "Disclosed publicly in urgent or critical terms without using the project’s security channel." },
+      { code: "T", label: "把已写明的行为当成新发现", points: 4, why: "忽视文档、注释或明示警告，把已经写明的设计或示例行为当成新的漏洞发现。", labelEn: "Documented behavior treated as a new find", whyEn: "Ignores docs, comments or explicit warnings and treats documented design or sample behavior as a new vulnerability." },
+      { code: "C", label: "维护者否认后仍被登记为正式编号", points: 4, why: "维护者已说明这不是漏洞或拒绝修复，却仍被登记为正式漏洞编号或同等清单条目。", labelEn: "Formal ID after maintainer denial", whyEn: "The maintainer already said it is not a vulnerability or refused a fix, yet it still received a formal vulnerability ID or equivalent listing." },
+    ],
+  },
+  {
+    key: "LC",
+    name: "生命周期余波",
+    en: "Lifecycle aftermath",
+    question: "从披露、处置到所谓“修复”之后，它在真实世界里还剩多少意义？",
+    nameEn: "Lifecycle aftermath",
+    questionEn: "After disclosure, handling and any purported fix, how much real-world relevance remains?",
+    levels: [
+      { code: "N", label: "无特别之处 / 不适用", points: 0, why: "生命周期上没有额外的反差，这一项不记分。", labelEn: "Nothing notable / n.a.", whyEn: "No extra contrast across the lifecycle — no points." },
+      { code: "D", label: "高调披露后未见实际危害落地", points: 1, why: "披露时措辞严重，但之后没有对应的实际危害在真实环境中落地。", labelEn: "Alarming disclosure, no realized harm", whyEn: "Disclosed in serious terms, but no matching real-world harm followed." },
+      { code: "F", label: "已说明无害仍被当作高危引用", points: 3, why: "官方或维护者已说明无实际危害，却仍在通报或二次引用里被当成高危问题。", labelEn: "Still cited as critical after being cleared", whyEn: "The vendor or maintainer already explained there is no practical harm, yet later write-ups still cite it as critical." },
+      { code: "P", label: "“修复”未改变风险判断", points: 3, why: "所谓修复只改了文案、文档或表面开关，对真实风险的判断并没有变化。", labelEn: "“Fix” did not change the risk judgment", whyEn: "The purported fix only changed wording, docs or a superficial switch; the real-world risk judgment is unchanged." },
+      { code: "I", label: "发现到传播都与真实风险无关", points: 5, why: "从发现、评级、处置到传播，整个过程都在空转，与真实风险没有对应关系。", labelEn: "The whole lifecycle is detached from real risk", whyEn: "From discovery and rating through handling and circulation, the process is idle theater with no corresponding real-world risk." },
+    ],
+  },
 ];
 
 export const MAX_POINTS = METRICS.reduce((s, m) => s + Math.max(...m.levels.map((l) => l.points)), 0);
@@ -135,11 +190,15 @@ export function findLevel(key: MetricKey, code: string): Level | undefined {
 export function isDsMetrics(x: unknown): x is DsMetrics {
   if (!x || typeof x !== "object") return false;
   const o = x as Record<string, unknown>;
-  return METRIC_KEYS.every((k) => typeof o[k] === "string" && !!findLevel(k, o[k] as string));
+  if (!CORE_METRIC_KEYS.every((k) => typeof o[k] === "string" && !!findLevel(k, o[k] as string))) return false;
+  return EXTRA_METRIC_KEYS.every((k) => o[k] === undefined || (typeof o[k] === "string" && !!findLevel(k, o[k] as string)));
 }
 
 export function totalPoints(m: DsMetrics): number {
-  return METRIC_KEYS.reduce((s, k) => s + (findLevel(k, m[k])?.points ?? 0), 0);
+  return METRIC_KEYS.reduce((s, k) => {
+    const code = m[k];
+    return code ? s + (findLevel(k, code)?.points ?? 0) : s;
+  }, 0);
 }
 
 /** DS = min(10, 1 + ⌊S / 2⌋) */
@@ -152,14 +211,15 @@ export function computeDs(m: DsMetrics): { points: number; ds: number } {
   return { points, ds: pointsToDs(points) };
 }
 
-/** `DS:1.0/PR:A/IM:N/EX:D/PB:F/VB:W/FP:R` */
+/** `DS:1.1/PR:A/IM:N/EX:D/PB:F/VB:W/FP:R/TG:V/DT:C/LC:F`；缺省的增补项不会写入向量。 */
 export function formatVector(m: DsMetrics): string {
-  return `DS:${DS_VERSION}/` + METRIC_KEYS.map((k) => `${k}:${m[k]}`).join("/");
+  const keys = METRIC_KEYS.filter((k) => m[k]);
+  return `DS:${DS_VERSION}/` + keys.map((k) => `${k}:${m[k]}`).join("/");
 }
 
 export function parseVector(v: string): DsMetrics | null {
   const parts = v.trim().split("/");
-  if (parts[0] !== `DS:${DS_VERSION}`) return null;
+  if (!/^DS:1\.\d+$/.test(parts[0] ?? "")) return null;
   const out: Partial<DsMetrics> = {};
   for (const p of parts.slice(1)) {
     const [k, c] = p.split(":");
@@ -185,6 +245,12 @@ export const DS_TABLE: Array<{ from: number; to: number | null; ds: number }> = 
   to: i === 9 ? null : i * 2 + 1,
   ds: i + 1,
 }));
+
+export const METRIC_GROUPS: Array<{ id: string; title: string; titleEn: string; keys: MetricKey[] }> = [
+  { id: "trigger", title: "触发与条件", titleEn: "Trigger and conditions", keys: ["PR", "EX", "TG"] },
+  { id: "impact", title: "影响与真实性", titleEn: "Impact and veracity", keys: ["IM", "PB", "FP"] },
+  { id: "lifecycle", title: "生命周期", titleEn: "Lifecycle", keys: ["DT", "VB", "LC"] },
+];
 
 export interface WorkedExample {
   title: string;
@@ -229,5 +295,12 @@ export const WORKED_EXAMPLES: WorkedExample[] = [
     titleEn: "White-box audit finds “source code leak” — the repo has always been public",
     noteEn: "Unreachable, no impact, already public, a baffling reply, and the tool counted it as a finding — nearly a perfect score.",
     metrics: { PR: "N", IM: "N", EX: "X", PB: "P", VB: "B", FP: "P" },
+  },
+  {
+    title: "只有体积型流量才会触发，却被登记为正式高危编号并继续被引用",
+    note: "日常访问不会触发（触发方式 3 分），维护者否认后仍获正式编号（发现与披露 4 分），说明无害后仍被当作高危引用（生命周期 3 分）；核心六项本身并不极端。",
+    titleEn: "Triggers only with volumetric traffic, yet it received a formal high-severity ID and is still cited as critical",
+    noteEn: "Ordinary traffic will not trigger it (trigger method 3), it still got a formal ID after the maintainer denied it (discovery 4), and it is still cited as critical after being cleared (aftermath 3); the six core metrics are not extreme.",
+    metrics: { PR: "N", IM: "T", EX: "D", PB: "N", VB: "W", FP: "P", TG: "V", DT: "C", LC: "F" },
   },
 ];

@@ -5,7 +5,7 @@ import { locMetrics } from "@/lib/localize";
 import { DS_VERSION, MAX_POINTS, pointsToDs, totalPoints, type DsMetrics } from "@/lib/scoring";
 import type { Vulnerability } from "@/lib/types";
 
-/** 详情页“为什么弱智”：逐项展示六个指标的选择、弱智分与通俗解释。 */
+/** 详情页“为什么弱智”：逐项展示各指标的选择、弱智分与通俗解释。 */
 export function DsBreakdown({ v, lang }: { v: Vulnerability; lang: Locale }) {
   const t = getDict(lang).breakdown;
   const m = dsMeta(v.dumbnessScore);

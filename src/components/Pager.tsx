@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/Select";
 import { fmt, getDict, type Locale } from "@/lib/i18n";
 
 export const PAGE_SIZES = [20, 50, 100] as const;
@@ -60,15 +61,12 @@ export function Pager({
         {showSize && onPageSize && (
           <label className="pager-size">
             <span>{t.pageSize}</span>
-            <select
-              value={pageSize}
-              onChange={(e) => onPageSize(Number(e.target.value))}
+            <Select
               aria-label={t.pageSize}
-            >
-              {PAGE_SIZES.map((n) => (
-                <option key={n} value={n}>{n}</option>
-              ))}
-            </select>
+              value={String(pageSize)}
+              onChange={(v) => onPageSize(Number(v))}
+              options={PAGE_SIZES.map((n) => ({ value: String(n), label: String(n) }))}
+            />
           </label>
         )}
         {pages > 1 && (

@@ -94,7 +94,7 @@ ${VULN_TYPES.map((t) => `        - ${q(`${t} / ${TYPE_EN[t]}`)}`).join("\n")}
       required: false
   - type: markdown
     attributes:
-      value: 下面六项评分可留空（选“不确定”），由维护者打分。 / The six DS metrics are optional — pick “Not sure” and a maintainer will score it.
+      value: 下列评分均可留空（选“不确定”），由维护者打分。核心六项（PR/IM/EX/PB/VB/FP）齐全即按公式计算；触发方式与生命周期三项（TG/DT/LC）可选，缺省不计分。 / All DS metrics are optional — pick “Not sure” and a maintainer will score it. The six core metrics (PR/IM/EX/PB/VB/FP) are enough to compute DS; the trigger and lifecycle metrics (TG/DT/LC) are optional and count as zero if omitted.
 ${metricBlocks}
   - type: checkboxes
     id: consent

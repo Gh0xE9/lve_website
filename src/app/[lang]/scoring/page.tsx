@@ -6,7 +6,7 @@ import { ExternalLink } from "@/components/ExternalLink";
 import { tierOf } from "@/lib/ds";
 import { alternates, fmt, getDict, langOf, lp } from "@/lib/i18n";
 import { locMetrics } from "@/lib/localize";
-import { DS_TABLE, DS_VERSION, MAX_POINTS, METRIC_KEYS, WORKED_EXAMPLES, computeDs, formatVector } from "@/lib/scoring";
+import { DS_TABLE, DS_VERSION, MAX_POINTS, METRIC_GROUPS, METRIC_KEYS, WORKED_EXAMPLES, computeDs, formatVector } from "@/lib/scoring";
 import { SUBMIT_URL } from "@/lib/site";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -59,7 +59,7 @@ export default async function ScoringPage({ params }: { params: Promise<{ lang: 
         <div className="px-5 py-5">
           <p className="measure">{fmt(t.formulaIntro, { max: MAX_POINTS })}</p>
           <p className="my-3 rounded-xl border border-line bg-panel-2 px-4 py-3 font-mono text-sm text-fg">
-            S = PR + IM + EX + PB + VB + FP<br />
+            S = PR + IM + EX + PB + VB + FP + TG + DT + LC<br />
             DS = min( 10, 1 + ⌊ S / 2 ⌋ )
           </p>
           <div className="relative overflow-x-auto">
@@ -93,41 +93,52 @@ export default async function ScoringPage({ params }: { params: Promise<{ lang: 
 
       <section id="metrics" className="scroll-mt-24" aria-labelledby="mt-h">
         <h2 id="mt-h" className="h-section mb-4">{t.metricsTitle}</h2>
-        <div className="space-y-6">
-          {metrics.map((m) => (
-            <section key={m.key} className="panel" aria-labelledby={`m-${m.key}`}>
-              <h3 id={`m-${m.key}`} className="panel-title">
-                <span><span className="mr-2 rounded-md bg-neon/12 px-1.5 py-0.5 font-mono text-xs font-bold text-neon">{m.key}</span>{m.name} <small className="ml-1">· {m.en}</small></span>
-                <small>{fmt(t.maxPts, { n: Math.max(...m.levels.map((l) => l.points)) })}</small>
-              </h3>
-              <p className="measure px-5 pt-4 text-sm text-fg/85">{m.question}</p>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[34rem] border-collapse text-left text-sm">
-                  <caption className="sr-only">{m.name}</caption>
-                  <thead>
-                    <tr className="border-b border-line">
-                      <th scope="col" className="th w-20">{t.colCode}</th>
-                      <th scope="col" className="th w-72">{t.colLevel}</th>
-                      <th scope="col" className="th w-20">{t.colPts}</th>
-                      <th scope="col" className="th">{t.colMeaning}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {m.levels.map((l) => (
-                      <tr key={l.code} className="row-hover border-b border-line/70 align-top last:border-b-0">
-                        <td className="px-4 py-3 font-mono font-bold text-neon">{m.key}:{l.code}</td>
-                        <td className="px-4 py-3 font-medium text-fg">{l.label}</td>
-                        <td className="px-4 py-3 font-mono tabular-nums text-fg">+{l.points}</td>
-                        <td className="px-4 py-3 leading-6 text-muted">{l.why}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+        <div className="space-y-8">
+          {METRIC_GROUPS.map((g) => (
+            <div key={g.id}>
+              <h3 className="mb-3 text-sm font-semibold tracking-wide text-muted uppercase">{lang === "en" ? g.titleEn : g.title}</h3>
+              <div className="grid items-stretch gap-5 lg:grid-cols-2 xl:grid-cols-3">
+                {g.keys.map((key) => {
+                  const m = metrics.find((x) => x.key === key)!;
+                  return (
+                    <section key={m.key} className="panel flex h-full min-w-0 flex-col" aria-labelledby={`m-${m.key}`}>
+                      <h4 id={`m-${m.key}`} className="panel-title">
+                        <span><span className="mr-2 rounded-md bg-neon/12 px-1.5 py-0.5 font-mono text-xs font-bold text-neon">{m.key}</span>{m.name} <small className="ml-1">· {m.en}</small></span>
+                        <small>{fmt(t.maxPts, { n: Math.max(...m.levels.map((l) => l.points)) })}</small>
+                      </h4>
+                      <p className="px-5 pt-4 text-sm text-fg/85">{m.question}</p>
+                      <div className="mt-2 min-w-0 overflow-x-auto">
+                        <table className="w-full border-collapse text-left text-sm">
+                          <caption className="sr-only">{m.name}</caption>
+                          <thead>
+                            <tr className="border-b border-line">
+                              <th scope="col" className="th w-16">{t.colCode}</th>
+                              <th scope="col" className="th">{t.colLevel}</th>
+                              <th scope="col" className="th w-14">{t.colPts}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {m.levels.map((l) => (
+                              <tr key={l.code} className="row-hover border-b border-line/70 align-top last:border-b-0">
+                                <td className="px-4 py-2.5 font-mono font-bold text-neon">{l.code}</td>
+                                <td className="px-4 py-2.5">
+                                  <span className="font-medium text-fg">{l.label}</span>
+                                  <span className="mt-1 block text-xs leading-5 text-muted">{l.why}</span>
+                                </td>
+                                <td className="px-4 py-2.5 font-mono tabular-nums text-fg">+{l.points}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </section>
+                  );
+                })}
               </div>
-            </section>
+            </div>
           ))}
         </div>
-        <p className="measure mt-4 text-sm text-muted">{t.metricsNote}</p>
+        <p className="mt-4 text-sm text-muted">{t.metricsNote}</p>
       </section>
 
       <section id="vector" className="panel scroll-mt-24" aria-labelledby="vc-h">
@@ -135,9 +146,9 @@ export default async function ScoringPage({ params }: { params: Promise<{ lang: 
         <div className="px-5 py-5">
           <p className="measure">{t.vectorIntro}</p>
           <p className="my-3 break-all rounded-xl border border-line bg-panel-2 px-4 py-3 font-mono text-sm text-fg">{formatVector(sample)}</p>
-          <ul className="measure">
-            {METRIC_KEYS.map((k) => {
-              const l = lvl(k, sample[k]);
+          <ul>
+            {METRIC_KEYS.filter((k) => sample[k]).map((k) => {
+              const l = lvl(k, sample[k]!);
               return (<li key={k}><code>{k}:{l.code}</code> — {metrics.find((m) => m.key === k)!.name}: {l.label} (+{l.points})</li>);
             })}
           </ul>
@@ -147,7 +158,7 @@ export default async function ScoringPage({ params }: { params: Promise<{ lang: 
 
       <section id="examples" className="scroll-mt-24" aria-labelledby="ex-h">
         <h2 id="ex-h" className="h-section mb-4">{t.examplesTitle}</h2>
-        <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-2">
+        <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
           {WORKED_EXAMPLES.map((ex) => {
             const r = computeDs(ex.metrics);
             const title = lang === "en" ? ex.titleEn : ex.title;
@@ -162,8 +173,8 @@ export default async function ScoringPage({ params }: { params: Promise<{ lang: 
                   <table className="mt-2 w-full min-w-[26rem] border-collapse text-left text-sm">
                     <caption className="sr-only">{fmt(t.exampleAria, { title })}</caption>
                     <tbody>
-                      {METRIC_KEYS.map((k) => {
-                        const l = lvl(k, ex.metrics[k]);
+                      {METRIC_KEYS.filter((k) => ex.metrics[k]).map((k) => {
+                        const l = lvl(k, ex.metrics[k]!);
                         return (
                           <tr key={k} className="border-t border-line/70">
                             <th scope="row" className="w-16 px-5 py-2 text-left font-mono text-xs font-bold text-neon">{k}:{l.code}</th>
@@ -190,7 +201,7 @@ export default async function ScoringPage({ params }: { params: Promise<{ lang: 
         <div className="measure px-5 py-5">
           <ul>{t.override.map((x) => (<li key={x}>{x}</li>))}</ul>
           <div className="mt-4 flex flex-wrap gap-3">
-            <ExternalLink href={SUBMIT_URL} className="btn-primary">{t.submitCta} ↗</ExternalLink>
+            <ExternalLink href={SUBMIT_URL} className="btn-primary">{t.submitCta}</ExternalLink>
             <Link href={lp(lang, "/submit")} className="btn-ghost">{t.guide}</Link>
           </div>
         </div>

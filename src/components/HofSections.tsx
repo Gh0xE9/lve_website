@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { DsBadge } from "@/components/DsBadge";
+import { Markdown } from "@/components/Markdown";
 import { ExternalLink } from "@/components/ExternalLink";
 import { PagedList } from "@/components/PagedList";
 import { RecordTable } from "@/components/RecordTable";
@@ -36,7 +37,7 @@ export function HofSections({
     <>
       <section aria-labelledby="h-people">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="h-people" className="h-section">🏆 {t.contributors}</h2>
+          <h2 id="h-people" className="h-section">{t.contributors}</h2>
           <p className="text-sm text-muted">{t.contributorsSub}</p>
         </div>
         {people.length === 0 ? (
@@ -63,7 +64,7 @@ export function HofSections({
                             <p className="truncate font-mono text-sm font-semibold text-fg">{p.submitter}</p>
                           ) : (
                             <ExternalLink href={`https://github.com/${encodeURIComponent(p.submitter)}`} className="block truncate font-mono text-sm font-semibold text-fg no-underline hover:text-neon" title={d.common.github}>
-                              @{p.submitter} ↗
+                              @{p.submitter}
                             </ExternalLink>
                           )}
                           <p className="mt-0.5 text-xs text-muted">
@@ -74,8 +75,8 @@ export function HofSections({
                       </div>
                       {(p.submitter === firstAt || p.submitter === maxDs) && (
                         <p className="mt-3 flex flex-wrap gap-2">
-                          {p.submitter === firstAt && <span className="chip border-neon/40 bg-neon/10 text-neon">★ {t.badgeFirst}</span>}
-                          {p.submitter === maxDs && <span className="ds-chip" data-tier={p.maxDs >= 9 ? "absurd" : p.maxDs >= 7 ? "severe" : p.maxDs >= 4 ? "moderate" : "mild"}>▲ {t.badgeTop} {p.maxDs}</span>}
+                          {p.submitter === firstAt && <span className="chip border-neon/40 bg-neon/10 text-neon">{t.badgeFirst}</span>}
+                          {p.submitter === maxDs && <span className="ds-chip" data-tier={p.maxDs >= 9 ? "absurd" : p.maxDs >= 7 ? "severe" : p.maxDs >= 4 ? "moderate" : "mild"}>{t.badgeTop} {p.maxDs}</span>}
                         </p>
                       )}
                       <div className="mt-4 border-t border-line pt-3">
@@ -107,7 +108,7 @@ export function HofSections({
       </section>
 
       <section className="panel" aria-labelledby="h-baffle">
-        <h2 id="h-baffle" className="panel-title"><span>💬 {t.baffling}</span><small>{t.bafflingSub}</small></h2>
+        <h2 id="h-baffle" className="panel-title"><span>{t.baffling}</span><small>{t.bafflingSub}</small></h2>
         {baffling.length === 0 ? (
           <p className="px-5 py-8 text-center text-sm text-muted">{t.bafflingEmpty}</p>
         ) : (
@@ -126,9 +127,9 @@ export function HofSections({
                       <span className="text-sm text-muted">{v.product}</span>
                     </div>
                     <p className="mt-2 text-sm font-medium text-fg">{v.title}</p>
-                    <blockquote className="notice-quote mt-2 whitespace-pre-wrap break-words rounded-r-xl px-4 py-2.5 text-[15px] leading-7 text-fg/90">
-                      {v.vendorReply}
-                    </blockquote>
+                    <div className="notice-quote mt-2 rounded-r-xl px-4 py-2.5">
+                      <Markdown className="prose-lve-tight" text={v.vendorReply ?? ""} />
+                    </div>
                   </li>
                 ))}
               </ol>

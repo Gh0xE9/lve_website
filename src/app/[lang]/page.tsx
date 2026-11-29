@@ -37,9 +37,9 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             <h1 id="hero-title" className="mt-2 text-3xl font-extrabold tracking-tight sm:text-[2.6rem] sm:leading-[1.1]">
               LVE <span className="hero-accent">{t.title}</span>
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-white/80 sm:text-base sm:leading-7">{t.heroBody}</p>
+            <p className="mt-3 text-sm leading-6 text-white/80 sm:text-base sm:leading-7">{t.heroBody}</p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <ExternalLink href={SUBMIT_URL} className="btn-on-hero">+ {t.submit} ↗</ExternalLink>
+              <ExternalLink href={SUBMIT_URL} className="btn-on-hero">+ {t.submit}</ExternalLink>
               <Link href={lp(lang, "/vulns")} className="btn-hero">{t.browse} →</Link>
             </div>
           </div>
@@ -127,7 +127,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               <p className="text-sm font-semibold text-fg">{t.becomeContributor}</p>
               <p className="mt-1 text-xs leading-5 text-muted">{t.becomeContributorBody}</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <ExternalLink href={SUBMIT_URL} className="btn-primary px-3 py-1.5 text-xs">{t.becomeContributorCta} ↗</ExternalLink>
+                <ExternalLink href={SUBMIT_URL} className="btn-primary px-3 py-1.5 text-xs">{t.becomeContributorCta}</ExternalLink>
                 <Link href={lp(lang, "/hall-of-fame")} className="btn-ghost px-3 py-1.5 text-xs">{t.contributorsAll}</Link>
               </div>
             </div>

@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Select } from "@/components/Select";
 import { tierOf } from "@/lib/ds";
 import { fmt, getDict, type Locale } from "@/lib/i18n";
 import { typeLabel } from "@/lib/localize";
@@ -105,24 +106,33 @@ export function VulnExplorer({ items, years, lang }: { items: Vulnerability[]; y
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
             <label htmlFor="f-type" className="label-mono mb-1.5 block">{t.typeLabel}</label>
-            <select id="f-type" value={type} onChange={(e) => replace({ type: e.target.value }, true)} className="field">
-              <option value="all">{t.all}</option>
-              {VULN_TYPES.map((x) => (<option key={x} value={x}>{typeLabel(x, lang)}</option>))}
-            </select>
+            <Select
+              id="f-type"
+              aria-label={t.typeLabel}
+              value={type}
+              onChange={(v) => replace({ type: v }, true)}
+              options={[{ value: "all", label: t.all }, ...VULN_TYPES.map((x) => ({ value: x, label: typeLabel(x, lang) }))]}
+            />
           </div>
           <div>
             <label htmlFor="f-year" className="label-mono mb-1.5 block">{t.yearLabel}</label>
-            <select id="f-year" value={year} onChange={(e) => replace({ year: e.target.value }, true)} className="field">
-              <option value="all">{t.all}</option>
-              {years.map((y) => (<option key={y} value={y}>{y}</option>))}
-            </select>
+            <Select
+              id="f-year"
+              aria-label={t.yearLabel}
+              value={year}
+              onChange={(v) => replace({ year: v }, true)}
+              options={[{ value: "all", label: t.all }, ...years.map((y) => ({ value: String(y), label: String(y) }))]}
+            />
           </div>
           <div>
             <label htmlFor="f-sort" className="label-mono mb-1.5 block">{t.sortLabel}</label>
-            <select id="f-sort" value={sort} onChange={(e) => replace({ sort: e.target.value }, true)} className="field">
-              <option value="new">{t.sortNew}</option>
-              <option value="ds">{t.sortDs}</option>
-            </select>
+            <Select
+              id="f-sort"
+              aria-label={t.sortLabel}
+              value={sort}
+              onChange={(v) => replace({ sort: v }, true)}
+              options={[{ value: "new", label: t.sortNew }, { value: "ds", label: t.sortDs }]}
+            />
           </div>
         </div>
         <div>

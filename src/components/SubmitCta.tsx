@@ -24,13 +24,13 @@ export function SubmitCta({
       className={`hero ${compact ? "px-5 py-5 sm:px-7" : "px-6 py-8 sm:px-10 sm:py-10"}`}
     >
       <div className="hero-content flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-        <div className="max-w-2xl">
+        <div className="min-w-0 flex-1">
           <h2 className={`font-bold tracking-tight ${compact ? "text-lg" : "text-xl sm:text-2xl"}`}>{title ?? (empty ? t.emptyTitle : t.title)}</h2>
           <p className="mt-2 text-sm leading-6 text-white/80 sm:text-[15px]">{body ?? (empty ? t.emptyBody : t.body)}</p>
           <p className="mt-2 text-xs text-white/60">{t.note}</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <ExternalLink href={SUBMIT_URL} className="btn-on-hero">{t.button} ↗</ExternalLink>
+          <ExternalLink href={SUBMIT_URL} className="btn-on-hero">{t.button}</ExternalLink>
           <Link href={lp(lang, "/scoring")} className="btn-hero">{t.rubric}</Link>
         </div>
       </div>

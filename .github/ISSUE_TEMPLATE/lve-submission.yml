@@ -75,7 +75,7 @@ body:
       required: false
   - type: markdown
     attributes:
-      value: 下面六项评分可留空（选“不确定”），由维护者打分。 / The six DS metrics are optional — pick “Not sure” and a maintainer will score it.
+      value: 下列评分均可留空（选“不确定”），由维护者打分。核心六项（PR/IM/EX/PB/VB/FP）齐全即按公式计算；触发方式与生命周期三项（TG/DT/LC）可选，缺省不计分。 / All DS metrics are optional — pick “Not sure” and a maintainer will score it. The six core metrics (PR/IM/EX/PB/VB/FP) are enough to compute DS; the trigger and lifecycle metrics (TG/DT/LC) are optional and count as zero if omitted.
   - type: dropdown
     id: pr
     attributes:
@@ -153,6 +153,50 @@ body:
         - "R - 真实发现 / Real finding"
         - "P - 确有其事但被严重夸大 / Real but wildly exaggerated"
         - "F - 彻头彻尾的误报 / Outright false positive"
+      default: 0
+    validations:
+      required: false
+  - type: dropdown
+    id: tg
+    attributes:
+      label: "TG · 触发方式 / Trigger method"
+      options:
+        - "不确定 / Not sure"
+        - "N - 常规交互即可 / Ordinary interaction"
+        - "U - 需要少见但合理的环境条件 / Rare but plausible environment"
+        - "R - 依赖狭窄的时序或竞态窗口 / Narrow timing or race window"
+        - "V - 需要体积型 / DDoS 量级的流量 / Volumetric / DDoS-scale traffic"
+        - "X - 前提几乎不会同时成立 / Premises almost never coincide"
+        - "A - 仅存在于刻意布置的实验环境 / Lab-only / staged environment"
+      default: 0
+    validations:
+      required: false
+  - type: dropdown
+    id: dt
+    attributes:
+      label: "DT · 发现与披露 / Discovery and disclosure"
+      options:
+        - "不确定 / Not sure"
+        - "N - 正常审查或负责任披露 / 不适用 / Normal review or responsible disclosure / n.a."
+        - "S - 扫描器或规则模板的直接输出 / Raw scanner or rule-template output"
+        - "A - 自动生成且未经复核 / Automated and unchecked"
+        - "E - 以危急口吻公开，但未走安全渠道 / Alarmist public disclosure, no security channel"
+        - "T - 把已写明的行为当成新发现 / Documented behavior treated as a new find"
+        - "C - 维护者否认后仍被登记为正式编号 / Formal ID after maintainer denial"
+      default: 0
+    validations:
+      required: false
+  - type: dropdown
+    id: lc
+    attributes:
+      label: "LC · 生命周期余波 / Lifecycle aftermath"
+      options:
+        - "不确定 / Not sure"
+        - "N - 无特别之处 / 不适用 / Nothing notable / n.a."
+        - "D - 高调披露后未见实际危害落地 / Alarming disclosure, no realized harm"
+        - "F - 已说明无害仍被当作高危引用 / Still cited as critical after being cleared"
+        - "P - “修复”未改变风险判断 / “Fix” did not change the risk judgment"
+        - "I - 发现到传播都与真实风险无关 / The whole lifecycle is detached from real risk"
       default: 0
     validations:
       required: false

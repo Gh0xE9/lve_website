@@ -7,6 +7,7 @@ import { lp, stripLang, type Locale } from "@/lib/i18n";
 import type { Dict } from "@/lib/dict/zh";
 import { SUBMIT_URL } from "@/lib/site";
 import { ExternalLink } from "./ExternalLink";
+import { LogoMark } from "./LogoMark";
 import { LangSwitch } from "./LangSwitch";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -55,9 +56,12 @@ export function SiteHeader({ lang, d }: { lang: Locale; d: HeaderDict }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
       <div className="shell flex h-16 flex-nowrap items-center gap-3 xl:gap-5">
-        <Link href={lp(lang)} className="shrink-0 no-underline" aria-label={d.header.homeAria}>
-          <span className="block text-xl font-extrabold leading-none tracking-tight text-fg">LVE</span>
-          <span className="mt-0.5 hidden text-[11px] leading-none text-muted xl:block">{d.subtitle}</span>
+        <Link href={lp(lang)} className="flex shrink-0 items-center gap-2.5 no-underline" aria-label={d.header.homeAria}>
+          <LogoMark className="h-8 w-8 text-neon" title="LVE" />
+          <span className="min-w-0">
+            <span className="block text-xl font-extrabold leading-none tracking-tight text-fg">LVE</span>
+            <span className="mt-0.5 hidden text-[11px] leading-none text-muted xl:block">{d.subtitle}</span>
+          </span>
         </Link>
 
         <nav aria-label={d.a11y.mainNav} className="hidden min-w-0 items-center gap-0.5 xl:flex">

@@ -4,6 +4,8 @@
  */
 import { VULN_TYPES, type Verdict, type Vulnerability, type VulnLocation, type VulnReference, type VulnType } from "../../src/lib/types";
 import {
+  CORE_METRIC_KEYS,
+  EXTRA_METRIC_KEYS,
   METRIC_KEYS,
   computeDs,
   findLevel,
@@ -112,7 +114,7 @@ function matchField(heading: string): Field | null {
 export interface ParsedForm {
   product?: string;
   type?: string;
-  /** 旧版表单的自评 DS（新版表单由六项指标计算） */
+  /** 旧版表单的自评 DS（新版表单由评分指标计算） */
   ds?: string;
   metrics?: Partial<Record<MetricKey, string>>;
   summary?: string;
@@ -138,7 +140,7 @@ export function isUnsureMetric(text: string | undefined): boolean {
 export function parseForm(body: string): ParsedForm {
   const out: ParsedForm = {};
   for (const { heading, content } of splitSections(body)) {
-    const mk = heading.match(/^(PR|IM|EX|PB|VB|FP)\b/);
+    const mk = heading.match(new RegExp(`^(${METRIC_KEYS.join("|")})\\b`));
     if (mk) {
       out.metrics = { ...(out.metrics ?? {}), [mk[1]]: content };
       continue;
@@ -259,18 +261,25 @@ export function evaluateIssue(issue: GhIssue): Evaluation {
   // 下拉选项是“中文 / English”双语文本，取前面的中文键
   const type: VulnType = (VULN_TYPES.find((t) => typeRaw === t || typeRaw.startsWith(`${t} /`) || typeRaw.startsWith(`${t}/`)) ?? "其他") as VulnType;
 
-  // —— 评分：六项齐全则按公式；“不确定”或缺失则等维护者 ds:N，否则默认低分 1 ——
+  // —— 评分：核心六项齐全则按公式（v1.1 增补项可空，缺省计 0 分）；否则等维护者 ds:N，或默认低分 1 ——
   const rawMetrics = form.metrics ?? {};
   const codes: Partial<DsMetrics> = {};
-  let anyMetric = false;
-  let incomplete = false;
-  for (const k of METRIC_KEYS) {
+  let anyCore = false;
+  let coreIncomplete = false;
+  for (const k of CORE_METRIC_KEYS) {
     const raw = rawMetrics[k];
     if (isUnsureMetric(raw)) {
-      incomplete = true;
+      coreIncomplete = true;
       continue;
     }
-    anyMetric = true;
+    anyCore = true;
+    const code = parseOptionCode(raw ?? "");
+    if (!code || !findLevel(k, code)) return { ok: false, reason: `评分指标 ${k} 缺失或无效` };
+    codes[k] = code;
+  }
+  for (const k of EXTRA_METRIC_KEYS) {
+    const raw = rawMetrics[k];
+    if (isUnsureMetric(raw)) continue;
     const code = parseOptionCode(raw ?? "");
     if (!code || !findLevel(k, code)) return { ok: false, reason: `评分指标 ${k} 缺失或无效` };
     codes[k] = code;
@@ -280,13 +289,13 @@ export function evaluateIssue(issue: GhIssue): Evaluation {
   let dsPoints: number | null = null;
   let dsVector: string | null = null;
   let ds: number;
-  if (!incomplete && METRIC_KEYS.every((k) => codes[k])) {
+  if (!coreIncomplete && CORE_METRIC_KEYS.every((k) => codes[k])) {
     metrics = codes as DsMetrics;
     const r = computeDs(metrics);
     ds = r.ds;
     dsPoints = r.points;
     dsVector = formatVector(metrics);
-  } else if (!anyMetric) {
+  } else if (!anyCore) {
     const dsMatch = (form.ds ?? "").match(/\d+/);
     const dsNum = dsMatch ? parseInt(dsMatch[0], 10) : NaN;
     if (Number.isFinite(dsNum) && dsNum >= 1 && dsNum <= 10) {

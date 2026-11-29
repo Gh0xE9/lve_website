@@ -16,7 +16,7 @@ export function Footer({ lang }: { lang: Locale }) {
             LVE <span className="mx-1 text-muted">·</span> {d.site.subtitle}
           </p>
           <p className="mt-1 text-xs text-muted">{d.site.full}</p>
-          <p className="mt-4 max-w-md text-xs leading-6 text-muted">{f.blurb}</p>
+          <p className="mt-4 text-xs leading-6 text-muted">{f.blurb}</p>
         </div>
         <nav aria-label={f.colAbout}>
           <p className={head}>{f.colAbout}</p>

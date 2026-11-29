@@ -7,7 +7,7 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
   const lang = (usePathname() || "").startsWith("/en") ? "en" : "zh";
   const d = getDict(lang).error;
   return (
-    <section className="mx-auto max-w-xl py-16 text-center">
+    <section className="w-full py-16 text-center">
       <p className="ds-fg text-6xl font-extrabold tracking-tight" data-tier="absurd">500</p>
       <h1 className="mt-4 text-2xl font-bold text-fg">{d.title}</h1>
       <p className="mt-2 text-sm text-muted">{d.body}</p>

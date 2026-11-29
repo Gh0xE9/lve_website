@@ -24,9 +24,11 @@ const issues = JSON.parse(
 ) as GhIssue[];
 
 // 1) 首次同步：站内审计条目全部保留；新 Issue 按创建时间编号，且不得复用审计编号
-const seed = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "vulns.json"), "utf8")) as Vulnerability[];
+const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "vulns.json"), "utf8")) as Vulnerability[];
+const seed = catalog.filter((v) => v.source === "audit");
 const AUDIT_COUNT = seed.length;
 assert.ok(AUDIT_COUNT >= 18);
+assert.ok(catalog.some((v) => v.id === "LVE-2026-0038" && v.source === "issue" && v.issueNumber === 1));
 const nextAuditId = `LVE-2026-${String(AUDIT_COUNT + 1).padStart(4, "0")}`;
 assert.ok(seed.every((v) => v.source === "audit" && v.example === false && v.issueUrl === null && v.issueNumber === null && !!v.sourceUrl && !!v.en?.title && !!v.en?.description));
 assert.ok(seed.every((v) => v.summary && v.whyHarmless.length > 0 && v.verdict && v.location && v.locations.length > 0 && !!v.en?.summary && (v.en?.whyHarmless?.length ?? 0) > 0 && !!v.en?.title));
@@ -106,11 +108,11 @@ assert.equal(pointsToDs(2), 2);
 assert.equal(pointsToDs(17), 9);
 assert.equal(pointsToDs(18), 10);
 assert.equal(pointsToDs(999), 10);
-assert.equal(MAX_POINTS, 27);
+assert.equal(MAX_POINTS, 41);
 assert.equal(DS_TABLE.length, 10);
 assert.ok(DS_TABLE.every((r, i) => r.ds === i + 1 && r.from === i * 2));
 const byIssue = (n: number) => first.vulns.find((v) => v.issueNumber === n)!;
-assert.equal(byIssue(1).dsVector, "DS:1.0/PR:U/IM:M/EX:D/PB:N/VB:H/FP:R");
+assert.equal(byIssue(1).dsVector, "DS:1.1/PR:U/IM:M/EX:D/PB:N/VB:H/FP:R");
 assert.equal(byIssue(1).dsPoints, 5);
 assert.equal(byIssue(1).dumbnessScore, 3);
 assert.equal(byIssue(1).dsOverridden, false);
@@ -118,7 +120,7 @@ assert.deepEqual(byIssue(1).metrics, { PR: "U", IM: "M", EX: "D", PB: "N", VB: "
 assert.equal(byIssue(2).dsPoints, 12); // 公式结果 DS 7 ……
 assert.equal(byIssue(2).dumbnessScore, 9); // ……但被 ds:9 标签覆盖
 assert.equal(byIssue(2).dsOverridden, true);
-assert.equal(byIssue(2).dsVector, "DS:1.0/PR:A/IM:N/EX:D/PB:F/VB:W/FP:R"); // 向量保持不变
+assert.equal(byIssue(2).dsVector, "DS:1.1/PR:A/IM:N/EX:D/PB:F/VB:W/FP:R"); // 向量保持不变
 assert.equal(byIssue(5).dumbnessScore, 10);
 assert.equal(byIssue(5).dsPoints, 27);
 assert.equal(byIssue(3).metrics, null); // 旧格式
@@ -129,10 +131,16 @@ assert.equal(byIssue(3).dumbnessScore, 6);
 const sample = { PR: "A", IM: "N", EX: "D", PB: "F", VB: "W", FP: "R" };
 assert.ok(isDsMetrics(sample));
 assert.ok(!isDsMetrics({ ...sample, PR: "Z" }));
-assert.equal(formatVector(sample), "DS:1.0/PR:A/IM:N/EX:D/PB:F/VB:W/FP:R");
+assert.equal(formatVector(sample), "DS:1.1/PR:A/IM:N/EX:D/PB:F/VB:W/FP:R");
 assert.deepEqual(parseVector(formatVector(sample)), sample);
+assert.deepEqual(parseVector("DS:1.0/PR:A/IM:N/EX:D/PB:F/VB:W/FP:R"), sample);
 assert.equal(parseVector("DS:9.9/PR:A/IM:N/EX:D/PB:F/VB:W/FP:R"), null);
+assert.equal(parseVector("DS:1.1/PR:A"), null);
 assert.equal(parseVector("DS:1.0/PR:A"), null);
+const withExtra = { ...sample, TG: "V", DT: "C", LC: "F" };
+assert.ok(isDsMetrics(withExtra));
+assert.equal(computeDs(withExtra).points, computeDs(sample).points + 3 + 4 + 3);
+assert.equal(computeDs(sample).points, computeDs({ ...sample }).points);
 assert.equal(parseOptionCode("A - 需要已是管理员 / 最高权限"), "A");
 assert.equal(parseOptionCode("A"), "A");
 assert.equal(parseOptionCode("需要"), null);
@@ -198,7 +206,7 @@ assert.equal((tpl.match(/- label: 仅公开信息/g) ?? []).length, 1);
   assert.equal(r.product, "SomeOpenAdmin 1.2.3");
   assert.equal(r.vendorReply, "works as intended");
   assert.equal(r.reproduction, null);
-  assert.equal(r.dsVector, "DS:1.0/PR:A/IM:M/EX:D/PB:N/VB:N/FP:R");
+  assert.equal(r.dsVector, "DS:1.1/PR:A/IM:M/EX:D/PB:N/VB:N/FP:R/TG:N/DT:N/LC:N");
   assert.equal(r.dumbnessScore, 2);
 }
 

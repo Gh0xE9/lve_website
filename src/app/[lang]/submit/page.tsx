@@ -30,9 +30,9 @@ export default async function SubmitPage({ params }: { params: Promise<{ lang: s
         <div className="hero-content">
         <p className="eyebrow">{t.eyebrow}</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{t.title}</h1>
-        <p className="mt-3 max-w-3xl text-sm leading-7 text-white/80 sm:text-base">{t.intro}</p>
+        <p className="mt-3 text-sm leading-7 text-white/80 sm:text-base">{t.intro}</p>
         <div className="mt-5 flex flex-wrap gap-3">
-          <ExternalLink href={SUBMIT_URL} className="btn-on-hero">{t.open} ↗</ExternalLink>
+          <ExternalLink href={SUBMIT_URL} className="btn-on-hero">{t.open}</ExternalLink>
           <Link href={lp(lang, "/scoring")} className="btn-hero">{t.toScoring} (DS v{DS_VERSION})</Link>
           <Link href={lp(lang, "/about") + "#criteria"} className="btn-hero">{t.criteria}</Link>
         </div>
@@ -118,11 +118,11 @@ export default async function SubmitPage({ params }: { params: Promise<{ lang: s
         </div>
         <div className="flex h-full flex-col gap-6">
           <div className="panel flex flex-1 flex-col">
-            <h2 className="panel-title text-neon!">✔ {t.evidenceOkTitle}</h2>
+            <h2 className="panel-title text-neon!">{t.evidenceOkTitle}</h2>
             <ul className="measure mb-0! px-5 py-5 pl-10">{t.evidenceOk.map((r) => (<li key={r}>{r}</li>))}</ul>
           </div>
           <div className="panel flex flex-1 flex-col">
-            <h2 className="panel-title danger">✘ {t.evidenceNoTitle}</h2>
+            <h2 className="panel-title danger">{t.evidenceNoTitle}</h2>
             <ul className="measure mb-0! px-5 py-5 pl-10">{t.evidenceNo.map((r) => (<li key={r}>{r}</li>))}</ul>
           </div>
         </div>

@@ -1,5 +1,6 @@
-/** 把文本里 `反引号` 包住的部分渲染为 <code>。 */
+import { Markdown } from "@/components/Markdown";
+
+/** 行内 Markdown（加粗、代码、链接等），用于表格说明等短文本。 */
 export function Inline({ text }: { text: string }) {
-  const parts = text.split(/`([^`]+)`/g);
-  return <>{parts.map((p, i) => (i % 2 ? <code key={i}>{p}</code> : p))}</>;
+  return <Markdown text={text} inline />;
 }
