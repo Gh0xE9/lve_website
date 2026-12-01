@@ -3455,5 +3455,39 @@
     "verdict": "not_exploitable",
     "oneLiner": "",
     "cwe": null
+  },
+  {
+    "id": "LVE-2026-0039",
+    "year": 2026,
+    "title": "macos锁屏 密码绕过",
+    "product": "MacBook Neo、MacBook Air（13 英寸，Intel，2020）、MacBook Air 13 英寸（M1，2020）、MacBook Air 13 英寸（M2）、MacBook Air 15 英寸（M2，2023）、Ma",
+    "type": "自欺欺人修复",
+    "dumbnessScore": 1,
+    "dsVector": null,
+    "metrics": null,
+    "dsPoints": null,
+    "dsOverridden": false,
+    "description": "本地权限提升",
+    "reproduction": "使用指纹轻触即可绕过锁屏密码输入进入系统",
+    "vendorReply": null,
+    "submitter": "jak01lr",
+    "issueUrl": "https://github.com/Gh0xE9/lve_website/issues/2",
+    "createdAt": "2026-12-01T02:23:49.000Z",
+    "issueNumber": 2,
+    "example": false,
+    "source": "issue",
+    "sourceUrl": null,
+    "summary": "本地权限提升",
+    "whyHarmless": [
+      "只能用Mac所有者的指纹"
+    ],
+    "location": null,
+    "locations": [],
+    "affectedVersion": "MacBook Air 13 英寸 2020（Intel 第 10 代 Core i3/i5/i7）、MacBook Pro 13 英寸 2016（Intel 第 6 代 Core i5/i7，Touch Bar）、MacBook Pro ",
+    "affectedCommit": null,
+    "references": [],
+    "verdict": "not_exploitable",
+    "oneLiner": "",
+    "cwe": null
   }
 ]
